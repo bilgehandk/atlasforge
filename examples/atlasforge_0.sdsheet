@@ -1,0 +1,297 @@
+!SpriteSheet
+Id: c72f13e9-96d1-4304-963d-56c690ecf42e
+SerializedVersion: {Stride: 2.0.0.0}
+Type: Sprite2D
+PremultiplyAlpha: false
+GenerateMipmaps: true
+Packing:
+    Enabled: false
+Sprites:
+    -   Source: !file atlasforge_0.png
+        Name: shield_18
+        TextureRegion: {X: 4, Y: 4, Width: 141, Height: 93}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 46.0000, Y: 152.0000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_14
+        TextureRegion: {X: 156, Y: 4, Width: 135, Height: 107}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 53.0000, Y: 150.0000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_40
+        TextureRegion: {X: 4, Y: 108, Width: 117, Height: 49}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 24.0000, Y: 58.0000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_29
+        TextureRegion: {X: 300, Y: 4, Width: 116, Height: 110}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 54.5000, Y: 57.5000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_07
+        TextureRegion: {X: 424, Y: 4, Width: 74, Height: 114}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 36.5000, Y: 56.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_44
+        TextureRegion: {X: 132, Y: 120, Width: 113, Height: 45}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 56.0000, Y: 22.0000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_10
+        TextureRegion: {X: 4, Y: 168, Width: 115, Height: 43}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 21.0000, Y: 118.0000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_39
+        TextureRegion: {X: 256, Y: 124, Width: 112, Height: 96}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 55.5000, Y: 47.5000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_34
+        TextureRegion: {X: 128, Y: 176, Width: 111, Height: 90}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 55.0000, Y: 106.0000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_24
+        TextureRegion: {X: 4, Y: 220, Width: 109, Height: 87}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 54.0000, Y: 43.0000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_47
+        TextureRegion: {X: 376, Y: 128, Width: 110, Height: 82}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 40.5000, Y: 54.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_36
+        TextureRegion: {X: 376, Y: 220, Width: 109, Height: 65}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 32.0000, Y: 54.0000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_06
+        TextureRegion: {X: 248, Y: 228, Width: 110, Height: 59}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 29.0000, Y: 116.0000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_03
+        TextureRegion: {X: 124, Y: 276, Width: 106, Height: 90}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 44.5000, Y: 52.5000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_09
+        TextureRegion: {X: 4, Y: 316, Width: 106, Height: 78}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 52.5000, Y: 38.5000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_02
+        TextureRegion: {X: 240, Y: 296, Width: 105, Height: 73}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 36.0000, Y: 114.0000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_46
+        TextureRegion: {X: 120, Y: 376, Width: 106, Height: 67}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 33.0000, Y: 112.0000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_19
+        TextureRegion: {X: 4, Y: 404, Width: 108, Height: 58}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 53.5000, Y: 28.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_04
+        TextureRegion: {X: 356, Y: 296, Width: 105, Height: 49}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 52.0000, Y: 24.0000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_25
+        TextureRegion: {X: 356, Y: 356, Width: 106, Height: 46}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 22.5000, Y: 52.5000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_43
+        TextureRegion: {X: 236, Y: 380, Width: 102, Height: 98}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 48.5000, Y: 50.5000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_42
+        TextureRegion: {X: 120, Y: 452, Width: 101, Height: 81}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 40.0000, Y: 110.0000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_32
+        TextureRegion: {X: 4, Y: 472, Width: 103, Height: 79}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 39.0000, Y: 51.0000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_38
+        TextureRegion: {X: 348, Y: 412, Width: 97, Height: 95}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 48.0000, Y: 108.0000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_21
+        TextureRegion: {X: 232, Y: 488, Width: 100, Height: 60}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 29.5000, Y: 49.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_28
+        TextureRegion: {X: 116, Y: 544, Width: 95, Height: 95}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 47.0000, Y: 47.0000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_23
+        TextureRegion: {X: 4, Y: 560, Width: 94, Height: 66}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 46.5000, Y: 32.5000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_33
+        TextureRegion: {X: 4, Y: 636, Width: 94, Height: 44}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 46.5000, Y: 21.5000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_13
+        TextureRegion: {X: 340, Y: 516, Width: 90, Height: 86}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 44.5000, Y: 42.5000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_17
+        TextureRegion: {X: 220, Y: 556, Width: 92, Height: 76}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 37.5000, Y: 45.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_08
+        TextureRegion: {X: 440, Y: 516, Width: 57, Height: 91}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 45.0000, Y: 28.0000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_35
+        TextureRegion: {X: 456, Y: 412, Width: 48, Height: 88}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 23.5000, Y: 43.5000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_27
+        TextureRegion: {X: 320, Y: 612, Width: 78, Height: 72}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 38.5000, Y: 35.5000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_31
+        TextureRegion: {X: 220, Y: 640, Width: 80, Height: 64}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 31.5000, Y: 39.5000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_22
+        TextureRegion: {X: 408, Y: 616, Width: 77, Height: 60}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 38.0000, Y: 70.0000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_37
+        TextureRegion: {X: 408, Y: 684, Width: 78, Height: 52}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 38.5000, Y: 25.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_20
+        TextureRegion: {X: 308, Y: 692, Width: 79, Height: 45}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 22.0000, Y: 39.0000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_12
+        TextureRegion: {X: 108, Y: 648, Width: 75, Height: 65}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 37.0000, Y: 32.0000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_16
+        TextureRegion: {X: 4, Y: 688, Width: 71, Height: 61}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 30.0000, Y: 35.0000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_30
+        TextureRegion: {X: 192, Y: 712, Width: 70, Height: 47}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 23.0000, Y: 74.0000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_05
+        TextureRegion: {X: 84, Y: 724, Width: 70, Height: 42}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 20.5000, Y: 34.5000}
+    -   Source: !file atlasforge_0.png
+        Name: shield_26
+        TextureRegion: {X: 4, Y: 760, Width: 65, Height: 63}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 31.0000, Y: 72.0000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_45
+        TextureRegion: {X: 396, Y: 744, Width: 66, Height: 50}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 24.5000, Y: 32.5000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_41
+        TextureRegion: {X: 272, Y: 748, Width: 64, Height: 58}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 31.5000, Y: 28.5000}
+    -   Source: !file atlasforge_0.png
+        Name: crystal_01
+        TextureRegion: {X: 164, Y: 768, Width: 62, Height: 56}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 27.5000, Y: 30.5000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_11
+        TextureRegion: {X: 344, Y: 748, Width: 42, Height: 60}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 29.5000, Y: 20.5000}
+    -   Source: !file atlasforge_0.png
+        Name: ui_badge_15
+        TextureRegion: {X: 80, Y: 776, Width: 50, Height: 44}
+        Orientation: Rotated90
+        CenterFromMiddle: false
+        Center: {X: 21.5000, Y: 24.5000}
+    -   Source: !file atlasforge_0.png
+        Name: orb_00
+        TextureRegion: {X: 80, Y: 828, Width: 41, Height: 41}
+        Orientation: AsIs
+        CenterFromMiddle: false
+        Center: {X: 20.0000, Y: 20.0000}

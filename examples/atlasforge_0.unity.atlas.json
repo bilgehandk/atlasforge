@@ -1,0 +1,680 @@
+{
+  "texture": "atlasforge_0.png",
+  "width": 512,
+  "height": 1024,
+  "premultipliedAlpha": false,
+  "sprites": [
+    {
+      "name": "shield_18",
+      "rect": {
+        "x": 4,
+        "y": 927,
+        "width": 141,
+        "height": 93
+      },
+      "pivot": {
+        "x": 0.326241,
+        "y": -0.634409
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_14",
+      "rect": {
+        "x": 156,
+        "y": 913,
+        "width": 135,
+        "height": 107
+      },
+      "pivot": {
+        "x": 0.392593,
+        "y": -0.401869
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_40",
+      "rect": {
+        "x": 4,
+        "y": 867,
+        "width": 117,
+        "height": 49
+      },
+      "pivot": {
+        "x": 0.205128,
+        "y": -0.183674
+      },
+      "rotated": true
+    },
+    {
+      "name": "crystal_29",
+      "rect": {
+        "x": 300,
+        "y": 910,
+        "width": 116,
+        "height": 110
+      },
+      "pivot": {
+        "x": 0.469828,
+        "y": 0.477273
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_07",
+      "rect": {
+        "x": 424,
+        "y": 906,
+        "width": 74,
+        "height": 114
+      },
+      "pivot": {
+        "x": 0.493243,
+        "y": 0.504386
+      },
+      "rotated": false
+    },
+    {
+      "name": "orb_44",
+      "rect": {
+        "x": 132,
+        "y": 859,
+        "width": 113,
+        "height": 45
+      },
+      "pivot": {
+        "x": 0.495575,
+        "y": 0.511111
+      },
+      "rotated": false
+    },
+    {
+      "name": "shield_10",
+      "rect": {
+        "x": 4,
+        "y": 813,
+        "width": 115,
+        "height": 43
+      },
+      "pivot": {
+        "x": 0.182609,
+        "y": -1.744186
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_39",
+      "rect": {
+        "x": 256,
+        "y": 804,
+        "width": 112,
+        "height": 96
+      },
+      "pivot": {
+        "x": 0.495536,
+        "y": 0.505208
+      },
+      "rotated": false
+    },
+    {
+      "name": "shield_34",
+      "rect": {
+        "x": 128,
+        "y": 758,
+        "width": 111,
+        "height": 90
+      },
+      "pivot": {
+        "x": 0.495495,
+        "y": -0.177778
+      },
+      "rotated": false
+    },
+    {
+      "name": "orb_24",
+      "rect": {
+        "x": 4,
+        "y": 717,
+        "width": 109,
+        "height": 87
+      },
+      "pivot": {
+        "x": 0.495413,
+        "y": 0.505747
+      },
+      "rotated": false
+    },
+    {
+      "name": "ui_badge_47",
+      "rect": {
+        "x": 376,
+        "y": 814,
+        "width": 110,
+        "height": 82
+      },
+      "pivot": {
+        "x": 0.368182,
+        "y": 0.335366
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_36",
+      "rect": {
+        "x": 376,
+        "y": 739,
+        "width": 109,
+        "height": 65
+      },
+      "pivot": {
+        "x": 0.293578,
+        "y": 0.169231
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_06",
+      "rect": {
+        "x": 248,
+        "y": 737,
+        "width": 110,
+        "height": 59
+      },
+      "pivot": {
+        "x": 0.263636,
+        "y": -0.966102
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_03",
+      "rect": {
+        "x": 124,
+        "y": 658,
+        "width": 106,
+        "height": 90
+      },
+      "pivot": {
+        "x": 0.419811,
+        "y": 0.416667
+      },
+      "rotated": true
+    },
+    {
+      "name": "crystal_09",
+      "rect": {
+        "x": 4,
+        "y": 630,
+        "width": 106,
+        "height": 78
+      },
+      "pivot": {
+        "x": 0.495283,
+        "y": 0.50641
+      },
+      "rotated": false
+    },
+    {
+      "name": "shield_02",
+      "rect": {
+        "x": 240,
+        "y": 655,
+        "width": 105,
+        "height": 73
+      },
+      "pivot": {
+        "x": 0.342857,
+        "y": -0.561644
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_46",
+      "rect": {
+        "x": 120,
+        "y": 581,
+        "width": 106,
+        "height": 67
+      },
+      "pivot": {
+        "x": 0.311321,
+        "y": -0.671642
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_19",
+      "rect": {
+        "x": 4,
+        "y": 562,
+        "width": 108,
+        "height": 58
+      },
+      "pivot": {
+        "x": 0.49537,
+        "y": 0.508621
+      },
+      "rotated": false
+    },
+    {
+      "name": "orb_04",
+      "rect": {
+        "x": 356,
+        "y": 679,
+        "width": 105,
+        "height": 49
+      },
+      "pivot": {
+        "x": 0.495238,
+        "y": 0.510204
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_25",
+      "rect": {
+        "x": 356,
+        "y": 622,
+        "width": 106,
+        "height": 46
+      },
+      "pivot": {
+        "x": 0.212264,
+        "y": -0.141304
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_43",
+      "rect": {
+        "x": 236,
+        "y": 546,
+        "width": 102,
+        "height": 98
+      },
+      "pivot": {
+        "x": 0.47549,
+        "y": 0.484694
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_42",
+      "rect": {
+        "x": 120,
+        "y": 491,
+        "width": 101,
+        "height": 81
+      },
+      "pivot": {
+        "x": 0.39604,
+        "y": -0.358025
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_32",
+      "rect": {
+        "x": 4,
+        "y": 473,
+        "width": 103,
+        "height": 79
+      },
+      "pivot": {
+        "x": 0.378641,
+        "y": 0.35443
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_38",
+      "rect": {
+        "x": 348,
+        "y": 517,
+        "width": 97,
+        "height": 95
+      },
+      "pivot": {
+        "x": 0.494845,
+        "y": -0.136842
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_21",
+      "rect": {
+        "x": 232,
+        "y": 476,
+        "width": 100,
+        "height": 60
+      },
+      "pivot": {
+        "x": 0.295,
+        "y": 0.175
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_28",
+      "rect": {
+        "x": 116,
+        "y": 385,
+        "width": 95,
+        "height": 95
+      },
+      "pivot": {
+        "x": 0.494737,
+        "y": 0.505263
+      },
+      "rotated": false
+    },
+    {
+      "name": "ui_badge_23",
+      "rect": {
+        "x": 4,
+        "y": 398,
+        "width": 94,
+        "height": 66
+      },
+      "pivot": {
+        "x": 0.494681,
+        "y": 0.507576
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_33",
+      "rect": {
+        "x": 4,
+        "y": 344,
+        "width": 94,
+        "height": 44
+      },
+      "pivot": {
+        "x": 0.494681,
+        "y": 0.511364
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_13",
+      "rect": {
+        "x": 340,
+        "y": 422,
+        "width": 90,
+        "height": 86
+      },
+      "pivot": {
+        "x": 0.494444,
+        "y": 0.505814
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_17",
+      "rect": {
+        "x": 220,
+        "y": 392,
+        "width": 92,
+        "height": 76
+      },
+      "pivot": {
+        "x": 0.407609,
+        "y": 0.401316
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_08",
+      "rect": {
+        "x": 440,
+        "y": 417,
+        "width": 57,
+        "height": 91
+      },
+      "pivot": {
+        "x": 0.789474,
+        "y": 0.692308
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_35",
+      "rect": {
+        "x": 456,
+        "y": 524,
+        "width": 48,
+        "height": 88
+      },
+      "pivot": {
+        "x": 0.489583,
+        "y": 0.505682
+      },
+      "rotated": false
+    },
+    {
+      "name": "ui_badge_27",
+      "rect": {
+        "x": 320,
+        "y": 340,
+        "width": 78,
+        "height": 72
+      },
+      "pivot": {
+        "x": 0.49359,
+        "y": 0.506944
+      },
+      "rotated": false
+    },
+    {
+      "name": "ui_badge_31",
+      "rect": {
+        "x": 220,
+        "y": 320,
+        "width": 80,
+        "height": 64
+      },
+      "pivot": {
+        "x": 0.39375,
+        "y": 0.382812
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_22",
+      "rect": {
+        "x": 408,
+        "y": 348,
+        "width": 77,
+        "height": 60
+      },
+      "pivot": {
+        "x": 0.493506,
+        "y": -0.166667
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_37",
+      "rect": {
+        "x": 408,
+        "y": 288,
+        "width": 78,
+        "height": 52
+      },
+      "pivot": {
+        "x": 0.49359,
+        "y": 0.509615
+      },
+      "rotated": false
+    },
+    {
+      "name": "orb_20",
+      "rect": {
+        "x": 308,
+        "y": 287,
+        "width": 79,
+        "height": 45
+      },
+      "pivot": {
+        "x": 0.278481,
+        "y": 0.133333
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_12",
+      "rect": {
+        "x": 108,
+        "y": 311,
+        "width": 75,
+        "height": 65
+      },
+      "pivot": {
+        "x": 0.493333,
+        "y": 0.507692
+      },
+      "rotated": false
+    },
+    {
+      "name": "orb_16",
+      "rect": {
+        "x": 4,
+        "y": 275,
+        "width": 71,
+        "height": 61
+      },
+      "pivot": {
+        "x": 0.422535,
+        "y": 0.42623
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_30",
+      "rect": {
+        "x": 192,
+        "y": 265,
+        "width": 70,
+        "height": 47
+      },
+      "pivot": {
+        "x": 0.328571,
+        "y": -0.574468
+      },
+      "rotated": true
+    },
+    {
+      "name": "crystal_05",
+      "rect": {
+        "x": 84,
+        "y": 258,
+        "width": 70,
+        "height": 42
+      },
+      "pivot": {
+        "x": 0.292857,
+        "y": 0.178571
+      },
+      "rotated": true
+    },
+    {
+      "name": "shield_26",
+      "rect": {
+        "x": 4,
+        "y": 201,
+        "width": 65,
+        "height": 63
+      },
+      "pivot": {
+        "x": 0.476923,
+        "y": -0.142857
+      },
+      "rotated": true
+    },
+    {
+      "name": "crystal_45",
+      "rect": {
+        "x": 396,
+        "y": 230,
+        "width": 66,
+        "height": 50
+      },
+      "pivot": {
+        "x": 0.371212,
+        "y": 0.35
+      },
+      "rotated": true
+    },
+    {
+      "name": "crystal_41",
+      "rect": {
+        "x": 272,
+        "y": 218,
+        "width": 64,
+        "height": 58
+      },
+      "pivot": {
+        "x": 0.492188,
+        "y": 0.508621
+      },
+      "rotated": false
+    },
+    {
+      "name": "crystal_01",
+      "rect": {
+        "x": 164,
+        "y": 200,
+        "width": 62,
+        "height": 56
+      },
+      "pivot": {
+        "x": 0.443548,
+        "y": 0.455357
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_11",
+      "rect": {
+        "x": 344,
+        "y": 216,
+        "width": 42,
+        "height": 60
+      },
+      "pivot": {
+        "x": 0.702381,
+        "y": 0.658333
+      },
+      "rotated": true
+    },
+    {
+      "name": "ui_badge_15",
+      "rect": {
+        "x": 80,
+        "y": 204,
+        "width": 50,
+        "height": 44
+      },
+      "pivot": {
+        "x": 0.43,
+        "y": 0.443182
+      },
+      "rotated": true
+    },
+    {
+      "name": "orb_00",
+      "rect": {
+        "x": 80,
+        "y": 155,
+        "width": 41,
+        "height": 41
+      },
+      "pivot": {
+        "x": 0.487805,
+        "y": 0.512195
+      },
+      "rotated": false
+    }
+  ]
+}

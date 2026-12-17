@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AtlasForge.Cli/AtlasForge.Cli.csproj" />
+    <Project Path="src/AtlasForge.Core/AtlasForge.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AtlasForge.Tests/AtlasForge.Tests.csproj" />
+  </Folder>
+</Solution>
