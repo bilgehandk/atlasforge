@@ -19,12 +19,7 @@ public sealed class UnrealPaper2DExporter : IAtlasExporter
             {
                 frames[s.Name] = BuildFrame(s, s.TrimRect, s.OriginalWidth, s.OriginalHeight, s.AtlasPivotPixels);
                 foreach (var alias in s.Aliases)
-                {
-                    var aliasAtlasPivot = s.IsRotated
-                        ? new Vec2(s.TrimRect.Height - alias.PreservedPivotPixels.Y, alias.PreservedPivotPixels.X)
-                        : alias.PreservedPivotPixels;
-                    frames[alias.Name] = BuildFrame(s, alias.TrimRect, alias.OriginalWidth, alias.OriginalHeight, aliasAtlasPivot);
-                }
+                    frames[alias.Name] = BuildFrame(s, alias.TrimRect, alias.OriginalWidth, alias.OriginalHeight, ExporterUtilities.ComputeAliasAtlasPivot(s, alias));
             }
 
             var doc = new

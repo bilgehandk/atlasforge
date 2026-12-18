@@ -138,41 +138,38 @@ public class AtlasForgeTests
     [Fact]
     public void MaxRectsBinPacker_RotatesPivotCorrectlyWhenSpriteIsRotated90()
     {
-        // Tall sprite 10x50 with pivot at (2, 10) forced to rotate inside a 64x32 page
-        var img = new RgbaImage(10, 50);
-        var trimmed = new TrimmedSprite("tall", img, 10, 50, new IntRect(0, 0, 10, 50), new Vec2(2f, 10f));
+        // A 10x60 sprite packed into a 64x64 page alongside a 64x48 blocker leaves only a 64x16 strip,
+        // forcing 90-degree CW rotation (10x60 -> 60x10).
+        var blocker = new TrimmedSprite("blocker", new RgbaImage(64, 48), 64, 48, new IntRect(0, 0, 64, 48), new Vec2(32f, 24f));
+        var tall = new TrimmedSprite("tall", new RgbaImage(10, 60), 10, 60, new IntRect(0, 0, 10, 60), new Vec2(2f, 10f));
         var opts = new AtlasOptions
         {
             MaxPageSize = 64,
-            PowerOfTwo = false,
+            PowerOfTwo = true,
             Padding = 0,
             BlockSize = 1,
             MipLevels = 1,
             AllowRotation = true
         };
 
-        // Pack alongside a 64x40 blocker? Even simpler: verify invariant on any rotated sprite in packed output
-        var packer = new MaxRectsBinPacker();
-        var sprites = new List<TrimmedSprite> { trimmed };
-        for (int i = 0; i < 4; i++)
-            sprites.Add(new TrimmedSprite($"w_{i}", new RgbaImage(50, 10), 50, 10, new IntRect(0, 0, 50, 10), new Vec2(25f, 5f)));
+        var pages = new MaxRectsBinPacker().Pack([blocker, tall], opts);
+        Assert.Single(pages);
+        var packedTall = pages[0].Sprites.First(s => s.Name == "tall");
 
-        var pages = packer.Pack(sprites, opts);
-        var packedTall = pages.SelectMany(p => p.Sprites).First(s => s.Name == "tall");
+        Assert.True(packedTall.IsRotated, "Expected 10x60 sprite to rotate into remaining 64x16 strip.");
+        // 90 deg CW: (x, y) -> (H - y, x) = (60 - 10, 2) = (50, 2)
+        Assert.Equal(60, packedTall.AtlasRect.Width);
+        Assert.Equal(10, packedTall.AtlasRect.Height);
+        Assert.Equal(50f, packedTall.AtlasPivotPixels.X, 4);
+        Assert.Equal(2f, packedTall.AtlasPivotPixels.Y, 4);
+    }
 
-        if (packedTall.IsRotated)
-        {
-            // 90 deg CW: (x, y) -> (H - y, x) = (50 - 10, 2) = (40, 2)
-            Assert.Equal(50, packedTall.AtlasRect.Width);
-            Assert.Equal(10, packedTall.AtlasRect.Height);
-            Assert.Equal(40f, packedTall.AtlasPivotPixels.X, 4);
-            Assert.Equal(2f, packedTall.AtlasPivotPixels.Y, 4);
-        }
-        else
-        {
-            Assert.Equal(2f, packedTall.AtlasPivotPixels.X, 4);
-            Assert.Equal(10f, packedTall.AtlasPivotPixels.Y, 4);
-        }
+    [Fact]
+    public void RgbaImage_LinearToSrgbHandlesNaNAndBoundsSafely()
+    {
+        Assert.Equal((byte)0, RgbaImage.LinearToSrgb(float.NaN));
+        Assert.Equal((byte)0, RgbaImage.LinearToSrgb(-1f));
+        Assert.Equal((byte)255, RgbaImage.LinearToSrgb(2f));
     }
 
     [Fact]

@@ -155,7 +155,8 @@ public sealed class AndrewMonotoneHullGenerator : IPolygonHullGenerator
         }
 
         double t = ((b1.X - a1.X) * dby - (b1.Y - a1.Y) * dbx) / denom;
-        if (t < 1.0)
+        double u = ((b1.X - a1.X) * day - (b1.Y - a1.Y) * dax) / denom;
+        if (t < 1.0 || u < 1.0)
         {
             intersection = default;
             return false;

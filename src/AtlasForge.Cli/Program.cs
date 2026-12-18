@@ -64,10 +64,10 @@ static int RunPackCommand(string[] packArgs)
             case "--input" when i + 1 < packArgs.Length: inputDir = packArgs[++i]; break;
             case "--output" when i + 1 < packArgs.Length: outputDir = packArgs[++i]; break;
             case "--name" when i + 1 < packArgs.Length: atlasName = packArgs[++i]; break;
-            case "--block-size" when i + 1 < packArgs.Length: blockSize = int.Parse(packArgs[++i]); break;
-            case "--padding" when i + 1 < packArgs.Length: padding = int.Parse(packArgs[++i]); break;
-            case "--max-size" when i + 1 < packArgs.Length: maxSize = int.Parse(packArgs[++i]); break;
-            case "--mips" when i + 1 < packArgs.Length: mips = int.Parse(packArgs[++i]); break;
+            case "--block-size" when i + 1 < packArgs.Length && int.TryParse(packArgs[++i], out blockSize): break;
+            case "--padding" when i + 1 < packArgs.Length && int.TryParse(packArgs[++i], out padding): break;
+            case "--max-size" when i + 1 < packArgs.Length && int.TryParse(packArgs[++i], out maxSize): break;
+            case "--mips" when i + 1 < packArgs.Length && int.TryParse(packArgs[++i], out mips): break;
             case "--engines" when i + 1 < packArgs.Length: enginesCsv = packArgs[++i]; break;
             case "--pma": pma = true; break;
             case "--no-dedupe": dedupe = false; break;
@@ -97,7 +97,8 @@ static int RunPackCommand(string[] packArgs)
 
     var inputs = pngFiles.Select(file =>
     {
-        string name = Path.GetFileNameWithoutExtension(file);
+        string rel = Path.GetRelativePath(inputDir, file);
+        string name = Path.ChangeExtension(rel, null).Replace('\\', '/');
         return new SpriteInput(name, PngCodec.Load(file));
     }).ToList();
 
@@ -139,6 +140,15 @@ static int RunPackCommand(string[] packArgs)
         ["godot"] = new GodotAtlasExporter(),
         ["unreal"] = new UnrealPaper2DExporter()
     };
+
+    foreach (var req in requestedEngines)
+    {
+        if (!allExporters.ContainsKey(req))
+        {
+            Console.Error.WriteLine($"Unknown exporter '{req}'. Valid exporters: {string.Join(", ", allExporters.Keys)}.");
+            return 1;
+        }
+    }
 
     foreach (var (key, exporter) in allExporters)
     {

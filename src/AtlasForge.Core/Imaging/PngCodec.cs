@@ -62,7 +62,7 @@ public static class PngCodec
         while (pos + 12 <= pngData.Length)
         {
             int length = BinaryPrimitives.ReadInt32BigEndian(pngData.Slice(pos, 4));
-            if (length < 0 || pos + 12 + length > pngData.Length)
+            if (length < 0 || length > pngData.Length - pos - 12)
                 throw new InvalidDataException("Truncated PNG chunk.");
 
             var type = pngData.Slice(pos + 4, 4);
@@ -211,6 +211,8 @@ public static class PngCodec
                             if (palette is null) throw new InvalidDataException("Indexed PNG missing PLTE chunk.");
                             int idx = recon[srcRow + x];
                             int p = idx * 3;
+                            if (p + 2 >= palette.Length)
+                                throw new InvalidDataException($"Indexed PNG palette index {idx} out of bounds.");
                             img.Pixels[d] = palette[p];
                             img.Pixels[d + 1] = palette[p + 1];
                             img.Pixels[d + 2] = palette[p + 2];

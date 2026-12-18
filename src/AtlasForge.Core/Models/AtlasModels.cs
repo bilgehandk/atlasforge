@@ -78,7 +78,7 @@ public sealed class AtlasOptions
             int block = Math.Max(1, BlockSize);
             if (!IsolatedPerSpriteMipmaps || MipLevels <= 1)
                 return block;
-            int mipAlign = 1 << Math.Min(MipLevels - 1, 10);
+            int mipAlign = 1 << Math.Min(MipLevels - 1, 11);
             return Lcm(block, mipAlign);
         }
     }

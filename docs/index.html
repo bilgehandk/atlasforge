@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AtlasForge v2.0 — Zero-Bleed, GPU Block-Aligned Sprite Atlas &amp; Compression Pipeline</title>
+  <title>AtlasForge v2.1 — Zero-Bleed, GPU Block-Aligned Sprite Atlas Engine &amp; Studio Editor</title>
   <meta name="description" content="Zero-dependency .NET 10 sprite atlas packer &amp; compression pipeline for Unity, Stride, Godot 4 &amp; Unreal Paper2D. Felzenszwalb-Huttenlocher O(N) exact Voronoi dilation, 4x4/6x6 block-aligned MaxRects, SHA-256 deduplication, tight convex hulls, and isolated linear-light Lanczos-2 mipmaps." />
   <meta name="keywords" content="sprite atlas, texture compression, BC7, ASTC 6x6, ASTC 4x4, KTX2, Basis Universal, UASTC, Unity Sprite Atlas, Stride3D, Godot 4 AtlasTexture, Unreal Paper2D, Felzenszwalb Huttenlocher EDT, Voronoi alpha dilation, mipmap bleeding, MaxRects, convex hull overdraw, game engine" />
   <meta property="og:title" content="AtlasForge v2.0 — Zero-Bleed, GPU Block-Aligned Sprite Atlas Engine" />
@@ -17,15 +17,16 @@
     <div class="container nav-inner">
       <a class="brand" href="#top">
         <span>AtlasForge</span>
-        <span class="brand-badge">v2.0</span>
+        <span class="brand-badge">v2.1</span>
       </a>
-      <div class="nav-links">
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">&#9776; Menu</button>
+      <div class="nav-links" id="navLinks">
         <a href="#problem">Engine Audit</a>
         <a href="#architecture">Architecture</a>
         <a href="#visual-proof">Visual Proof</a>
-        <a href="#benchmarks">4&times;4 &amp; 6&times;6 Benchmarks</a>
-        <a href="#playground">Live Simulator</a>
-        <a href="#exporters">CLI &amp; Exporters</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#playground">Simulator</a>
+        <a href="editor.html" class="nav-cta">Atlas Editor Tool</a>
         <a href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub &nearr;</a>
       </div>
     </div>
@@ -46,9 +47,10 @@
         with <strong>+3.01 dB</strong> higher BC7/ASTC 4&times;4 PSNR and <strong>+3.83 dB</strong> higher Mobile ASTC 6&times;6 PSNR.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#playground">Try Live v2.0 Simulator</a>
-        <a class="btn btn-secondary" href="#benchmarks">Explore 4&times;4 &amp; 6&times;6 Benchmarks</a>
-        <a class="btn btn-secondary" href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub Repository</a>
+        <a class="btn btn-emerald" href="editor.html">Launch AtlasForge Editor Tool &rarr;</a>
+        <a class="btn btn-primary" href="#playground">Live Packing Simulator</a>
+        <a class="btn btn-secondary" href="#benchmarks">4&times;4 &amp; 6&times;6 Benchmarks</a>
+        <a class="btn btn-secondary" href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub</a>
       </div>
 
       <div class="kpi-grid">
@@ -204,6 +206,7 @@
           wires all 6 processing stages through pure interfaces, and executes trimming, hull generation, exact Voronoi EDT, and mipmaps in parallel.
         </p>
 
+        <div class="scroll-hint">&larr; Swipe diagram horizontally on mobile &rarr;</div>
         <div class="diagram-box">
           <svg viewBox="0 0 1120 250" width="100%" style="display:block; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AtlasForge v2.0 Pipeline Flow Diagram">
             <defs>
@@ -325,11 +328,12 @@
         <h2>4. Dual-Codec Profiling Benchmarks (4&times;4 BC7/ASTC &amp; Mobile ASTC 6&times;6)</h2>
         <p class="section-sub">
           Toggle between Desktop/Mobile HQ <strong>4&times;4</strong> and Mobile Balanced <strong>ASTC 6&times;6</strong> to see why strict block alignment becomes even more dramatic on mobile (eliminating <strong>141</strong> cross-contaminated 6&times;6 blocks and gaining <strong>+3.83 dB PSNR</strong>).
+          <em>Methodology note: PSNR/SSIM are measured with a deterministic 4&times;4 / 6&times;6 2-endpoint 3-bit block-codec proxy simulator modeling endpoint pollution; build times reflect 56 inputs (48 unique after SHA-256 deduplication in AtlasForge).</em>
         </p>
 
         <div class="tab-bar" role="tablist">
-          <button class="tab-btn active" data-suite="4x4" role="tab">Suite A: 4&times;4 (BC7 / ASTC 4&times;4 / UASTC)</button>
-          <button class="tab-btn" data-suite="6x6" role="tab">Suite B: Mobile ASTC 6&times;6 (3.56 bpp)</button>
+          <button class="tab-btn active" data-suite="4x4" role="tab" aria-selected="true">Suite A: 4&times;4 (BC7 / ASTC 4&times;4 / UASTC)</button>
+          <button class="tab-btn" data-suite="6x6" role="tab" aria-selected="false">Suite B: Mobile ASTC 6&times;6 (3.56 bpp)</button>
         </div>
 
         <div class="chart-grid">
@@ -343,6 +347,7 @@
           </div>
         </div>
 
+        <div class="scroll-hint">&larr; Swipe table horizontally on mobile &rarr;</div>
         <div class="table-wrap" style="margin-bottom: 28px;">
           <table>
             <thead>
@@ -481,6 +486,7 @@
                 <div class="kpi-label">60 FPS BW (1.5&times;)</div>
               </div>
             </div>
+            <div id="simWarn" class="warn-banner"></div>
           </div>
 
           <div class="card" style="text-align:center;">
@@ -557,7 +563,7 @@ astcenc -cs heroes_0.png heroes_0.astc 6x6 -thorough</pre>
 
   <footer>
     <div class="container">
-      AtlasForge v2.0 &bull; MIT License &bull; Built with SOLID / DIP &amp; Zero External Dependencies &bull;
+      AtlasForge v2.1 &bull; MIT License &bull; Built with SOLID / DIP &amp; Zero External Dependencies &bull;
       <a href="https://github.com/bilgehandk/atlasforge">github.com/bilgehandk/atlasforge</a>
     </div>
   </footer>

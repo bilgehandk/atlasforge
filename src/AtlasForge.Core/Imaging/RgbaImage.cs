@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 
 namespace AtlasForge.Core.Imaging;
@@ -119,8 +120,8 @@ public sealed class RgbaImage
     public string ComputeContentHashHex()
     {
         Span<byte> header = stackalloc byte[8];
-        BitConverter.TryWriteBytes(header[..4], Width);
-        BitConverter.TryWriteBytes(header[4..8], Height);
+        BinaryPrimitives.WriteInt32LittleEndian(header[..4], Width);
+        BinaryPrimitives.WriteInt32LittleEndian(header[4..8], Height);
         using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hasher.AppendData(header);
         hasher.AppendData(Pixels);
@@ -131,7 +132,7 @@ public sealed class RgbaImage
 
     public static byte LinearToSrgb(float linear)
     {
-        if (linear <= 0f) return 0;
+        if (!(linear > 0f)) return 0; // handles <= 0 and NaN safely
         if (linear >= 1f) return 255;
         int idx = (int)(linear * (LinearLutSize - 1) + 0.5f);
         return LinearToSrgbLut[idx];

@@ -20,12 +20,7 @@ public sealed class UnityAtlasExporter : IAtlasExporter
             {
                 spriteEntries.Add(BuildUnitySpriteEntry(s.Name, s, page.Height, s.AtlasPivotPixels));
                 foreach (var alias in s.Aliases)
-                {
-                    var aliasAtlasPivot = s.IsRotated
-                        ? new Vec2(s.TrimRect.Height - alias.PreservedPivotPixels.Y, alias.PreservedPivotPixels.X)
-                        : alias.PreservedPivotPixels;
-                    spriteEntries.Add(BuildUnitySpriteEntry(alias.Name, s, page.Height, aliasAtlasPivot));
-                }
+                    spriteEntries.Add(BuildUnitySpriteEntry(alias.Name, s, page.Height, ExporterUtilities.ComputeAliasAtlasPivot(s, alias)));
             }
 
             var meta = new
@@ -81,6 +76,10 @@ public sealed class AtlasForgeUnityImporter : AssetPostprocessor
         var provider = factory.GetSpriteEditorDataProviderFromObject(importer);
         provider.InitSpriteEditorDataProvider();
 
+        var existingByName = new System.Collections.Generic.Dictionary<string, GUID>();
+        foreach (var existing in provider.GetSpriteRects())
+            existingByName[existing.name] = existing.spriteID;
+
         var rects = new SpriteRect[meta.sprites.Length];
         for (int i = 0; i < meta.sprites.Length; i++)
         {
@@ -91,7 +90,7 @@ public sealed class AtlasForgeUnityImporter : AssetPostprocessor
                 rect = new Rect(e.rect.x, e.rect.y, e.rect.width, e.rect.height),
                 alignment = SpriteAlignment.Custom,
                 pivot = new Vector2(e.pivot.x, e.pivot.y),
-                spriteID = GUID.Generate()
+                spriteID = existingByName.TryGetValue(e.name, out var prevId) ? prevId : GUID.Generate()
             };
         }
 

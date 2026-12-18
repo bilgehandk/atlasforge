@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtlasForge Studio — Interactive Zero-Bleed Sprite Atlas Editor</title>
+  <meta name="description" content="Free in-browser GPU block-aligned sprite atlas editor with Exact O(N) Voronoi Alpha Dilation, Tight Convex Hulls, SHA-256 Deduplication, and 1-click export for Unity, Stride, Godot 4, Unreal Paper2D &amp; JSON." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span>AtlasForge</span>
+        <span class="brand-badge">Studio v2.1</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">&#9776; Menu</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Article &amp; Benchmarks</a>
+        <a href="index.html#visual-proof">Visual Proof</a>
+        <a href="editor.html" class="nav-cta">Atlas Editor Tool</a>
+        <a href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub &nearr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 24px; padding-bottom: 48px;">
+    <div style="margin-bottom: 18px;">
+      <span class="eyebrow">100% Client-Side &bull; Zero Uploads &bull; Exact O(N) Voronoi EDT &bull; Monotone Convex Hulls</span>
+      <h1 style="font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: 8px;">
+        AtlasForge <span class="gradient-text">Interactive Editor Tool</span>
+      </h1>
+      <p class="section-sub" style="margin-bottom: 0;">
+        Drop your own PNG/WebP sprites (or load our sample pack), tune GPU block alignment &amp; Voronoi dilation, inspect Raw RGB &amp; Convex Hulls live, edit per-sprite pivots, and export ready-to-import atlases for Unity, Stride, Godot 4, Unreal, and JSON.
+      </p>
+    </div>
+
+    <div class="editor-shell">
+      <!-- LEFT PANEL: Upload + Settings -->
+      <div class="card">
+        <h3>1. Input Sprites</h3>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload sprite images">
+          <div style="font-weight: 700; color: var(--text); margin-bottom: 4px;">Drop PNG / WebP Sprites Here</div>
+          <div style="font-size: 0.78rem; color: var(--muted);">or click to browse local files</div>
+          <input type="file" id="fileInput" accept="image/png,image/webp,image/jpeg" multiple hidden />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom: 16px;">
+          <button class="btn btn-emerald btn-sm" id="loadSampleBtn" style="flex:1;">Load Sample Pack</button>
+          <button class="btn btn-secondary btn-sm" id="clearSpritesBtn">Clear</button>
+        </div>
+
+        <h3>2. Packing &amp; Compression</h3>
+        <div class="control-group">
+          <label>Atlas Name</label>
+          <input type="text" id="edAtlasName" value="game_sprites" />
+        </div>
+        <div class="control-group">
+          <label>Max Page Size</label>
+          <select id="edMaxSize">
+            <option value="512">512 &times; 512</option>
+            <option value="1024" selected>1024 &times; 1024</option>
+            <option value="2048">2048 &times; 2048</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>GPU Block Alignment</label>
+          <select id="edBlockSize">
+            <option value="1">1px (Unaligned)</option>
+            <option value="4" selected>4&times;4 (BC7 / ASTC 4&times;4 / UASTC)</option>
+            <option value="6">6&times;6 (Mobile ASTC 6&times;6)</option>
+            <option value="8">8&times;8 (Mobile ASTC 8&times;8)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Gutter Padding <strong id="edPadVal">4 px</strong></label>
+          <input type="range" id="edPadding" min="0" max="12" value="4" />
+        </div>
+        <label class="toggle-row"><input type="checkbox" id="edTrim" checked /> Tight Alpha Trimming</label>
+        <label class="toggle-row"><input type="checkbox" id="edDedupe" checked /> Content-Hash Deduplication</label>
+        <label class="toggle-row"><input type="checkbox" id="edVoronoi" checked /> Exact O(N) Voronoi RGB Dilation</label>
+        <label class="toggle-row"><input type="checkbox" id="edHulls" checked /> Tight Convex Hulls (Overdraw)</label>
+        <label class="toggle-row"><input type="checkbox" id="edRotate" /> Allow 90&deg; Rotation</label>
+
+        <h3 style="margin-top: 16px;">3. Export Package</h3>
+        <button class="btn btn-primary" id="dlPngBtn" style="width:100%;">Download Packed PNG Atlas</button>
+        <div class="export-grid">
+          <button class="btn btn-secondary btn-sm" id="dlUnityBtn">Unity JSON</button>
+          <button class="btn btn-secondary btn-sm" id="dlStrideBtn">Stride .sdsheet</button>
+          <button class="btn btn-secondary btn-sm" id="dlGodotBtn">Godot 4 .tres</button>
+          <button class="btn btn-secondary btn-sm" id="dlUnrealBtn">Unreal Paper2D</button>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="dlJsonBtn" style="width:100%; margin-top:8px;">Universal .atlasforge.json</button>
+      </div>
+
+      <!-- CENTER PANEL: Interactive Canvas Viewport -->
+      <div class="card">
+        <div class="viewport-toolbar">
+          <div class="tab-bar" style="margin-bottom:0;" role="tablist">
+            <button class="tab-btn active" data-view="rgba" role="tab" aria-selected="true">RGBA</button>
+            <button class="tab-btn" data-view="rgb" role="tab" aria-selected="false">Raw RGB (Voronoi)</button>
+            <button class="tab-btn" data-view="alpha" role="tab" aria-selected="false">Alpha</button>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovGrid" checked /> Block Grid</label>
+            <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovSlots" checked /> Slots</label>
+            <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovHulls" checked /> Hulls</label>
+            <select id="edZoom" style="width:auto; min-height:34px; padding:4px 8px;">
+              <option value="0.5">50%</option>
+              <option value="1" selected>100%</option>
+              <option value="2">200%</option>
+              <option value="3">300%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 12px;">
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-val kpi-accent" id="edDim" style="font-size:1.1rem;">—</div>
+            <div class="kpi-label">Atlas Size</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-val kpi-good" id="edCross" style="font-size:1.1rem;">0</div>
+            <div class="kpi-label">Cross-Blks</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-val kpi-violet" id="edUtil" style="font-size:1.1rem;">—</div>
+            <div class="kpi-label">Sprite Util</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-val kpi-good" id="edOvr" style="font-size:1.1rem;">—</div>
+            <div class="kpi-label">Overdraw Saved</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-val kpi-warn" id="edDedup" style="font-size:1.1rem;">0</div>
+            <div class="kpi-label">Deduplicated</div>
+          </div>
+        </div>
+
+        <div id="edWarn" class="warn-banner"></div>
+
+        <div class="viewport-scroll">
+          <canvas id="editorCanvas" width="512" height="512"></canvas>
+        </div>
+        <p class="figure-caption" style="margin-bottom:0;">
+          Tip: Switch to <strong>Raw RGB (Voronoi)</strong> to inspect how AtlasForge fills transparent pixels with exact nearest-neighbor RGB. Click any sprite on the canvas or sidebar to edit its pivot.
+        </p>
+      </div>
+
+      <!-- RIGHT PANEL: Sprite Inspector & Pivot Editor -->
+      <div class="card">
+        <h3>Sprites (<span id="edCount">0</span>)</h3>
+        <div class="sprite-list" id="spriteList"></div>
+
+        <div id="inspectorBox" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display:none;">
+          <h3 id="inspName" style="color:var(--good); word-break:break-all;">—</h3>
+          <div style="font-family:var(--mono); font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="inspMeta"></div>
+          <div class="control-group">
+            <label>Pivot X (Normalized) <strong id="inspPivotXVal">0.50</strong></label>
+            <input type="range" id="inspPivotX" min="0" max="1" step="0.05" value="0.5" />
+          </div>
+          <div class="control-group">
+            <label>Pivot Y (Normalized) <strong id="inspPivotYVal">0.50</strong></label>
+            <input type="range" id="inspPivotY" min="0" max="1" step="0.05" value="0.5" />
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" data-pivot="0.5,0.5">Center</button>
+            <button class="btn btn-secondary btn-sm" data-pivot="0.5,1">Bottom-Mid</button>
+            <button class="btn btn-secondary btn-sm" data-pivot="0,0">Top-Left</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      AtlasForge Studio v2.1 &bull; Runs 100% locally in your browser &bull;
+      <a href="index.html">Back to Technical Article</a> &bull;
+      <a href="https://github.com/bilgehandk/atlasforge">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="editor.js"></script>
+</body>
+</html>

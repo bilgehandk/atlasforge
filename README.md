@@ -1,17 +1,20 @@
-# AtlasForge v2.0
+# AtlasForge v2.1
 
-**Zero-bleed, GPU block-aligned sprite atlas compiler & compression profiler for Unity 6, Stride 3D, Godot 4, and Unreal Paper2D.**
+**Zero-bleed, GPU block-aligned sprite atlas compiler, browser Studio Editor & compression profiler for Unity 6, Stride 3D, Godot 4, and Unreal Paper2D.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-38bdf8.svg)](https://dotnet.microsoft.com/)
 [![Zero Dependencies](https://img.shields.io/badge/Core%20Dependencies-0%20NuGet-a78bfa.svg)](src/AtlasForge.Core/AtlasForge.Core.csproj)
-[![Tests](https://img.shields.io/badge/Tests-13%2F13%20Passing-34d399.svg)](tests/AtlasForge.Tests/AtlasForgeTests.cs)
-[![Live Docs & Simulator](https://img.shields.io/badge/GitHub%20Pages-Live%20Article%20%26%20Simulator-fbbf24.svg)](https://bilgehandk.github.io/atlasforge/)
+[![Tests](https://img.shields.io/badge/Tests-14%2F14%20Passing-34d399.svg)](tests/AtlasForge.Tests/AtlasForgeTests.cs)
+[![AtlasForge Studio Editor](https://img.shields.io/badge/Web%20Editor-Launch%20AtlasForge%20Studio-34d399.svg)](https://bilgehandk.github.io/atlasforge/editor.html)
+[![Live Docs](https://img.shields.io/badge/GitHub%20Pages-Article%20%26%20Benchmarks-fbbf24.svg)](https://bilgehandk.github.io/atlasforge/)
 
-> **Live Interactive Article, Visual Proofs & Browser Atlas Simulator:**  
+> **Try the 100% Client-Side Browser Sprite Atlas Editor (Drag & Drop PNGs → Export Unity / Stride / Godot / Unreal):**  
+> **https://bilgehandk.github.io/atlasforge/editor.html**  
+> **Read the Full Technical Article & Live Benchmarks:**  
 > **https://bilgehandk.github.io/atlasforge/**
 
-![AtlasForge v2.0 Live Web UI Hero & KPIs](docs/assets/ui-hero.png)
+![AtlasForge Studio Web Editor Tool](docs/assets/ui-editor.png)
 
 ---
 
@@ -27,6 +30,8 @@ Auditing **Unity Sprite Atlas v2**, **Stride 3D (`AtlasTextureFactory.cs`)**, **
 ---
 
 ## Measured Profiling Benchmarks (56-Sprite Corpus, Release Build)
+
+> *Methodology note: PSNR and SSIM are measured with a deterministic 4×4 / 6×6 2-endpoint 3-bit block-codec proxy simulator modeling endpoint pollution and cross-block contamination. AtlasForge packs 48 unique sprites after SHA-256 deduplication of 8 identical frames.*
 
 ![AtlasForge v2.0 Dual 4x4 & Mobile ASTC 6x6 Benchmarks UI](docs/assets/ui-benchmarks.png)
 

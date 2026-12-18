@@ -25,7 +25,8 @@ public sealed class JsonAtlasExporter : IAtlasExporter
             pages = result.Pages.Select(p =>
             {
                 string stem = $"{result.AtlasName}_{p.PageIndex}";
-                string blockDim = $"{result.Options.BlockSize}x{result.Options.BlockSize}";
+                int astcBlock = Math.Max(4, result.Options.BlockSize);
+                string blockDim = $"{astcBlock}x{astcBlock}";
                 return new
                 {
                     pageIndex = p.PageIndex,
