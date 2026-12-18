@@ -2,73 +2,86 @@ using System.Diagnostics;
 using AtlasForge.Core.Abstractions;
 using AtlasForge.Core.Imaging;
 using AtlasForge.Core.Models;
-using AtlasForge.Core.Processing;
 
 namespace AtlasForge.Core.Pipeline;
 
 /// <summary>
-/// Dependency-inverted universal sprite atlas compilation pipeline.
+/// Dependency-inverted, multi-threaded universal sprite atlas compilation pipeline.
+/// All processing stages are injected via abstractions (full DIP).
 /// </summary>
 public sealed class AtlasPipeline
 {
     private readonly ISpriteTrimmer _trimmer;
+    private readonly ISpriteDeduplicator _deduplicator;
+    private readonly IPolygonHullGenerator _hullGenerator;
     private readonly IAlphaDilator _dilator;
     private readonly IBinPacker _packer;
     private readonly IMipmapGenerator _mipmapGenerator;
 
     public AtlasPipeline(
         ISpriteTrimmer trimmer,
+        ISpriteDeduplicator deduplicator,
+        IPolygonHullGenerator hullGenerator,
         IAlphaDilator dilator,
         IBinPacker packer,
         IMipmapGenerator mipmapGenerator)
     {
-        _trimmer = trimmer;
-        _dilator = dilator;
-        _packer = packer;
-        _mipmapGenerator = mipmapGenerator;
+        _trimmer = trimmer ?? throw new ArgumentNullException(nameof(trimmer));
+        _deduplicator = deduplicator ?? throw new ArgumentNullException(nameof(deduplicator));
+        _hullGenerator = hullGenerator ?? throw new ArgumentNullException(nameof(hullGenerator));
+        _dilator = dilator ?? throw new ArgumentNullException(nameof(dilator));
+        _packer = packer ?? throw new ArgumentNullException(nameof(packer));
+        _mipmapGenerator = mipmapGenerator ?? throw new ArgumentNullException(nameof(mipmapGenerator));
     }
 
-    public static AtlasPipeline CreateDefault()
+    public AtlasBuildResult Build(IReadOnlyList<SpriteInput> inputs, AtlasOptions options)
     {
-        var dilator = new JumpFloodingDilator();
-        return new AtlasPipeline(
-            new AlphaThresholdTrimmer(),
-            dilator,
-            new MaxRectsBinPacker(),
-            new LinearPmaMipmapGenerator(dilator));
-    }
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
 
-    public (AtlasBuildResult Result, Dictionary<string, TrimmedSprite> TrimmedLookup) Build(
-        IReadOnlyList<SpriteInput> inputs,
-        AtlasOptions options)
-    {
-        var sw = Stopwatch.StartNew();
-
-        var trimmed = new List<TrimmedSprite>(inputs.Count);
-        var trimmedLookup = new Dictionary<string, TrimmedSprite>(inputs.Count, StringComparer.Ordinal);
-
-        foreach (var input in inputs)
+        // Guard against duplicate sprite names early
+        var seenNames = new HashSet<string>(inputs.Count, StringComparer.Ordinal);
+        foreach (var inp in inputs)
         {
-            var t = _trimmer.Trim(input, options);
-            trimmed.Add(t);
-            trimmedLookup[t.Name] = t;
+            if (!seenNames.Add(inp.Name))
+                throw new ArgumentException($"Duplicate sprite name '{inp.Name}' in input set.", nameof(inputs));
         }
 
-        var layouts = _packer.Pack(trimmed, options);
+        var sw = Stopwatch.StartNew();
+
+        // Stage 1: Tight alpha trimming (parallelized, deterministic order)
+        var trimmedArr = new TrimmedSprite[inputs.Count];
+        Parallel.For(0, inputs.Count, i => trimmedArr[i] = _trimmer.Trim(inputs[i], options));
+
+        // Stage 2: SHA-256 content-addressable deduplication (preserves aliases & pivots)
+        var uniqueSprites = _deduplicator.Deduplicate(trimmedArr, options, out int duplicateCount);
+        var uniqueLookup = uniqueSprites.ToDictionary(s => s.Name, StringComparer.Ordinal);
+
+        // Stage 3: Multi-sort, 5-heuristic GPU block-aligned MaxRects packing
+        var layouts = _packer.Pack(uniqueSprites, options);
         var pages = new List<AtlasPage>(layouts.Count);
 
+        // Stage 4 & 5: Parallel per-sprite Voronoi dilation / hull generation + compositing + isolated linear mipmaps
         for (int pageIdx = 0; pageIdx < layouts.Count; pageIdx++)
         {
             var layout = layouts[pageIdx];
-            var canvas = new RgbaImage(layout.Width, layout.Height);
+            int count = layout.Sprites.Count;
+            var preparedSlots = new RgbaImage[count];
+            var enrichedSprites = new PackedSprite[count];
 
-            foreach (var packed in layout.Sprites)
+            Parallel.For(0, count, i =>
             {
-                var src = trimmedLookup[packed.Name].Image;
+                var packed = layout.Sprites[i];
+                var src = uniqueLookup[packed.Name].Image;
                 if (packed.IsRotated)
                     src = src.Rotate90Clockwise();
 
-                // Build isolated slot buffer (sprite + gutter)
+                PolygonHullResult? hull = options.EnablePolygonHulls
+                    ? _hullGenerator.Generate(src, options.TrimAlphaThreshold, options.MaxHullVertices)
+                    : null;
+                enrichedSprites[i] = packed with { PolygonHull = hull };
+
                 var slotImg = new RgbaImage(packed.SlotRect.Width, packed.SlotRect.Height);
                 int localX = packed.AtlasRect.X - packed.SlotRect.X;
                 int localY = packed.AtlasRect.Y - packed.SlotRect.Y;
@@ -76,10 +89,9 @@ public sealed class AtlasPipeline
 
                 if (options.PremultiplyAlpha)
                 {
-                    ApplyPremultiply(slotImg, preserveDilatedZeroAlphaRgb: false);
+                    ApplyLinearPremultiply(slotImg);
                 }
-
-                if (options.EnableJfaDilation)
+                else if (options.EnableAlphaDilation)
                 {
                     slotImg = _dilator.Dilate(slotImg);
                 }
@@ -88,8 +100,12 @@ public sealed class AtlasPipeline
                     ApplySimpleEdgeExtrude(slotImg, localX, localY, src.Width, src.Height, options.Padding);
                 }
 
-                canvas.Blit(slotImg, packed.SlotRect.X, packed.SlotRect.Y);
-            }
+                preparedSlots[i] = slotImg;
+            });
+
+            var canvas = new RgbaImage(layout.Width, layout.Height);
+            for (int i = 0; i < count; i++)
+                canvas.Blit(preparedSlots[i], enrichedSprites[i].SlotRect.X, enrichedSprites[i].SlotRect.Y);
 
             var basePage = new AtlasPage
             {
@@ -98,12 +114,13 @@ public sealed class AtlasPipeline
                 Height = layout.Height,
                 Image = canvas,
                 MipChain = [canvas],
-                Sprites = layout.Sprites,
-                WinningHeuristic = layout.WinningHeuristic,
-                AreaUtilizationPercent = layout.AreaUtilizationPercent
+                Sprites = enrichedSprites,
+                WinningStrategy = layout.WinningStrategy,
+                SpriteAreaUtilizationPercent = layout.SpriteAreaUtilizationPercent,
+                SlotAreaUtilizationPercent = layout.SlotAreaUtilizationPercent
             };
 
-            var mipChain = _mipmapGenerator.GenerateMipChain(basePage, trimmedLookup, options);
+            var mipChain = _mipmapGenerator.GenerateMipChain(basePage, options);
             pages.Add(new AtlasPage
             {
                 PageIndex = pageIdx,
@@ -111,15 +128,21 @@ public sealed class AtlasPipeline
                 Height = layout.Height,
                 Image = canvas,
                 MipChain = mipChain,
-                Sprites = layout.Sprites,
-                WinningHeuristic = layout.WinningHeuristic,
-                AreaUtilizationPercent = layout.AreaUtilizationPercent
+                Sprites = enrichedSprites,
+                WinningStrategy = layout.WinningStrategy,
+                SpriteAreaUtilizationPercent = layout.SpriteAreaUtilizationPercent,
+                SlotAreaUtilizationPercent = layout.SlotAreaUtilizationPercent
             });
         }
 
         sw.Stop();
-        var result = new AtlasBuildResult(options.AtlasName, options, pages, sw.Elapsed.TotalMilliseconds);
-        return (result, trimmedLookup);
+        return new AtlasBuildResult(
+            options.AtlasName,
+            options,
+            pages,
+            inputs.Count,
+            duplicateCount,
+            sw.Elapsed.TotalMilliseconds);
     }
 
     private static void ApplySimpleEdgeExtrude(RgbaImage slot, int ox, int oy, int w, int h, int pad)
@@ -138,7 +161,7 @@ public sealed class AtlasPipeline
         }
     }
 
-    private static void ApplyPremultiply(RgbaImage img, bool preserveDilatedZeroAlphaRgb)
+    private static void ApplyLinearPremultiply(RgbaImage img)
     {
         for (int i = 0; i < img.Pixels.Length; i += 4)
         {
@@ -146,24 +169,16 @@ public sealed class AtlasPipeline
             if (a == 255) continue;
             if (a == 0)
             {
-                // When JFA dilation is active, keep dilated RGB so block compressors see continuous color ramps;
-                // runtime PMA blending multiplies by alpha=0 cleanly while hardware filtering avoids dark halos.
-                if (!preserveDilatedZeroAlphaRgb)
-                {
-                    img.Pixels[i] = 0;
-                    img.Pixels[i + 1] = 0;
-                    img.Pixels[i + 2] = 0;
-                }
+                img.Pixels[i] = 0;
+                img.Pixels[i + 1] = 0;
+                img.Pixels[i + 2] = 0;
                 continue;
             }
 
             float af = a / 255f;
-            float lr = RgbaImage.SrgbToLinear(img.Pixels[i]) * af;
-            float lg = RgbaImage.SrgbToLinear(img.Pixels[i + 1]) * af;
-            float lb = RgbaImage.SrgbToLinear(img.Pixels[i + 2]) * af;
-            img.Pixels[i] = RgbaImage.LinearToSrgb(lr);
-            img.Pixels[i + 1] = RgbaImage.LinearToSrgb(lg);
-            img.Pixels[i + 2] = RgbaImage.LinearToSrgb(lb);
+            img.Pixels[i] = RgbaImage.LinearToSrgb(RgbaImage.SrgbToLinear(img.Pixels[i]) * af);
+            img.Pixels[i + 1] = RgbaImage.LinearToSrgb(RgbaImage.SrgbToLinear(img.Pixels[i + 1]) * af);
+            img.Pixels[i + 2] = RgbaImage.LinearToSrgb(RgbaImage.SrgbToLinear(img.Pixels[i + 2]) * af);
         }
     }
 }

@@ -1,323 +1,431 @@
 {
-  "schema": "atlasforge/v1",
+  "schema": "atlasforge/v2",
   "atlasName": "atlasforge",
   "blockSize": 4,
-  "effectiveAlignment": 4,
+  "effectiveAlignment": 8,
   "padding": 4,
   "premultipliedAlpha": false,
-  "jfaAlphaDilation": true,
+  "voronoiAlphaDilation": true,
   "isolatedLinearMipmaps": true,
-  "recommendedCompressionCommands": {
-    "ktx2UastcZstd": "toktx --t2 --encode uastc --uastc_quality 3 --zcmp 18 --assign_oetf srgb atlasforge_0.ktx2 atlasforge_0.png",
-    "astc4x4": "astcenc -cs atlasforge_0.png atlasforge_0.astc 4x4 -thorough",
-    "bc7": "bc7enc -g atlasforge_0.png atlasforge_0.dds"
-  },
+  "inputSpriteCount": 56,
+  "deduplicatedAliasCount": 8,
   "pages": [
     {
       "pageIndex": 0,
       "image": "atlasforge_0.png",
+      "mipImages": [
+        "atlasforge_0.png",
+        "atlasforge_0_mip1.png",
+        "atlasforge_0_mip2.png",
+        "atlasforge_0_mip3.png"
+      ],
       "width": 512,
       "height": 1024,
-      "mipLevels": 3,
-      "winningHeuristic": "BestShortSideFit",
-      "areaUtilizationPercent": 74.25,
+      "mipLevels": 4,
+      "winningStrategy": "BestShortSideFit/MaxSideDesc",
+      "spriteAreaUtilizationPercent": 62.25,
+      "slotAreaUtilizationPercent": 80.85,
+      "compressionCommands": {
+        "ktx2UastcZstd": "toktx --t2 --encode uastc --uastc_quality 3 --zcmp 18 --assign_oetf srgb atlasforge_0.ktx2 atlasforge_0.png",
+        "basisuUastc": "basisu -uastc -uastc_level 3 -ktx2 -ktx2_zstd_level 18 -file atlasforge_0.png -output_file atlasforge_0.ktx2",
+        "astc": "astcenc -cs atlasforge_0.png atlasforge_0.astc 4x4 -thorough",
+        "bc7": "bc7enc -g atlasforge_0.png atlasforge_0.dds"
+      },
       "sprites": [
         {
-          "name": "shield_18",
+          "name": "fx_spark_23",
           "x": 4,
           "y": 4,
-          "width": 141,
-          "height": 93,
+          "width": 145,
+          "height": 123,
           "slotX": 0,
           "slotY": 0,
-          "slotWidth": 152,
-          "slotHeight": 104,
-          "rotated": true,
-          "originalWidth": 128,
-          "originalHeight": 152,
-          "trimX": 18,
+          "slotWidth": 160,
+          "slotHeight": 136,
+          "rotated": false,
+          "originalWidth": 145,
+          "originalHeight": 123,
+          "trimX": 0,
           "trimY": 0,
-          "pivotX": 46,
-          "pivotY": 152,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.003906,
-          "uvMaxX": 0.283203,
-          "uvMaxY": 0.094727
+          "pivotX": 72.5,
+          "pivotY": 61.5,
+          "atlasPivotX": 72.5,
+          "atlasPivotY": 61.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 145,
+              "y": 0
+            },
+            {
+              "x": 145,
+              "y": 123
+            },
+            {
+              "x": 0,
+              "y": 123
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "fx_spark_47",
+          "x": 164,
+          "y": 4,
+          "width": 147,
+          "height": 109,
+          "slotX": 160,
+          "slotY": 0,
+          "slotWidth": 160,
+          "slotHeight": 120,
+          "rotated": false,
+          "originalWidth": 147,
+          "originalHeight": 109,
+          "trimX": 0,
+          "trimY": 0,
+          "pivotX": 73.5,
+          "pivotY": 54.5,
+          "atlasPivotX": 73.5,
+          "atlasPivotY": 54.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 147,
+              "y": 0
+            },
+            {
+              "x": 147,
+              "y": 109
+            },
+            {
+              "x": 0,
+              "y": 109
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "fx_spark_17",
+          "x": 324,
+          "y": 4,
+          "width": 139,
+          "height": 117,
+          "slotX": 320,
+          "slotY": 0,
+          "slotWidth": 152,
+          "slotHeight": 128,
+          "rotated": true,
+          "originalWidth": 117,
+          "originalHeight": 139,
+          "trimX": 0,
+          "trimY": 0,
+          "pivotX": 58.5,
+          "pivotY": 69.5,
+          "atlasPivotX": 69.5,
+          "atlasPivotY": 58.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 139,
+              "y": 0
+            },
+            {
+              "x": 139,
+              "y": 117
+            },
+            {
+              "x": 0,
+              "y": 117
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "shield_38",
+          "x": 164,
+          "y": 124,
+          "width": 136,
+          "height": 47,
+          "slotX": 160,
+          "slotY": 120,
+          "slotWidth": 144,
+          "slotHeight": 56,
+          "rotated": true,
+          "originalWidth": 80,
+          "originalHeight": 148,
+          "trimX": 17,
+          "trimY": 0,
+          "pivotX": 23,
+          "pivotY": 148,
+          "atlasPivotX": -12,
+          "atlasPivotY": 23,
+          "overdrawReductionPercent": 1.09,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 5.5,
+              "y": 0
+            },
+            {
+              "x": 136,
+              "y": 0
+            },
+            {
+              "x": 136,
+              "y": 47
+            },
+            {
+              "x": 5.5,
+              "y": 47
+            },
+            {
+              "x": 3,
+              "y": 42
+            },
+            {
+              "x": 0,
+              "y": 33
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "fx_spark_41",
+          "x": 4,
+          "y": 140,
+          "width": 125,
+          "height": 119,
+          "slotX": 0,
+          "slotY": 136,
+          "slotWidth": 136,
+          "slotHeight": 128,
+          "rotated": true,
+          "originalWidth": 119,
+          "originalHeight": 125,
+          "trimX": 0,
+          "trimY": 0,
+          "pivotX": 59.5,
+          "pivotY": 62.5,
+          "atlasPivotX": 62.5,
+          "atlasPivotY": 59.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": 119
+            },
+            {
+              "x": 0,
+              "y": 119
+            }
+          ],
+          "aliases": []
         },
         {
           "name": "shield_14",
-          "x": 156,
-          "y": 4,
-          "width": 135,
-          "height": 107,
-          "slotX": 152,
-          "slotY": 0,
-          "slotWidth": 144,
-          "slotHeight": 116,
-          "rotated": true,
-          "originalWidth": 150,
-          "originalHeight": 150,
-          "trimX": 22,
-          "trimY": 0,
-          "pivotX": 53,
-          "pivotY": 150,
-          "uvMinX": 0.304688,
-          "uvMinY": 0.003906,
-          "uvMaxX": 0.568359,
-          "uvMaxY": 0.108398
-        },
-        {
-          "name": "orb_40",
-          "x": 4,
-          "y": 108,
-          "width": 117,
-          "height": 49,
-          "slotX": 0,
-          "slotY": 104,
-          "slotWidth": 128,
-          "slotHeight": 60,
-          "rotated": true,
-          "originalWidth": 64,
-          "originalHeight": 136,
-          "trimX": 8,
-          "trimY": 10,
-          "pivotX": 24,
-          "pivotY": 58,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.105469,
-          "uvMaxX": 0.236328,
-          "uvMaxY": 0.15332
-        },
-        {
-          "name": "crystal_29",
-          "x": 300,
-          "y": 4,
-          "width": 116,
-          "height": 110,
-          "slotX": 296,
-          "slotY": 0,
-          "slotWidth": 124,
-          "slotHeight": 120,
-          "rotated": true,
-          "originalWidth": 153,
-          "originalHeight": 159,
-          "trimX": 22,
-          "trimY": 22,
-          "pivotX": 54.5,
-          "pivotY": 57.5,
-          "uvMinX": 0.585938,
-          "uvMinY": 0.003906,
-          "uvMaxX": 0.8125,
-          "uvMaxY": 0.111328
-        },
-        {
-          "name": "ui_badge_07",
-          "x": 424,
-          "y": 4,
-          "width": 74,
-          "height": 114,
-          "slotX": 420,
-          "slotY": 0,
-          "slotWidth": 84,
-          "slotHeight": 124,
-          "rotated": false,
-          "originalWidth": 103,
-          "originalHeight": 145,
-          "trimX": 15,
-          "trimY": 16,
-          "pivotX": 36.5,
-          "pivotY": 56.5,
-          "uvMinX": 0.828125,
-          "uvMinY": 0.003906,
-          "uvMaxX": 0.972656,
-          "uvMaxY": 0.115234
-        },
-        {
-          "name": "orb_44",
-          "x": 132,
-          "y": 120,
-          "width": 113,
-          "height": 45,
-          "slotX": 128,
-          "slotY": 116,
-          "slotWidth": 124,
-          "slotHeight": 56,
-          "rotated": false,
-          "originalWidth": 156,
-          "originalHeight": 84,
-          "trimX": 22,
-          "trimY": 20,
-          "pivotX": 56,
-          "pivotY": 22,
-          "uvMinX": 0.257812,
-          "uvMinY": 0.117188,
-          "uvMaxX": 0.478516,
-          "uvMaxY": 0.161133
-        },
-        {
-          "name": "shield_10",
-          "x": 4,
-          "y": 168,
+          "x": 308,
+          "y": 132,
           "width": 115,
-          "height": 43,
-          "slotX": 0,
-          "slotY": 164,
-          "slotWidth": 124,
-          "slotHeight": 52,
+          "height": 66,
+          "slotX": 304,
+          "slotY": 128,
+          "slotWidth": 128,
+          "slotHeight": 80,
+          "rotated": false,
+          "originalWidth": 158,
+          "originalHeight": 82,
+          "trimX": 22,
+          "trimY": 0,
+          "pivotX": 57,
+          "pivotY": 82,
+          "atlasPivotX": 57,
+          "atlasPivotY": 82,
+          "overdrawReductionPercent": 1.17,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 115,
+              "y": 0
+            },
+            {
+              "x": 115,
+              "y": 63.64
+            },
+            {
+              "x": 96,
+              "y": 65
+            },
+            {
+              "x": 71,
+              "y": 66
+            },
+            {
+              "x": 44,
+              "y": 66
+            },
+            {
+              "x": 19,
+              "y": 65
+            },
+            {
+              "x": 0,
+              "y": 63.64
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "shield_44",
+          "x": 436,
+          "y": 132,
+          "width": 69,
+          "height": 117,
+          "slotX": 432,
+          "slotY": 128,
+          "slotWidth": 80,
+          "slotHeight": 128,
+          "rotated": false,
+          "originalWidth": 108,
+          "originalHeight": 132,
+          "trimX": 20,
+          "trimY": 0,
+          "pivotX": 34,
+          "pivotY": 132,
+          "atlasPivotX": 34,
+          "atlasPivotY": 132,
+          "overdrawReductionPercent": 1.25,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 69,
+              "y": 0
+            },
+            {
+              "x": 69,
+              "y": 112
+            },
+            {
+              "x": 62,
+              "y": 114
+            },
+            {
+              "x": 47,
+              "y": 117
+            },
+            {
+              "x": 22,
+              "y": 117
+            },
+            {
+              "x": 7,
+              "y": 114
+            },
+            {
+              "x": 0,
+              "y": 112
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "shield_20",
+          "x": 140,
+          "y": 180,
+          "width": 113,
+          "height": 61,
+          "slotX": 136,
+          "slotY": 176,
+          "slotWidth": 128,
+          "slotHeight": 72,
           "rotated": true,
-          "originalWidth": 58,
-          "originalHeight": 118,
+          "originalWidth": 76,
+          "originalHeight": 116,
           "trimX": 8,
           "trimY": 0,
-          "pivotX": 21,
-          "pivotY": 118,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.164062,
-          "uvMaxX": 0.232422,
-          "uvMaxY": 0.206055
-        },
-        {
-          "name": "ui_badge_39",
-          "x": 256,
-          "y": 124,
-          "width": 112,
-          "height": 96,
-          "slotX": 252,
-          "slotY": 120,
-          "slotWidth": 120,
-          "slotHeight": 104,
-          "rotated": false,
-          "originalWidth": 155,
-          "originalHeight": 137,
-          "trimX": 22,
-          "trimY": 21,
-          "pivotX": 55.5,
-          "pivotY": 47.5,
-          "uvMinX": 0.5,
-          "uvMinY": 0.121094,
-          "uvMaxX": 0.71875,
-          "uvMaxY": 0.214844
-        },
-        {
-          "name": "shield_34",
-          "x": 128,
-          "y": 176,
-          "width": 111,
-          "height": 90,
-          "slotX": 124,
-          "slotY": 172,
-          "slotWidth": 120,
-          "slotHeight": 100,
-          "rotated": false,
-          "originalWidth": 154,
-          "originalHeight": 106,
-          "trimX": 22,
-          "trimY": 0,
-          "pivotX": 55,
-          "pivotY": 106,
-          "uvMinX": 0.25,
-          "uvMinY": 0.171875,
-          "uvMaxX": 0.466797,
-          "uvMaxY": 0.259766
-        },
-        {
-          "name": "orb_24",
-          "x": 4,
-          "y": 220,
-          "width": 109,
-          "height": 87,
-          "slotX": 0,
-          "slotY": 216,
-          "slotWidth": 120,
-          "slotHeight": 96,
-          "rotated": false,
-          "originalWidth": 152,
-          "originalHeight": 128,
-          "trimX": 22,
-          "trimY": 21,
-          "pivotX": 54,
-          "pivotY": 43,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.214844,
-          "uvMaxX": 0.220703,
-          "uvMaxY": 0.299805
-        },
-        {
-          "name": "ui_badge_47",
-          "x": 376,
-          "y": 128,
-          "width": 110,
-          "height": 82,
-          "slotX": 372,
-          "slotY": 124,
-          "slotWidth": 120,
-          "slotHeight": 92,
-          "rotated": true,
-          "originalWidth": 111,
-          "originalHeight": 141,
-          "trimX": 15,
-          "trimY": 16,
-          "pivotX": 40.5,
-          "pivotY": 54.5,
-          "uvMinX": 0.734375,
-          "uvMinY": 0.125,
-          "uvMaxX": 0.949219,
-          "uvMaxY": 0.205078
-        },
-        {
-          "name": "orb_36",
-          "x": 376,
-          "y": 220,
-          "width": 109,
-          "height": 65,
-          "slotX": 372,
-          "slotY": 216,
-          "slotWidth": 120,
-          "slotHeight": 76,
-          "rotated": true,
-          "originalWidth": 86,
-          "originalHeight": 134,
-          "trimX": 11,
-          "trimY": 13,
-          "pivotX": 32,
-          "pivotY": 54,
-          "uvMinX": 0.734375,
-          "uvMinY": 0.214844,
-          "uvMaxX": 0.947266,
-          "uvMaxY": 0.27832
-        },
-        {
-          "name": "shield_06",
-          "x": 248,
-          "y": 228,
-          "width": 110,
-          "height": 59,
-          "slotX": 244,
-          "slotY": 224,
-          "slotWidth": 120,
-          "slotHeight": 68,
-          "rotated": true,
-          "originalWidth": 80,
-          "originalHeight": 116,
-          "trimX": 11,
-          "trimY": 0,
-          "pivotX": 29,
+          "pivotX": 30,
           "pivotY": 116,
-          "uvMinX": 0.484375,
-          "uvMinY": 0.222656,
-          "uvMaxX": 0.699219,
-          "uvMaxY": 0.280273
+          "atlasPivotX": -3,
+          "atlasPivotY": 30,
+          "overdrawReductionPercent": 1.29,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 21
+            },
+            {
+              "x": 1.6,
+              "y": 11.4
+            },
+            {
+              "x": 4.86,
+              "y": 0
+            },
+            {
+              "x": 113,
+              "y": 0
+            },
+            {
+              "x": 113,
+              "y": 61
+            },
+            {
+              "x": 4.86,
+              "y": 61
+            },
+            {
+              "x": 1.6,
+              "y": 49.6
+            },
+            {
+              "x": 0,
+              "y": 40
+            }
+          ],
+          "aliases": []
         },
         {
           "name": "ui_badge_03",
-          "x": 124,
-          "y": 276,
+          "x": 268,
+          "y": 212,
           "width": 106,
           "height": 90,
-          "slotX": 120,
-          "slotY": 272,
-          "slotWidth": 116,
-          "slotHeight": 100,
+          "slotX": 264,
+          "slotY": 208,
+          "slotWidth": 120,
+          "slotHeight": 104,
           "rotated": true,
           "originalWidth": 125,
           "originalHeight": 143,
@@ -325,43 +433,289 @@
           "trimY": 19,
           "pivotX": 44.5,
           "pivotY": 52.5,
-          "uvMinX": 0.242188,
-          "uvMinY": 0.269531,
-          "uvMaxX": 0.449219,
-          "uvMaxY": 0.357422
+          "atlasPivotX": 53.5,
+          "atlasPivotY": 44.5,
+          "overdrawReductionPercent": 4.72,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 15
+            },
+            {
+              "x": 15,
+              "y": 0
+            },
+            {
+              "x": 91,
+              "y": 0
+            },
+            {
+              "x": 106,
+              "y": 15
+            },
+            {
+              "x": 106,
+              "y": 75
+            },
+            {
+              "x": 91,
+              "y": 90
+            },
+            {
+              "x": 15,
+              "y": 90
+            },
+            {
+              "x": 0,
+              "y": 75
+            }
+          ],
+          "aliases": [
+            {
+              "name": "ui_badge_03_anim_dup",
+              "originalWidth": 125,
+              "originalHeight": 143,
+              "trimX": 18,
+              "trimY": 19,
+              "pivotX": 44.5,
+              "pivotY": 52.5
+            }
+          ]
         },
         {
-          "name": "crystal_09",
-          "x": 4,
-          "y": 316,
+          "name": "crystal_31",
+          "x": 388,
+          "y": 260,
+          "width": 110,
+          "height": 86,
+          "slotX": 384,
+          "slotY": 256,
+          "slotWidth": 120,
+          "slotHeight": 96,
+          "rotated": true,
+          "originalWidth": 109,
+          "originalHeight": 135,
+          "trimX": 12,
+          "trimY": 13,
+          "pivotX": 42.5,
+          "pivotY": 54.5,
+          "atlasPivotX": 55.5,
+          "atlasPivotY": 42.5,
+          "overdrawReductionPercent": 47.95,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 42
+            },
+            {
+              "x": 54,
+              "y": 0
+            },
+            {
+              "x": 56,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 42
+            },
+            {
+              "x": 110,
+              "y": 44
+            },
+            {
+              "x": 56,
+              "y": 86
+            },
+            {
+              "x": 54,
+              "y": 86
+            },
+            {
+              "x": 0,
+              "y": 44
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "crystal_37",
+          "x": 140,
+          "y": 252,
           "width": 106,
-          "height": 78,
-          "slotX": 0,
-          "slotY": 312,
-          "slotWidth": 116,
-          "slotHeight": 88,
+          "height": 88,
+          "slotX": 136,
+          "slotY": 248,
+          "slotWidth": 120,
+          "slotHeight": 96,
           "rotated": false,
-          "originalWidth": 149,
+          "originalWidth": 137,
           "originalHeight": 119,
+          "trimX": 16,
+          "trimY": 16,
+          "pivotX": 52.5,
+          "pivotY": 43.5,
+          "atlasPivotX": 52.5,
+          "atlasPivotY": 43.5,
+          "overdrawReductionPercent": 46.67,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 42.76
+            },
+            {
+              "x": 50.9,
+              "y": 0
+            },
+            {
+              "x": 55.1,
+              "y": 0
+            },
+            {
+              "x": 106,
+              "y": 42.76
+            },
+            {
+              "x": 106,
+              "y": 45.24
+            },
+            {
+              "x": 55.1,
+              "y": 88
+            },
+            {
+              "x": 50.9,
+              "y": 88
+            },
+            {
+              "x": 0,
+              "y": 45.24
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "ui_badge_09",
+          "x": 260,
+          "y": 316,
+          "width": 110,
+          "height": 86,
+          "slotX": 256,
+          "slotY": 312,
+          "slotWidth": 120,
+          "slotHeight": 96,
+          "rotated": false,
+          "originalWidth": 153,
+          "originalHeight": 127,
           "trimX": 22,
           "trimY": 21,
-          "pivotX": 52.5,
-          "pivotY": 38.5,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.308594,
-          "uvMaxX": 0.214844,
-          "uvMaxY": 0.384766
+          "pivotX": 54.5,
+          "pivotY": 42.5,
+          "atlasPivotX": 54.5,
+          "atlasPivotY": 42.5,
+          "overdrawReductionPercent": 4.76,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 15
+            },
+            {
+              "x": 15,
+              "y": 0
+            },
+            {
+              "x": 95,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 15
+            },
+            {
+              "x": 110,
+              "y": 71
+            },
+            {
+              "x": 95,
+              "y": 86
+            },
+            {
+              "x": 15,
+              "y": 86
+            },
+            {
+              "x": 0,
+              "y": 71
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "ui_badge_45",
+          "x": 380,
+          "y": 356,
+          "width": 112,
+          "height": 84,
+          "slotX": 376,
+          "slotY": 352,
+          "slotWidth": 120,
+          "slotHeight": 96,
+          "rotated": true,
+          "originalWidth": 101,
+          "originalHeight": 131,
+          "trimX": 9,
+          "trimY": 10,
+          "pivotX": 41.5,
+          "pivotY": 55.5,
+          "atlasPivotX": 56.5,
+          "atlasPivotY": 41.5,
+          "overdrawReductionPercent": 4.78,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 15
+            },
+            {
+              "x": 15,
+              "y": 0
+            },
+            {
+              "x": 97,
+              "y": 0
+            },
+            {
+              "x": 112,
+              "y": 15
+            },
+            {
+              "x": 112,
+              "y": 69
+            },
+            {
+              "x": 97,
+              "y": 84
+            },
+            {
+              "x": 15,
+              "y": 84
+            },
+            {
+              "x": 0,
+              "y": 69
+            }
+          ],
+          "aliases": []
         },
         {
           "name": "shield_02",
-          "x": 240,
-          "y": 296,
+          "x": 4,
+          "y": 268,
           "width": 105,
           "height": 73,
-          "slotX": 236,
-          "slotY": 292,
-          "slotWidth": 116,
-          "slotHeight": 84,
+          "slotX": 0,
+          "slotY": 264,
+          "slotWidth": 120,
+          "slotHeight": 88,
           "rotated": true,
           "originalWidth": 102,
           "originalHeight": 114,
@@ -369,703 +723,1915 @@
           "trimY": 0,
           "pivotX": 36,
           "pivotY": 114,
-          "uvMinX": 0.46875,
-          "uvMinY": 0.289062,
-          "uvMaxX": 0.673828,
-          "uvMaxY": 0.360352
+          "atlasPivotX": -9,
+          "atlasPivotY": 36,
+          "overdrawReductionPercent": 1.36,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 28
+            },
+            {
+              "x": 1.2,
+              "y": 16
+            },
+            {
+              "x": 4.4,
+              "y": 0
+            },
+            {
+              "x": 105,
+              "y": 0
+            },
+            {
+              "x": 105,
+              "y": 73
+            },
+            {
+              "x": 4.4,
+              "y": 73
+            },
+            {
+              "x": 1.2,
+              "y": 57
+            },
+            {
+              "x": 0,
+              "y": 45
+            }
+          ],
+          "aliases": [
+            {
+              "name": "shield_02_anim_dup",
+              "originalWidth": 102,
+              "originalHeight": 114,
+              "trimX": 15,
+              "trimY": 0,
+              "pivotX": 36,
+              "pivotY": 114
+            }
+          ]
         },
         {
-          "name": "shield_46",
-          "x": 120,
-          "y": 376,
-          "width": 106,
-          "height": 67,
-          "slotX": 116,
-          "slotY": 372,
-          "slotWidth": 116,
-          "slotHeight": 76,
+          "name": "orb_24",
+          "x": 124,
+          "y": 348,
+          "width": 109,
+          "height": 49,
+          "slotX": 120,
+          "slotY": 344,
+          "slotWidth": 120,
+          "slotHeight": 64,
           "rotated": true,
           "originalWidth": 88,
-          "originalHeight": 112,
-          "trimX": 11,
-          "trimY": 0,
-          "pivotX": 33,
-          "pivotY": 112,
-          "uvMinX": 0.234375,
-          "uvMinY": 0.367188,
-          "uvMaxX": 0.441406,
-          "uvMaxY": 0.432617
+          "originalHeight": 152,
+          "trimX": 20,
+          "trimY": 22,
+          "pivotX": 24,
+          "pivotY": 54,
+          "atlasPivotX": 55,
+          "atlasPivotY": 24,
+          "overdrawReductionPercent": 15.29,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 11.67
+            },
+            {
+              "x": 35,
+              "y": 0
+            },
+            {
+              "x": 74,
+              "y": 0
+            },
+            {
+              "x": 109,
+              "y": 11.67
+            },
+            {
+              "x": 109,
+              "y": 37.33
+            },
+            {
+              "x": 74,
+              "y": 49
+            },
+            {
+              "x": 35,
+              "y": 49
+            },
+            {
+              "x": 0,
+              "y": 37.33
+            }
+          ],
+          "aliases": []
         },
         {
-          "name": "ui_badge_19",
+          "name": "orb_42",
           "x": 4,
-          "y": 404,
-          "width": 108,
-          "height": 58,
-          "slotX": 0,
-          "slotY": 400,
-          "slotWidth": 116,
-          "slotHeight": 68,
-          "rotated": false,
-          "originalWidth": 151,
-          "originalHeight": 97,
-          "trimX": 22,
-          "trimY": 20,
-          "pivotX": 53.5,
-          "pivotY": 28.5,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.394531,
-          "uvMaxX": 0.21875,
-          "uvMaxY": 0.451172
-        },
-        {
-          "name": "orb_04",
-          "x": 356,
-          "y": 296,
-          "width": 105,
-          "height": 49,
-          "slotX": 352,
-          "slotY": 292,
-          "slotWidth": 116,
-          "slotHeight": 60,
-          "rotated": false,
-          "originalWidth": 148,
-          "originalHeight": 88,
-          "trimX": 22,
-          "trimY": 20,
-          "pivotX": 52,
-          "pivotY": 24,
-          "uvMinX": 0.695312,
-          "uvMinY": 0.289062,
-          "uvMaxX": 0.900391,
-          "uvMaxY": 0.336914
-        },
-        {
-          "name": "crystal_25",
-          "x": 356,
           "y": 356,
-          "width": 106,
-          "height": 46,
-          "slotX": 352,
+          "width": 111,
+          "height": 47,
+          "slotX": 0,
           "slotY": 352,
-          "slotWidth": 116,
+          "slotWidth": 120,
           "slotHeight": 56,
-          "rotated": true,
-          "originalWidth": 61,
-          "originalHeight": 127,
-          "trimX": 8,
-          "trimY": 11,
-          "pivotX": 22.5,
-          "pivotY": 52.5,
-          "uvMinX": 0.695312,
-          "uvMinY": 0.347656,
-          "uvMaxX": 0.902344,
-          "uvMaxY": 0.392578
-        },
-        {
-          "name": "ui_badge_43",
-          "x": 236,
-          "y": 380,
-          "width": 102,
-          "height": 98,
-          "slotX": 232,
-          "slotY": 376,
-          "slotWidth": 112,
-          "slotHeight": 108,
-          "rotated": true,
-          "originalWidth": 133,
-          "originalHeight": 139,
-          "trimX": 18,
-          "trimY": 19,
-          "pivotX": 48.5,
-          "pivotY": 50.5,
-          "uvMinX": 0.460938,
-          "uvMinY": 0.371094,
-          "uvMaxX": 0.660156,
-          "uvMaxY": 0.466797
-        },
-        {
-          "name": "shield_42",
-          "x": 120,
-          "y": 452,
-          "width": 101,
-          "height": 81,
-          "slotX": 116,
-          "slotY": 448,
-          "slotWidth": 112,
-          "slotHeight": 92,
-          "rotated": true,
-          "originalWidth": 110,
-          "originalHeight": 110,
-          "trimX": 15,
-          "trimY": 0,
-          "pivotX": 40,
-          "pivotY": 110,
-          "uvMinX": 0.234375,
-          "uvMinY": 0.441406,
-          "uvMaxX": 0.431641,
-          "uvMaxY": 0.520508
-        },
-        {
-          "name": "orb_32",
-          "x": 4,
-          "y": 472,
-          "width": 103,
-          "height": 79,
-          "slotX": 0,
-          "slotY": 468,
-          "slotWidth": 112,
-          "slotHeight": 88,
-          "rotated": true,
-          "originalWidth": 108,
-          "originalHeight": 132,
-          "trimX": 15,
-          "trimY": 15,
-          "pivotX": 39,
-          "pivotY": 51,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.460938,
-          "uvMaxX": 0.208984,
-          "uvMaxY": 0.538086
-        },
-        {
-          "name": "shield_38",
-          "x": 348,
-          "y": 412,
-          "width": 97,
-          "height": 95,
-          "slotX": 344,
-          "slotY": 408,
-          "slotWidth": 108,
-          "slotHeight": 104,
           "rotated": false,
-          "originalWidth": 132,
-          "originalHeight": 108,
-          "trimX": 18,
-          "trimY": 0,
-          "pivotX": 48,
-          "pivotY": 108,
-          "uvMinX": 0.679688,
-          "uvMinY": 0.402344,
-          "uvMaxX": 0.869141,
-          "uvMaxY": 0.495117
-        },
-        {
-          "name": "crystal_21",
-          "x": 232,
-          "y": 488,
-          "width": 100,
-          "height": 60,
-          "slotX": 228,
-          "slotY": 484,
-          "slotWidth": 108,
-          "slotHeight": 68,
-          "rotated": true,
-          "originalWidth": 83,
-          "originalHeight": 125,
-          "trimX": 12,
-          "trimY": 13,
-          "pivotX": 29.5,
-          "pivotY": 49.5,
-          "uvMinX": 0.453125,
-          "uvMinY": 0.476562,
-          "uvMaxX": 0.648438,
-          "uvMaxY": 0.535156
-        },
-        {
-          "name": "orb_28",
-          "x": 116,
-          "y": 544,
-          "width": 95,
-          "height": 95,
-          "slotX": 112,
-          "slotY": 540,
-          "slotWidth": 104,
-          "slotHeight": 104,
-          "rotated": false,
-          "originalWidth": 130,
-          "originalHeight": 130,
-          "trimX": 18,
-          "trimY": 18,
-          "pivotX": 47,
-          "pivotY": 47,
-          "uvMinX": 0.226562,
-          "uvMinY": 0.53125,
-          "uvMaxX": 0.412109,
-          "uvMaxY": 0.624023
-        },
-        {
-          "name": "ui_badge_23",
-          "x": 4,
-          "y": 560,
-          "width": 94,
-          "height": 66,
-          "slotX": 0,
-          "slotY": 556,
-          "slotWidth": 104,
-          "slotHeight": 76,
-          "rotated": false,
-          "originalWidth": 129,
-          "originalHeight": 99,
-          "trimX": 18,
-          "trimY": 17,
-          "pivotX": 46.5,
-          "pivotY": 32.5,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.546875,
-          "uvMaxX": 0.191406,
-          "uvMaxY": 0.611328
-        },
-        {
-          "name": "crystal_33",
-          "x": 4,
-          "y": 636,
-          "width": 94,
-          "height": 44,
-          "slotX": 0,
-          "slotY": 632,
-          "slotWidth": 104,
-          "slotHeight": 52,
-          "rotated": false,
-          "originalWidth": 131,
-          "originalHeight": 77,
-          "trimX": 19,
-          "trimY": 17,
-          "pivotX": 46.5,
-          "pivotY": 21.5,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.621094,
-          "uvMaxX": 0.191406,
-          "uvMaxY": 0.664062
-        },
-        {
-          "name": "crystal_13",
-          "x": 340,
-          "y": 516,
-          "width": 90,
-          "height": 86,
-          "slotX": 336,
-          "slotY": 512,
-          "slotWidth": 100,
-          "slotHeight": 96,
-          "rotated": false,
-          "originalWidth": 127,
-          "originalHeight": 121,
-          "trimX": 19,
-          "trimY": 18,
-          "pivotX": 44.5,
-          "pivotY": 42.5,
-          "uvMinX": 0.664062,
-          "uvMinY": 0.503906,
-          "uvMaxX": 0.839844,
-          "uvMaxY": 0.587891
-        },
-        {
-          "name": "crystal_17",
-          "x": 220,
-          "y": 556,
-          "width": 92,
-          "height": 76,
-          "slotX": 216,
-          "slotY": 552,
-          "slotWidth": 100,
-          "slotHeight": 84,
-          "rotated": true,
-          "originalWidth": 105,
-          "originalHeight": 123,
-          "trimX": 15,
-          "trimY": 16,
-          "pivotX": 37.5,
-          "pivotY": 45.5,
-          "uvMinX": 0.429688,
-          "uvMinY": 0.542969,
-          "uvMaxX": 0.609375,
-          "uvMaxY": 0.617188
-        },
-        {
-          "name": "orb_08",
-          "x": 440,
-          "y": 516,
-          "width": 57,
-          "height": 91,
-          "slotX": 436,
-          "slotY": 512,
-          "slotWidth": 68,
-          "slotHeight": 100,
-          "rotated": true,
-          "originalWidth": 126,
-          "originalHeight": 90,
-          "trimX": 18,
-          "trimY": 17,
-          "pivotX": 45,
-          "pivotY": 28,
-          "uvMinX": 0.859375,
-          "uvMinY": 0.503906,
-          "uvMaxX": 0.970703,
-          "uvMaxY": 0.592773
-        },
-        {
-          "name": "ui_badge_35",
-          "x": 456,
-          "y": 412,
-          "width": 48,
-          "height": 88,
-          "slotX": 452,
-          "slotY": 408,
-          "slotWidth": 56,
-          "slotHeight": 96,
-          "rotated": false,
-          "originalWidth": 63,
-          "originalHeight": 105,
-          "trimX": 8,
-          "trimY": 9,
-          "pivotX": 23.5,
-          "pivotY": 43.5,
-          "uvMinX": 0.890625,
-          "uvMinY": 0.402344,
-          "uvMaxX": 0.984375,
-          "uvMaxY": 0.488281
+          "originalWidth": 142,
+          "originalHeight": 74,
+          "trimX": 16,
+          "trimY": 14,
+          "pivotX": 55,
+          "pivotY": 23,
+          "atlasPivotX": 55,
+          "atlasPivotY": 23,
+          "overdrawReductionPercent": 13.84,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 9.5
+            },
+            {
+              "x": 38,
+              "y": 0
+            },
+            {
+              "x": 73,
+              "y": 0
+            },
+            {
+              "x": 111,
+              "y": 9.5
+            },
+            {
+              "x": 111,
+              "y": 37.5
+            },
+            {
+              "x": 73,
+              "y": 47
+            },
+            {
+              "x": 38,
+              "y": 47
+            },
+            {
+              "x": 0,
+              "y": 37.5
+            }
+          ],
+          "aliases": []
         },
         {
           "name": "ui_badge_27",
-          "x": 320,
-          "y": 612,
-          "width": 78,
-          "height": 72,
-          "slotX": 316,
-          "slotY": 608,
-          "slotWidth": 88,
-          "slotHeight": 80,
+          "x": 4,
+          "y": 412,
+          "width": 98,
+          "height": 100,
+          "slotX": 0,
+          "slotY": 408,
+          "slotWidth": 112,
+          "slotHeight": 112,
           "rotated": false,
-          "originalWidth": 107,
-          "originalHeight": 101,
+          "originalWidth": 127,
+          "originalHeight": 129,
           "trimX": 15,
           "trimY": 15,
-          "pivotX": 38.5,
-          "pivotY": 35.5,
-          "uvMinX": 0.625,
-          "uvMinY": 0.597656,
-          "uvMaxX": 0.777344,
-          "uvMaxY": 0.667969
+          "pivotX": 48.5,
+          "pivotY": 49.5,
+          "atlasPivotX": 48.5,
+          "atlasPivotY": 49.5,
+          "overdrawReductionPercent": 5.22,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 82,
+              "y": 0
+            },
+            {
+              "x": 98,
+              "y": 16
+            },
+            {
+              "x": 98,
+              "y": 84
+            },
+            {
+              "x": 82,
+              "y": 100
+            },
+            {
+              "x": 16,
+              "y": 100
+            },
+            {
+              "x": 0,
+              "y": 84
+            }
+          ],
+          "aliases": []
         },
         {
-          "name": "ui_badge_31",
-          "x": 220,
-          "y": 640,
-          "width": 80,
-          "height": 64,
-          "slotX": 216,
-          "slotY": 636,
-          "slotWidth": 88,
-          "slotHeight": 72,
-          "rotated": true,
-          "originalWidth": 85,
-          "originalHeight": 103,
-          "trimX": 11,
-          "trimY": 12,
-          "pivotX": 31.5,
-          "pivotY": 39.5,
-          "uvMinX": 0.429688,
-          "uvMinY": 0.625,
-          "uvMaxX": 0.585938,
-          "uvMaxY": 0.6875
-        },
-        {
-          "name": "shield_22",
-          "x": 408,
-          "y": 616,
-          "width": 77,
-          "height": 60,
-          "slotX": 404,
-          "slotY": 612,
-          "slotWidth": 88,
-          "slotHeight": 68,
+          "name": "crystal_13",
+          "x": 116,
+          "y": 412,
+          "width": 98,
+          "height": 96,
+          "slotX": 112,
+          "slotY": 408,
+          "slotWidth": 112,
+          "slotHeight": 104,
           "rotated": false,
-          "originalWidth": 106,
-          "originalHeight": 70,
+          "originalWidth": 135,
+          "originalHeight": 133,
+          "trimX": 19,
+          "trimY": 19,
+          "pivotX": 48.5,
+          "pivotY": 47.5,
+          "atlasPivotX": 48.5,
+          "atlasPivotY": 47.5,
+          "overdrawReductionPercent": 46.96,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 47
+            },
+            {
+              "x": 47,
+              "y": 0
+            },
+            {
+              "x": 51,
+              "y": 0
+            },
+            {
+              "x": 98,
+              "y": 47
+            },
+            {
+              "x": 98,
+              "y": 49
+            },
+            {
+              "x": 51,
+              "y": 96
+            },
+            {
+              "x": 47,
+              "y": 96
+            },
+            {
+              "x": 0,
+              "y": 49
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "fx_spark_29",
+          "x": 228,
+          "y": 412,
+          "width": 100,
+          "height": 80,
+          "slotX": 224,
+          "slotY": 408,
+          "slotWidth": 112,
+          "slotHeight": 88,
+          "rotated": true,
+          "originalWidth": 93,
+          "originalHeight": 107,
+          "trimX": 7,
+          "trimY": 4,
+          "pivotX": 39.5,
+          "pivotY": 49.5,
+          "atlasPivotX": 50.5,
+          "atlasPivotY": 39.5,
+          "overdrawReductionPercent": 0.4,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 4
+            },
+            {
+              "x": 100,
+              "y": 76
+            },
+            {
+              "x": 96,
+              "y": 80
+            },
+            {
+              "x": 4,
+              "y": 80
+            },
+            {
+              "x": 0,
+              "y": 76
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "shield_32",
+          "x": 340,
+          "y": 452,
+          "width": 103,
+          "height": 74,
+          "slotX": 336,
+          "slotY": 448,
+          "slotWidth": 112,
+          "slotHeight": 88,
+          "rotated": false,
+          "originalWidth": 132,
+          "originalHeight": 84,
           "trimX": 15,
           "trimY": 0,
-          "pivotX": 38,
-          "pivotY": 70,
-          "uvMinX": 0.796875,
-          "uvMinY": 0.601562,
-          "uvMaxX": 0.947266,
-          "uvMaxY": 0.660156
+          "pivotX": 51,
+          "pivotY": 84,
+          "atlasPivotX": 51,
+          "atlasPivotY": 84,
+          "overdrawReductionPercent": 1.02,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 103,
+              "y": 0
+            },
+            {
+              "x": 103,
+              "y": 71
+            },
+            {
+              "x": 91.62,
+              "y": 72.62
+            },
+            {
+              "x": 71,
+              "y": 74
+            },
+            {
+              "x": 32,
+              "y": 74
+            },
+            {
+              "x": 11.38,
+              "y": 72.62
+            },
+            {
+              "x": 0,
+              "y": 71
+            }
+          ],
+          "aliases": []
         },
         {
-          "name": "crystal_37",
-          "x": 408,
-          "y": 684,
-          "width": 78,
-          "height": 52,
-          "slotX": 404,
-          "slotY": 680,
-          "slotWidth": 88,
-          "slotHeight": 60,
-          "rotated": false,
-          "originalWidth": 109,
-          "originalHeight": 79,
-          "trimX": 16,
-          "trimY": 14,
-          "pivotX": 38.5,
-          "pivotY": 25.5,
-          "uvMinX": 0.796875,
-          "uvMinY": 0.667969,
-          "uvMaxX": 0.949219,
-          "uvMaxY": 0.71875
-        },
-        {
-          "name": "orb_20",
-          "x": 308,
-          "y": 692,
-          "width": 79,
-          "height": 45,
-          "slotX": 304,
-          "slotY": 688,
-          "slotWidth": 88,
-          "slotHeight": 56,
-          "rotated": true,
-          "originalWidth": 60,
-          "originalHeight": 96,
-          "trimX": 8,
-          "trimY": 9,
-          "pivotX": 22,
-          "pivotY": 39,
-          "uvMinX": 0.601562,
-          "uvMinY": 0.675781,
-          "uvMaxX": 0.755859,
-          "uvMaxY": 0.719727
-        },
-        {
-          "name": "orb_12",
-          "x": 108,
-          "y": 648,
-          "width": 75,
-          "height": 65,
-          "slotX": 104,
-          "slotY": 644,
-          "slotWidth": 84,
-          "slotHeight": 76,
-          "rotated": false,
-          "originalWidth": 104,
-          "originalHeight": 92,
-          "trimX": 15,
-          "trimY": 14,
-          "pivotX": 37,
-          "pivotY": 32,
-          "uvMinX": 0.210938,
-          "uvMinY": 0.632812,
-          "uvMaxX": 0.357422,
-          "uvMaxY": 0.696289
-        },
-        {
-          "name": "orb_16",
-          "x": 4,
-          "y": 688,
-          "width": 71,
-          "height": 61,
-          "slotX": 0,
-          "slotY": 684,
-          "slotWidth": 80,
-          "slotHeight": 72,
-          "rotated": true,
-          "originalWidth": 82,
-          "originalHeight": 94,
-          "trimX": 11,
-          "trimY": 12,
-          "pivotX": 30,
-          "pivotY": 35,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.671875,
-          "uvMaxX": 0.146484,
-          "uvMaxY": 0.731445
-        },
-        {
-          "name": "shield_30",
-          "x": 192,
-          "y": 712,
-          "width": 70,
-          "height": 47,
-          "slotX": 188,
-          "slotY": 708,
-          "slotWidth": 80,
-          "slotHeight": 56,
-          "rotated": true,
-          "originalWidth": 62,
-          "originalHeight": 74,
-          "trimX": 8,
-          "trimY": 0,
-          "pivotX": 23,
-          "pivotY": 74,
-          "uvMinX": 0.375,
-          "uvMinY": 0.695312,
-          "uvMaxX": 0.511719,
-          "uvMaxY": 0.741211
-        },
-        {
-          "name": "crystal_05",
-          "x": 84,
-          "y": 724,
-          "width": 70,
-          "height": 42,
-          "slotX": 80,
-          "slotY": 720,
-          "slotWidth": 80,
-          "slotHeight": 52,
-          "rotated": true,
-          "originalWidth": 57,
-          "originalHeight": 87,
-          "trimX": 8,
-          "trimY": 9,
-          "pivotX": 20.5,
-          "pivotY": 34.5,
-          "uvMinX": 0.164062,
-          "uvMinY": 0.707031,
-          "uvMaxX": 0.300781,
-          "uvMaxY": 0.748047
-        },
-        {
-          "name": "shield_26",
-          "x": 4,
-          "y": 760,
-          "width": 65,
+          "name": "orb_06",
+          "x": 228,
+          "y": 500,
+          "width": 97,
           "height": 63,
-          "slotX": 0,
-          "slotY": 756,
-          "slotWidth": 76,
+          "slotX": 224,
+          "slotY": 496,
+          "slotWidth": 112,
           "slotHeight": 72,
           "rotated": true,
           "originalWidth": 84,
-          "originalHeight": 72,
+          "originalHeight": 120,
           "trimX": 11,
-          "trimY": 0,
+          "trimY": 12,
           "pivotX": 31,
-          "pivotY": 72,
-          "uvMinX": 0.007812,
-          "uvMinY": 0.742188,
-          "uvMaxX": 0.134766,
-          "uvMaxY": 0.803711
+          "pivotY": 48,
+          "atlasPivotX": 49,
+          "atlasPivotY": 31,
+          "overdrawReductionPercent": 16.76,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 0
+            },
+            {
+              "x": 65,
+              "y": 0
+            },
+            {
+              "x": 97,
+              "y": 16
+            },
+            {
+              "x": 97,
+              "y": 47
+            },
+            {
+              "x": 65,
+              "y": 63
+            },
+            {
+              "x": 32,
+              "y": 63
+            },
+            {
+              "x": 0,
+              "y": 47
+            }
+          ],
+          "aliases": [
+            {
+              "name": "orb_06_anim_dup",
+              "originalWidth": 84,
+              "originalHeight": 120,
+              "trimX": 11,
+              "trimY": 12,
+              "pivotX": 31,
+              "pivotY": 48
+            }
+          ]
         },
         {
-          "name": "crystal_45",
-          "x": 396,
-          "y": 744,
-          "width": 66,
-          "height": 50,
-          "slotX": 392,
-          "slotY": 740,
-          "slotWidth": 76,
-          "slotHeight": 60,
+          "name": "orb_18",
+          "x": 116,
+          "y": 516,
+          "width": 103,
+          "height": 55,
+          "slotX": 112,
+          "slotY": 512,
+          "slotWidth": 112,
+          "slotHeight": 64,
+          "rotated": false,
+          "originalWidth": 140,
+          "originalHeight": 88,
+          "trimX": 19,
+          "trimY": 17,
+          "pivotX": 51,
+          "pivotY": 27,
+          "atlasPivotX": 51,
+          "atlasPivotY": 27,
+          "overdrawReductionPercent": 14.12,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 20
+            },
+            {
+              "x": 20,
+              "y": 0
+            },
+            {
+              "x": 83,
+              "y": 0
+            },
+            {
+              "x": 103,
+              "y": 20
+            },
+            {
+              "x": 103,
+              "y": 35
+            },
+            {
+              "x": 83,
+              "y": 55
+            },
+            {
+              "x": 20,
+              "y": 55
+            },
+            {
+              "x": 0,
+              "y": 35
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_28",
+          "x": 4,
+          "y": 524,
+          "width": 99,
+          "height": 40,
+          "slotX": 0,
+          "slotY": 520,
+          "slotWidth": 112,
+          "slotHeight": 48,
+          "rotated": false,
+          "originalWidth": 150,
+          "originalHeight": 78,
+          "trimX": 30,
+          "trimY": 21,
+          "pivotX": 45,
+          "pivotY": 18,
+          "atlasPivotX": 45,
+          "atlasPivotY": 18,
+          "overdrawReductionPercent": 1.82,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 9,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 0
+            },
+            {
+              "x": 99,
+              "y": 4
+            },
+            {
+              "x": 99,
+              "y": 36
+            },
+            {
+              "x": 90,
+              "y": 40
+            },
+            {
+              "x": 9,
+              "y": 40
+            },
+            {
+              "x": 0,
+              "y": 36
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "shield_08",
+          "x": 4,
+          "y": 572,
+          "width": 95,
+          "height": 85,
+          "slotX": 0,
+          "slotY": 568,
+          "slotWidth": 104,
+          "slotHeight": 96,
+          "rotated": false,
+          "originalWidth": 130,
+          "originalHeight": 98,
+          "trimX": 18,
+          "trimY": 0,
+          "pivotX": 47,
+          "pivotY": 98,
+          "atlasPivotX": 47,
+          "atlasPivotY": 98,
+          "overdrawReductionPercent": 0.9,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 95,
+              "y": 0
+            },
+            {
+              "x": 95,
+              "y": 81.83
+            },
+            {
+              "x": 85.6,
+              "y": 83.4
+            },
+            {
+              "x": 68,
+              "y": 85
+            },
+            {
+              "x": 27,
+              "y": 85
+            },
+            {
+              "x": 9.4,
+              "y": 83.4
+            },
+            {
+              "x": 0,
+              "y": 81.83
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "shield_26",
+          "x": 340,
+          "y": 540,
+          "width": 94,
+          "height": 81,
+          "slotX": 336,
+          "slotY": 536,
+          "slotWidth": 104,
+          "slotHeight": 96,
           "rotated": true,
-          "originalWidth": 65,
-          "originalHeight": 83,
-          "trimX": 8,
-          "trimY": 9,
-          "pivotX": 24.5,
-          "pivotY": 32.5,
-          "uvMinX": 0.773438,
-          "uvMinY": 0.726562,
-          "uvMaxX": 0.902344,
-          "uvMaxY": 0.775391
+          "originalWidth": 104,
+          "originalHeight": 100,
+          "trimX": 12,
+          "trimY": 0,
+          "pivotX": 40,
+          "pivotY": 100,
+          "atlasPivotX": -6,
+          "atlasPivotY": 40,
+          "overdrawReductionPercent": 1.54,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 37
+            },
+            {
+              "x": 1.36,
+              "y": 15.18
+            },
+            {
+              "x": 4.4,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 81
+            },
+            {
+              "x": 4.4,
+              "y": 81
+            },
+            {
+              "x": 1.36,
+              "y": 65.82
+            },
+            {
+              "x": 0,
+              "y": 44
+            }
+          ],
+          "aliases": []
         },
         {
-          "name": "crystal_41",
-          "x": 272,
+          "name": "fx_spark_11",
+          "x": 228,
+          "y": 572,
+          "width": 89,
+          "height": 75,
+          "slotX": 224,
+          "slotY": 568,
+          "slotWidth": 104,
+          "slotHeight": 88,
+          "rotated": false,
+          "originalWidth": 89,
+          "originalHeight": 75,
+          "trimX": 0,
+          "trimY": 0,
+          "pivotX": 44.5,
+          "pivotY": 37.5,
+          "atlasPivotX": 44.5,
+          "atlasPivotY": 37.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 89,
+              "y": 0
+            },
+            {
+              "x": 89,
+              "y": 75
+            },
+            {
+              "x": 0,
+              "y": 75
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "orb_30",
+          "x": 108,
+          "y": 580,
+          "width": 89,
+          "height": 69,
+          "slotX": 104,
+          "slotY": 576,
+          "slotWidth": 104,
+          "slotHeight": 80,
+          "rotated": true,
+          "originalWidth": 86,
+          "originalHeight": 106,
+          "trimX": 9,
+          "trimY": 9,
+          "pivotX": 34,
+          "pivotY": 44,
+          "atlasPivotX": 45,
+          "atlasPivotY": 34,
+          "overdrawReductionPercent": 15.76,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 22
+            },
+            {
+              "x": 22,
+              "y": 0
+            },
+            {
+              "x": 67,
+              "y": 0
+            },
+            {
+              "x": 89,
+              "y": 22
+            },
+            {
+              "x": 89,
+              "y": 47
+            },
+            {
+              "x": 67,
+              "y": 69
+            },
+            {
+              "x": 22,
+              "y": 69
+            },
+            {
+              "x": 0,
+              "y": 47
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "orb_36",
+          "x": 332,
+          "y": 636,
+          "width": 91,
+          "height": 69,
+          "slotX": 328,
+          "slotY": 632,
+          "slotWidth": 104,
+          "slotHeight": 80,
+          "rotated": false,
+          "originalWidth": 114,
+          "originalHeight": 90,
+          "trimX": 12,
+          "trimY": 11,
+          "pivotX": 45,
+          "pivotY": 34,
+          "atlasPivotX": 45,
+          "atlasPivotY": 34,
+          "overdrawReductionPercent": 16.85,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 23
+            },
+            {
+              "x": 23,
+              "y": 0
+            },
+            {
+              "x": 68,
+              "y": 0
+            },
+            {
+              "x": 91,
+              "y": 23
+            },
+            {
+              "x": 91,
+              "y": 46
+            },
+            {
+              "x": 68,
+              "y": 69
+            },
+            {
+              "x": 23,
+              "y": 69
+            },
+            {
+              "x": 0,
+              "y": 46
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "fx_spark_05",
+          "x": 444,
+          "y": 540,
+          "width": 61,
+          "height": 91,
+          "slotX": 440,
+          "slotY": 536,
+          "slotWidth": 72,
+          "slotHeight": 104,
+          "rotated": false,
+          "originalWidth": 61,
+          "originalHeight": 91,
+          "trimX": 0,
+          "trimY": 0,
+          "pivotX": 30.5,
+          "pivotY": 45.5,
+          "atlasPivotX": 30.5,
+          "atlasPivotY": 45.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 61,
+              "y": 0
+            },
+            {
+              "x": 61,
+              "y": 91
+            },
+            {
+              "x": 0,
+              "y": 91
+            }
+          ],
+          "aliases": [
+            {
+              "name": "fx_spark_05_anim_dup",
+              "originalWidth": 61,
+              "originalHeight": 91,
+              "trimX": 0,
+              "trimY": 0,
+              "pivotX": 30.5,
+              "pivotY": 45.5
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_35",
+          "x": 436,
+          "y": 644,
+          "width": 61,
+          "height": 91,
+          "slotX": 432,
+          "slotY": 640,
+          "slotWidth": 72,
+          "slotHeight": 104,
+          "rotated": true,
+          "originalWidth": 91,
+          "originalHeight": 61,
+          "trimX": 0,
+          "trimY": 0,
+          "pivotX": 45.5,
+          "pivotY": 30.5,
+          "atlasPivotX": 30.5,
+          "atlasPivotY": 45.5,
+          "overdrawReductionPercent": 0,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 61,
+              "y": 0
+            },
+            {
+              "x": 61,
+              "y": 91
+            },
+            {
+              "x": 0,
+              "y": 91
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_04",
+          "x": 108,
+          "y": 660,
+          "width": 93,
+          "height": 47,
+          "slotX": 104,
+          "slotY": 656,
+          "slotWidth": 104,
+          "slotHeight": 56,
+          "rotated": false,
+          "originalWidth": 148,
+          "originalHeight": 92,
+          "trimX": 32,
+          "trimY": 25,
+          "pivotX": 42,
+          "pivotY": 21,
+          "atlasPivotX": 42,
+          "atlasPivotY": 21,
+          "overdrawReductionPercent": 2.06,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 9,
+              "y": 0
+            },
+            {
+              "x": 84,
+              "y": 0
+            },
+            {
+              "x": 93,
+              "y": 5
+            },
+            {
+              "x": 93,
+              "y": 42
+            },
+            {
+              "x": 84,
+              "y": 47
+            },
+            {
+              "x": 9,
+              "y": 47
+            },
+            {
+              "x": 0,
+              "y": 42
+            }
+          ],
+          "aliases": [
+            {
+              "name": "pixel_tile_04_anim_dup",
+              "originalWidth": 148,
+              "originalHeight": 92,
+              "trimX": 32,
+              "trimY": 25,
+              "pivotX": 42,
+              "pivotY": 21
+            }
+          ]
+        },
+        {
+          "name": "pixel_tile_10",
+          "x": 4,
+          "y": 668,
+          "width": 94,
+          "height": 45,
+          "slotX": 0,
+          "slotY": 664,
+          "slotWidth": 104,
+          "slotHeight": 56,
+          "rotated": true,
+          "originalWidth": 66,
+          "originalHeight": 126,
+          "trimX": 13,
+          "trimY": 21,
+          "pivotX": 20,
+          "pivotY": 42,
+          "atlasPivotX": 52,
+          "atlasPivotY": 20,
+          "overdrawReductionPercent": 1.61,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 9,
+              "y": 0
+            },
+            {
+              "x": 86,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 4
+            },
+            {
+              "x": 94,
+              "y": 41
+            },
+            {
+              "x": 86,
+              "y": 45
+            },
+            {
+              "x": 9,
+              "y": 45
+            },
+            {
+              "x": 0,
+              "y": 41
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "orb_12",
+          "x": 212,
+          "y": 660,
+          "width": 83,
+          "height": 75,
+          "slotX": 208,
+          "slotY": 656,
+          "slotWidth": 96,
+          "slotHeight": 88,
+          "rotated": false,
+          "originalWidth": 112,
+          "originalHeight": 104,
+          "trimX": 15,
+          "trimY": 15,
+          "pivotX": 41,
+          "pivotY": 37,
+          "atlasPivotX": 41,
+          "atlasPivotY": 37,
+          "overdrawReductionPercent": 15.36,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 19
+            },
+            {
+              "x": 25.33,
+              "y": 0
+            },
+            {
+              "x": 64.25,
+              "y": 0
+            },
+            {
+              "x": 83,
+              "y": 25
+            },
+            {
+              "x": 83,
+              "y": 56
+            },
+            {
+              "x": 57.67,
+              "y": 75
+            },
+            {
+              "x": 25.33,
+              "y": 75
+            },
+            {
+              "x": 0,
+              "y": 56
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_22",
+          "x": 108,
+          "y": 716,
+          "width": 81,
+          "height": 58,
+          "slotX": 104,
+          "slotY": 712,
+          "slotWidth": 96,
+          "slotHeight": 72,
+          "rotated": false,
+          "originalWidth": 122,
+          "originalHeight": 94,
+          "trimX": 25,
+          "trimY": 21,
+          "pivotX": 36,
+          "pivotY": 26,
+          "atlasPivotX": 36,
+          "atlasPivotY": 26,
+          "overdrawReductionPercent": 1.6,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 0
+            },
+            {
+              "x": 73,
+              "y": 0
+            },
+            {
+              "x": 81,
+              "y": 5
+            },
+            {
+              "x": 81,
+              "y": 53
+            },
+            {
+              "x": 73,
+              "y": 58
+            },
+            {
+              "x": 7,
+              "y": 58
+            },
+            {
+              "x": 0,
+              "y": 53
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_34",
+          "x": 4,
+          "y": 724,
+          "width": 87,
+          "height": 51,
+          "slotX": 0,
+          "slotY": 720,
+          "slotWidth": 96,
+          "slotHeight": 64,
+          "rotated": true,
+          "originalWidth": 98,
+          "originalHeight": 142,
+          "trimX": 26,
+          "trimY": 32,
+          "pivotX": 23,
+          "pivotY": 39,
+          "atlasPivotX": 48,
+          "atlasPivotY": 23,
+          "overdrawReductionPercent": 1.62,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 0
+            },
+            {
+              "x": 79,
+              "y": 0
+            },
+            {
+              "x": 87,
+              "y": 5
+            },
+            {
+              "x": 87,
+              "y": 47
+            },
+            {
+              "x": 79,
+              "y": 51
+            },
+            {
+              "x": 8,
+              "y": 51
+            },
+            {
+              "x": 0,
+              "y": 47
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_46",
+          "x": 308,
+          "y": 716,
+          "width": 87,
+          "height": 51,
+          "slotX": 304,
+          "slotY": 712,
+          "slotWidth": 96,
+          "slotHeight": 64,
+          "rotated": false,
+          "originalWidth": 124,
+          "originalHeight": 80,
+          "trimX": 23,
+          "trimY": 17,
+          "pivotX": 39,
+          "pivotY": 23,
+          "atlasPivotX": 39,
+          "atlasPivotY": 23,
+          "overdrawReductionPercent": 1.62,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 0
+            },
+            {
+              "x": 79,
+              "y": 0
+            },
+            {
+              "x": 87,
+              "y": 5
+            },
+            {
+              "x": 87,
+              "y": 47
+            },
+            {
+              "x": 79,
+              "y": 51
+            },
+            {
+              "x": 8,
+              "y": 51
+            },
+            {
+              "x": 0,
+              "y": 47
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_16",
+          "x": 204,
           "y": 748,
+          "width": 76,
+          "height": 63,
+          "slotX": 200,
+          "slotY": 744,
+          "slotWidth": 88,
+          "slotHeight": 72,
+          "rotated": true,
+          "originalWidth": 94,
+          "originalHeight": 110,
+          "trimX": 19,
+          "trimY": 21,
+          "pivotX": 28,
+          "pivotY": 34,
+          "atlasPivotX": 42,
+          "atlasPivotY": 28,
+          "overdrawReductionPercent": 1.75,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 6
+            },
+            {
+              "x": 7,
+              "y": 0
+            },
+            {
+              "x": 69,
+              "y": 0
+            },
+            {
+              "x": 76,
+              "y": 6
+            },
+            {
+              "x": 76,
+              "y": 57
+            },
+            {
+              "x": 69,
+              "y": 63
+            },
+            {
+              "x": 7,
+              "y": 63
+            },
+            {
+              "x": 0,
+              "y": 57
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "crystal_07",
+          "x": 452,
+          "y": 452,
+          "width": 42,
+          "height": 76,
+          "slotX": 448,
+          "slotY": 448,
+          "slotWidth": 56,
+          "slotHeight": 88,
+          "rotated": true,
+          "originalWidth": 107,
+          "originalHeight": 69,
+          "trimX": 16,
+          "trimY": 14,
+          "pivotX": 37.5,
+          "pivotY": 20.5,
+          "atlasPivotX": 21.5,
+          "atlasPivotY": 37.5,
+          "overdrawReductionPercent": 44.42,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 36.29
+            },
+            {
+              "x": 19.54,
+              "y": 0
+            },
+            {
+              "x": 22.46,
+              "y": 0
+            },
+            {
+              "x": 42,
+              "y": 36.29
+            },
+            {
+              "x": 42,
+              "y": 39.71
+            },
+            {
+              "x": 22.46,
+              "y": 76
+            },
+            {
+              "x": 19.54,
+              "y": 76
+            },
+            {
+              "x": 0,
+              "y": 39.71
+            }
+          ],
+          "aliases": [
+            {
+              "name": "crystal_07_anim_dup",
+              "originalWidth": 107,
+              "originalHeight": 69,
+              "trimX": 16,
+              "trimY": 14,
+              "pivotX": 37.5,
+              "pivotY": 20.5
+            }
+          ]
+        },
+        {
+          "name": "crystal_19",
+          "x": 404,
+          "y": 748,
+          "width": 74,
+          "height": 44,
+          "slotX": 400,
+          "slotY": 744,
+          "slotWidth": 88,
+          "slotHeight": 56,
+          "rotated": true,
+          "originalWidth": 83,
+          "originalHeight": 117,
+          "trimX": 20,
+          "trimY": 22,
+          "pivotX": 21.5,
+          "pivotY": 36.5,
+          "atlasPivotX": 37.5,
+          "atlasPivotY": 21.5,
+          "overdrawReductionPercent": 44.47,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 20.47
+            },
+            {
+              "x": 35.36,
+              "y": 0
+            },
+            {
+              "x": 38.64,
+              "y": 0
+            },
+            {
+              "x": 74,
+              "y": 20.47
+            },
+            {
+              "x": 74,
+              "y": 23.53
+            },
+            {
+              "x": 38.64,
+              "y": 44
+            },
+            {
+              "x": 35.36,
+              "y": 44
+            },
+            {
+              "x": 0,
+              "y": 23.53
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "ui_badge_21",
+          "x": 292,
+          "y": 780,
+          "width": 76,
+          "height": 44,
+          "slotX": 288,
+          "slotY": 776,
+          "slotWidth": 88,
+          "slotHeight": 56,
+          "rotated": false,
+          "originalWidth": 99,
+          "originalHeight": 65,
+          "trimX": 12,
+          "trimY": 11,
+          "pivotX": 37.5,
+          "pivotY": 21.5,
+          "atlasPivotX": 37.5,
+          "atlasPivotY": 21.5,
+          "overdrawReductionPercent": 3.99,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 6.67
+            },
+            {
+              "x": 10,
+              "y": 0
+            },
+            {
+              "x": 66,
+              "y": 0
+            },
+            {
+              "x": 76,
+              "y": 6.67
+            },
+            {
+              "x": 76,
+              "y": 37.33
+            },
+            {
+              "x": 66,
+              "y": 44
+            },
+            {
+              "x": 10,
+              "y": 44
+            },
+            {
+              "x": 0,
+              "y": 37.33
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "ui_badge_33",
+          "x": 380,
+          "y": 804,
+          "width": 78,
+          "height": 42,
+          "slotX": 376,
+          "slotY": 800,
+          "slotWidth": 88,
+          "slotHeight": 56,
+          "rotated": true,
+          "originalWidth": 75,
+          "originalHeight": 113,
+          "trimX": 17,
+          "trimY": 18,
+          "pivotX": 20.5,
+          "pivotY": 38.5,
+          "atlasPivotX": 39.5,
+          "atlasPivotY": 20.5,
+          "overdrawReductionPercent": 3.91,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 8
+            },
+            {
+              "x": 8,
+              "y": 0
+            },
+            {
+              "x": 70,
+              "y": 0
+            },
+            {
+              "x": 78,
+              "y": 8
+            },
+            {
+              "x": 78,
+              "y": 34
+            },
+            {
+              "x": 70,
+              "y": 42
+            },
+            {
+              "x": 8,
+              "y": 42
+            },
+            {
+              "x": 0,
+              "y": 34
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "pixel_tile_40",
+          "x": 4,
+          "y": 860,
+          "width": 69,
+          "height": 69,
+          "slotX": 0,
+          "slotY": 856,
+          "slotWidth": 80,
+          "slotHeight": 80,
+          "rotated": false,
+          "originalWidth": 96,
+          "originalHeight": 96,
+          "trimX": 17,
+          "trimY": 17,
+          "pivotX": 31,
+          "pivotY": 31,
+          "atlasPivotX": 31,
+          "atlasPivotY": 31,
+          "overdrawReductionPercent": 1.51,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 0
+            },
+            {
+              "x": 63,
+              "y": 0
+            },
+            {
+              "x": 69,
+              "y": 6
+            },
+            {
+              "x": 69,
+              "y": 63
+            },
+            {
+              "x": 63,
+              "y": 69
+            },
+            {
+              "x": 6,
+              "y": 69
+            },
+            {
+              "x": 0,
+              "y": 63
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "crystal_43",
+          "x": 4,
+          "y": 788,
+          "width": 68,
+          "height": 52,
+          "slotX": 0,
+          "slotY": 784,
+          "slotWidth": 80,
+          "slotHeight": 64,
+          "rotated": true,
+          "originalWidth": 85,
+          "originalHeight": 103,
+          "trimX": 17,
+          "trimY": 18,
+          "pivotX": 25.5,
+          "pivotY": 33.5,
+          "atlasPivotX": 34.5,
+          "atlasPivotY": 25.5,
+          "overdrawReductionPercent": 46.2,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 24.75
+            },
+            {
+              "x": 33,
+              "y": 0
+            },
+            {
+              "x": 35,
+              "y": 0
+            },
+            {
+              "x": 68,
+              "y": 24.75
+            },
+            {
+              "x": 68,
+              "y": 27.25
+            },
+            {
+              "x": 35,
+              "y": 52
+            },
+            {
+              "x": 33,
+              "y": 52
+            },
+            {
+              "x": 0,
+              "y": 27.25
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "ui_badge_15",
+          "x": 4,
+          "y": 940,
+          "width": 56,
+          "height": 66,
+          "slotX": 0,
+          "slotY": 936,
+          "slotWidth": 64,
+          "slotHeight": 80,
+          "rotated": false,
+          "originalWidth": 71,
+          "originalHeight": 81,
+          "trimX": 8,
+          "trimY": 8,
+          "pivotX": 27.5,
+          "pivotY": 32.5,
+          "atlasPivotX": 27.5,
+          "atlasPivotY": 32.5,
+          "overdrawReductionPercent": 5.41,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 10
+            },
+            {
+              "x": 10,
+              "y": 0
+            },
+            {
+              "x": 46,
+              "y": 0
+            },
+            {
+              "x": 56,
+              "y": 10
+            },
+            {
+              "x": 56,
+              "y": 56
+            },
+            {
+              "x": 46,
+              "y": 66
+            },
+            {
+              "x": 10,
+              "y": 66
+            },
+            {
+              "x": 0,
+              "y": 56
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "name": "ui_badge_39",
+          "x": 68,
+          "y": 940,
           "width": 64,
           "height": 58,
-          "slotX": 268,
-          "slotY": 744,
+          "slotX": 64,
+          "slotY": 936,
           "slotWidth": 72,
-          "slotHeight": 68,
+          "slotHeight": 72,
           "rotated": false,
-          "originalWidth": 87,
-          "originalHeight": 81,
-          "trimX": 12,
-          "trimY": 12,
+          "originalWidth": 103,
+          "originalHeight": 97,
+          "trimX": 20,
+          "trimY": 20,
           "pivotX": 31.5,
           "pivotY": 28.5,
-          "uvMinX": 0.53125,
-          "uvMinY": 0.730469,
-          "uvMaxX": 0.65625,
-          "uvMaxY": 0.787109
+          "atlasPivotX": 31.5,
+          "atlasPivotY": 28.5,
+          "overdrawReductionPercent": 5.39,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 10
+            },
+            {
+              "x": 10,
+              "y": 0
+            },
+            {
+              "x": 54,
+              "y": 0
+            },
+            {
+              "x": 64,
+              "y": 10
+            },
+            {
+              "x": 64,
+              "y": 48
+            },
+            {
+              "x": 54,
+              "y": 58
+            },
+            {
+              "x": 10,
+              "y": 58
+            },
+            {
+              "x": 0,
+              "y": 48
+            }
+          ],
+          "aliases": []
         },
         {
           "name": "crystal_01",
-          "x": 164,
-          "y": 768,
-          "width": 62,
-          "height": 56,
-          "slotX": 160,
-          "slotY": 764,
-          "slotWidth": 72,
-          "slotHeight": 64,
-          "rotated": true,
+          "x": 140,
+          "y": 788,
+          "width": 56,
+          "height": 62,
+          "slotX": 136,
+          "slotY": 784,
+          "slotWidth": 64,
+          "slotHeight": 72,
+          "rotated": false,
           "originalWidth": 79,
           "originalHeight": 85,
           "trimX": 12,
           "trimY": 12,
           "pivotX": 27.5,
           "pivotY": 30.5,
-          "uvMinX": 0.320312,
-          "uvMinY": 0.75,
-          "uvMaxX": 0.441406,
-          "uvMaxY": 0.804688
+          "atlasPivotX": 27.5,
+          "atlasPivotY": 30.5,
+          "overdrawReductionPercent": 44.34,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 29.1
+            },
+            {
+              "x": 26.45,
+              "y": 0
+            },
+            {
+              "x": 29.55,
+              "y": 0
+            },
+            {
+              "x": 56,
+              "y": 29.1
+            },
+            {
+              "x": 56,
+              "y": 32.9
+            },
+            {
+              "x": 29.55,
+              "y": 62
+            },
+            {
+              "x": 26.45,
+              "y": 62
+            },
+            {
+              "x": 0,
+              "y": 32.9
+            }
+          ],
+          "aliases": [
+            {
+              "name": "crystal_01_anim_dup",
+              "originalWidth": 79,
+              "originalHeight": 85,
+              "trimX": 12,
+              "trimY": 12,
+              "pivotX": 27.5,
+              "pivotY": 30.5
+            }
+          ]
         },
         {
-          "name": "ui_badge_11",
-          "x": 344,
-          "y": 748,
-          "width": 42,
-          "height": 60,
-          "slotX": 340,
-          "slotY": 744,
-          "slotWidth": 52,
-          "slotHeight": 68,
+          "name": "crystal_25",
+          "x": 84,
+          "y": 860,
+          "width": 54,
+          "height": 64,
+          "slotX": 80,
+          "slotY": 856,
+          "slotWidth": 64,
+          "slotHeight": 72,
           "rotated": true,
           "originalWidth": 81,
-          "originalHeight": 63,
-          "trimX": 11,
-          "trimY": 11,
-          "pivotX": 29.5,
-          "pivotY": 20.5,
-          "uvMinX": 0.671875,
-          "uvMinY": 0.730469,
-          "uvMaxX": 0.753906,
-          "uvMaxY": 0.789062
-        },
-        {
-          "name": "ui_badge_15",
-          "x": 80,
-          "y": 776,
-          "width": 50,
-          "height": 44,
-          "slotX": 76,
-          "slotY": 772,
-          "slotWidth": 60,
-          "slotHeight": 52,
-          "rotated": true,
-          "originalWidth": 59,
-          "originalHeight": 65,
-          "trimX": 8,
-          "trimY": 8,
-          "pivotX": 21.5,
-          "pivotY": 24.5,
-          "uvMinX": 0.15625,
-          "uvMinY": 0.757812,
-          "uvMaxX": 0.253906,
-          "uvMaxY": 0.800781
+          "originalHeight": 71,
+          "trimX": 9,
+          "trimY": 9,
+          "pivotX": 31.5,
+          "pivotY": 26.5,
+          "atlasPivotX": 27.5,
+          "atlasPivotY": 31.5,
+          "overdrawReductionPercent": 44.64,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 30
+            },
+            {
+              "x": 25.71,
+              "y": 0
+            },
+            {
+              "x": 28.29,
+              "y": 0
+            },
+            {
+              "x": 54,
+              "y": 30
+            },
+            {
+              "x": 54,
+              "y": 34
+            },
+            {
+              "x": 28.29,
+              "y": 64
+            },
+            {
+              "x": 25.71,
+              "y": 64
+            },
+            {
+              "x": 0,
+              "y": 34
+            }
+          ],
+          "aliases": []
         },
         {
           "name": "orb_00",
-          "x": 80,
-          "y": 828,
+          "x": 84,
+          "y": 788,
           "width": 41,
           "height": 41,
-          "slotX": 76,
-          "slotY": 824,
-          "slotWidth": 52,
-          "slotHeight": 52,
+          "slotX": 80,
+          "slotY": 784,
+          "slotWidth": 56,
+          "slotHeight": 56,
           "rotated": false,
           "originalWidth": 56,
           "originalHeight": 56,
@@ -1073,10 +2639,54 @@
           "trimY": 8,
           "pivotX": 20,
           "pivotY": 20,
-          "uvMinX": 0.15625,
-          "uvMinY": 0.808594,
-          "uvMaxX": 0.236328,
-          "uvMaxY": 0.848633
+          "atlasPivotX": 20,
+          "atlasPivotY": 20,
+          "overdrawReductionPercent": 13.4,
+          "polygonHull": [
+            {
+              "x": 0,
+              "y": 8.67
+            },
+            {
+              "x": 13,
+              "y": 0
+            },
+            {
+              "x": 32.33,
+              "y": 0
+            },
+            {
+              "x": 41,
+              "y": 13
+            },
+            {
+              "x": 41,
+              "y": 28
+            },
+            {
+              "x": 32.33,
+              "y": 41
+            },
+            {
+              "x": 13,
+              "y": 41
+            },
+            {
+              "x": 0,
+              "y": 32.33
+            }
+          ],
+          "aliases": [
+            {
+              "name": "orb_00_anim_dup",
+              "originalWidth": 56,
+              "originalHeight": 56,
+              "trimX": 8,
+              "trimY": 8,
+              "pivotX": 20,
+              "pivotY": 20
+            }
+          ]
         }
       ]
     }

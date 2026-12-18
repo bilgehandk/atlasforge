@@ -1,5 +1,89 @@
-// AtlasForge Interactive Browser Simulator & VRAM/Bandwidth Profiler
+// AtlasForge v2.0 — Interactive Benchmark Tabs + Live Block-Aligned Hull & Dedupe Simulator
 (function () {
+  // === 1. Benchmark Suite Tabs & Live Charts ===
+  const BENCH_DATA = {
+    '4x4': {
+      title: 'Suite A — 4×4 Block Codec (BC7 / ASTC 4×4 / BasisU KTX2 UASTC)',
+      rows: [
+        { name: 'Naive Atlas (0px pad)', uniq: '56 / 0', util: '58.8%', ovr: '0.0%', psnr: 39.03, ssim: 0.9856, xblk: 1294, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 41.5 },
+        { name: 'Standard Engine (2px Transparent)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 39.12, ssim: 0.9866, xblk: 0, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 26.9 },
+        { name: 'Standard Engine (2px Edge-Clamp)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 39.28, ssim: 0.9884, xblk: 0, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.8 },
+        { name: 'AtlasForge v1 (CPU JFA+1 Ref)', uniq: '48 / 8', util: '62.2%', ovr: '11.4%', psnr: 42.13, ssim: 0.9964, xblk: 0, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 33.6 },
+        { name: 'AtlasForge v2 (Exact O(N) EDT)', uniq: '48 / 8', util: '62.2%', ovr: '11.4%', psnr: 42.13, ssim: 0.9964, xblk: 0, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 24.2, best: true }
+      ]
+    },
+    '6x6': {
+      title: 'Suite B — Mobile ASTC 6×6 Block Codec (3.56 bpp)',
+      rows: [
+        { name: 'Naive Atlas (0px pad)', uniq: '56 / 0', util: '58.8%', ovr: '0.0%', psnr: 34.94, ssim: 0.9716, xblk: 1023, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 41.5 },
+        { name: 'Standard Engine (2px Transparent)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 34.73, ssim: 0.9742, xblk: 141, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 26.9 },
+        { name: 'Standard Engine (2px Edge-Clamp)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 34.41, ssim: 0.9758, xblk: 141, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.8 },
+        { name: 'AtlasForge v2 (Exact EDT + Block-6×6)', uniq: '48 / 8', util: '60.5%', ovr: '11.4%', psnr: 38.56, ssim: 0.9881, xblk: 0, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 22.7, best: true }
+      ]
+    }
+  };
+
+  function renderBenchmarks(suiteKey) {
+    const suite = BENCH_DATA[suiteKey];
+    const tbody = document.getElementById('benchTableBody');
+    if (!tbody || !suite) return;
+
+    tbody.innerHTML = suite.rows.map(r => `
+      <tr class="${r.best ? 'highlight' : ''}">
+        <td>${r.best ? `<strong>${r.name}</strong>` : r.name}</td>
+        <td>${r.uniq}</td>
+        <td>${r.util}</td>
+        <td>${r.ovr}</td>
+        <td><strong>${r.psnr.toFixed(2)}</strong></td>
+        <td>${r.ssim.toFixed(4)}</td>
+        <td><span class="pill ${r.xblk === 0 ? 'pill-good' : 'pill-bad'}">${r.xblk}</span></td>
+        <td><span class="pill ${r.fringe < 1 ? 'pill-good' : 'pill-bad'}">${r.fringe.toFixed(2)}</span></td>
+        <td><span class="pill ${r.mip1 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip1.toFixed(2)}</span></td>
+        <td><span class="pill ${r.mip2 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip2.toFixed(2)}</span></td>
+        <td><span class="pill ${r.mip3 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip3.toFixed(2)}</span></td>
+        <td><strong>${r.ms.toFixed(1)}</strong></td>
+      </tr>
+    `).join('');
+
+    // Render PSNR & Build Speed visual bar charts
+    const psnrChart = document.getElementById('psnrChart');
+    const speedChart = document.getElementById('speedChart');
+    if (psnrChart) {
+      const minP = suiteKey === '6x6' ? 32 : 37;
+      const maxP = suiteKey === '6x6' ? 40 : 43;
+      psnrChart.innerHTML = suite.rows.map(r => {
+        const pct = Math.max(8, Math.min(100, ((r.psnr - minP) / (maxP - minP)) * 100));
+        const color = r.best ? 'linear-gradient(90deg,#34d399,#38bdf8)' : '#475569';
+        return `<div class="bar-row">
+          <div class="bar-header"><span>${r.name}</span><strong>${r.psnr.toFixed(2)} dB</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div></div>
+        </div>`;
+      }).join('');
+    }
+    if (speedChart) {
+      const maxMs = Math.max(...suite.rows.map(r => r.ms));
+      speedChart.innerHTML = suite.rows.map(r => {
+        const pct = Math.max(8, (r.ms / maxMs) * 100);
+        const color = r.best ? 'linear-gradient(90deg,#38bdf8,#a78bfa)' : '#475569';
+        return `<div class="bar-row">
+          <div class="bar-header"><span>${r.name}</span><strong>${r.ms.toFixed(1)} ms</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div></div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  document.querySelectorAll('.tab-btn[data-suite]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn[data-suite]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderBenchmarks(btn.dataset.suite);
+    });
+  });
+
+  renderBenchmarks('4x4');
+
+  // === 2. Interactive Browser AtlasForge Simulator ===
   const spriteCountEl = document.getElementById('spriteCount');
   const spriteCountVal = document.getElementById('spriteCountVal');
   const blockSizeEl = document.getElementById('blockSize');
@@ -7,18 +91,19 @@
   const paddingVal = document.getElementById('paddingVal');
   const codecEl = document.getElementById('codecSelect');
   const mipToggleEl = document.getElementById('mipToggle');
+  const hullToggleEl = document.getElementById('hullToggle');
+  const dedupeToggleEl = document.getElementById('dedupeToggle');
   const canvas = document.getElementById('atlasCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
 
   const CODECS = {
-    rgba8: { name: 'Uncompressed RGBA8', bpp: 32, diskRatio: 0.42, block: 1 },
-    bc7: { name: 'BC7 (Desktop/Console 4x4)', bpp: 8, diskRatio: 0.72, block: 4 },
-    astc4: { name: 'ASTC 4x4 (Mobile High-Fidelity)', bpp: 8, diskRatio: 0.74, block: 4 },
-    uastc: { name: 'BasisU KTX2 UASTC + Zstd', bpp: 8, diskRatio: 0.34, block: 4 },
-    astc6: { name: 'ASTC 6x6 (Mobile Balanced)', bpp: 3.56, diskRatio: 0.78, block: 6 },
-    astc8: { name: 'ASTC 8x8 (Mobile Compact)', bpp: 2.0, diskRatio: 0.80, block: 8 },
-    etc1s: { name: 'BasisU KTX2 ETC1S + Zstd', bpp: 4.0, diskRatio: 0.14, block: 4 }
+    rgba8: { bpp: 32, diskRatio: 0.42, block: 1 },
+    bc7: { bpp: 8, diskRatio: 0.72, block: 4 },
+    astc4: { bpp: 8, diskRatio: 0.74, block: 4 },
+    uastc: { bpp: 8, diskRatio: 0.34, block: 4 },
+    astc6: { bpp: 3.56, diskRatio: 0.78, block: 6 },
+    astc8: { bpp: 2.0, diskRatio: 0.80, block: 8 }
   };
 
   const PALETTE = ['#f43f5e', '#38bdf8', '#fbbf24', '#a78bfa', '#34d399', '#fb923c', '#60a5fa', '#e879f9'];
@@ -29,17 +114,20 @@
     return rem === 0 ? v : v + (a - rem);
   }
 
-  function seededSprites(n) {
+  function seededSprites(n, dedupe) {
     const out = [];
-    for (let i = 0; i < n; i++) {
-      const w = 22 + ((i * 29 + 11) % 58);
-      const h = 22 + ((i * 37 + 17) % 58);
-      out.push({ id: i, w, h, color: PALETTE[i % PALETTE.length] });
+    const dupCount = Math.floor(n * 0.16);
+    const effective = dedupe ? Math.max(1, n - dupCount) : n;
+    for (let i = 0; i < effective; i++) {
+      const w = 24 + ((i * 29 + 11) % 54);
+      const h = 24 + ((i * 37 + 17) % 54);
+      const shape = i % 3; // 0: diamond, 1: octagon/orb, 2: chamfered rect
+      const ovrSaved = shape === 0 ? 48.0 : (shape === 1 ? 21.5 : 8.5);
+      out.push({ id: i, w, h, shape, ovrSaved, color: PALETTE[i % PALETTE.length] });
     }
-    return out.sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h));
+    return { sprites: out.sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h)), deduped: dedupe ? dupCount : 0 };
   }
 
-  // MaxRects Best-Short-Side-Fit in browser
   function packMaxRects(sprites, pageSize, align, pad) {
     let free = [{ x: 0, y: 0, w: pageSize, h: pageSize }];
     const placed = [];
@@ -68,7 +156,6 @@
       if (!best) continue;
       placed.push({ ...sp, slot: best, rect: { x: best.x + pad, y: best.y + pad, w: sp.w, h: sp.h } });
 
-      // Split free rects
       const nextFree = [];
       for (const f of free) {
         if (best.x >= f.x + f.w || best.x + best.w <= f.x || best.y >= f.y + f.h || best.y + best.h <= f.y) {
@@ -85,12 +172,10 @@
           nextFree.push({ x: best.x + best.w, y: f.y, w: f.x + f.w - (best.x + best.w), h: f.h });
       }
 
-      // Prune contained
       free = nextFree.filter((a, i) =>
         !nextFree.some((b, j) => i !== j && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h)
       );
     }
-
     return placed;
   }
 
@@ -114,10 +199,33 @@
         }
       }
     }
-
     let count = 0;
     for (let i = 0; i < dirty.length; i++) count += dirty[i];
     return count;
+  }
+
+  function drawHull(r, shape, scale) {
+    const x = r.x * scale, y = r.y * scale, w = r.w * scale, h = r.h * scale;
+    ctx.beginPath();
+    if (shape === 0) {
+      ctx.moveTo(x + w * 0.5, y);
+      ctx.lineTo(x + w, y + h * 0.5);
+      ctx.lineTo(x + w * 0.5, y + h);
+      ctx.lineTo(x, y + h * 0.5);
+    } else if (shape === 1) {
+      const cx = w * 0.25, cy = h * 0.25;
+      ctx.moveTo(x + cx, y); ctx.lineTo(x + w - cx, y);
+      ctx.lineTo(x + w, y + cy); ctx.lineTo(x + w, y + h - cy);
+      ctx.lineTo(x + w - cx, y + h); ctx.lineTo(x + cx, y + h);
+      ctx.lineTo(x, y + h - cy); ctx.lineTo(x, y + cy);
+    } else {
+      const c = Math.min(w, h) * 0.14;
+      ctx.moveTo(x + c, y); ctx.lineTo(x + w - c, y);
+      ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h - c);
+      ctx.lineTo(x + w - c, y + h); ctx.lineTo(x + c, y + h);
+      ctx.lineTo(x, y + h - c); ctx.lineTo(x, y + c);
+    }
+    ctx.closePath();
   }
 
   function update() {
@@ -126,21 +234,22 @@
     const pad = parseInt(paddingEl.value, 10);
     const codec = CODECS[codecEl.value];
     const hasMips = mipToggleEl.checked;
+    const showHulls = hullToggleEl.checked;
+    const useDedupe = dedupeToggleEl.checked;
 
     spriteCountVal.textContent = count;
     paddingVal.textContent = pad + ' px';
 
     const pageSize = 512;
-    const sprites = seededSprites(count);
+    const { sprites, deduped } = seededSprites(count, useDedupe);
     const placed = packMaxRects(sprites, pageSize, align, pad);
     const crossBlocks = countCrossBlocks(placed, pageSize, codec.block);
 
-    // Draw canvas
     const scale = canvas.width / pageSize;
-    ctx.fillStyle = '#070b14';
+    ctx.fillStyle = '#060a14';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw GPU block grid
+    // Block grid
     const gridStep = Math.max(4, codec.block) * 2;
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
     ctx.lineWidth = 1;
@@ -149,40 +258,49 @@
       ctx.beginPath(); ctx.moveTo(0, g * scale); ctx.lineTo(canvas.width, g * scale); ctx.stroke();
     }
 
-    let usedSlotArea = 0;
+    let spriteArea = 0;
+    let ovrSum = 0;
     for (const p of placed) {
-      usedSlotArea += p.slot.w * p.slot.h;
-      // Gutter / JFA dilation slot
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      spriteArea += p.rect.w * p.rect.h;
+      ovrSum += p.ovrSaved;
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
       ctx.fillRect(p.slot.x * scale, p.slot.y * scale, p.slot.w * scale, p.slot.h * scale);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
       ctx.strokeRect(p.slot.x * scale + 0.5, p.slot.y * scale + 0.5, p.slot.w * scale - 1, p.slot.h * scale - 1);
 
-      // Actual sprite
+      drawHull(p.rect, p.shape, scale);
       ctx.fillStyle = p.color;
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(p.rect.x * scale, p.rect.y * scale, p.rect.w * scale, p.rect.h * scale);
+      ctx.globalAlpha = 0.78;
+      ctx.fill();
       ctx.globalAlpha = 1.0;
+
+      if (showHulls) {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
     }
 
-    const util = ((usedSlotArea / (pageSize * pageSize)) * 100).toFixed(1);
+    const util = ((spriteArea / (pageSize * pageSize)) * 100).toFixed(1);
+    const avgOvr = showHulls && placed.length > 0 ? (ovrSum / placed.length).toFixed(1) : '0.0';
     const mipFactor = hasMips ? 1.3333 : 1.0;
     const pixels = pageSize * pageSize * mipFactor;
     const vramBytes = pixels * (codec.bpp / 8);
     const vramMb = (vramBytes / (1024 * 1024)).toFixed(3);
-    const diskKb = ((vramBytes * codec.diskRatio) / 1024).toFixed(1);
-    const bwMbSec = ((vramBytes / (1024 * 1024)) * 30).toFixed(1);
+    const bwMbSec = ((vramBytes / (1024 * 1024)) * 60 * 1.5).toFixed(1);
 
-    document.getElementById('simPlaced').textContent = `${placed.length} / ${count}`;
+    document.getElementById('simPlaced').textContent = `${placed.length} (${deduped} dup)`;
     document.getElementById('simUtil').textContent = `${util}%`;
     document.getElementById('simCross').textContent = crossBlocks;
     document.getElementById('simCross').style.color = crossBlocks === 0 ? '#34d399' : '#f87171';
+    document.getElementById('simOvr').textContent = `${avgOvr}%`;
     document.getElementById('simVram').textContent = `${vramMb} MB`;
-    document.getElementById('simDisk').textContent = `${diskKb} KB`;
     document.getElementById('simBw').textContent = `${bwMbSec} MB/s`;
   }
 
-  [spriteCountEl, blockSizeEl, paddingEl, codecEl, mipToggleEl].forEach(el => {
+  [spriteCountEl, blockSizeEl, paddingEl, codecEl, mipToggleEl, hullToggleEl, dedupeToggleEl].forEach(el => {
     el.addEventListener('input', update);
     el.addEventListener('change', update);
   });

@@ -4,9 +4,9 @@ using AtlasForge.Core.Models;
 namespace AtlasForge.Core.Processing;
 
 /// <summary>
-/// Multi-heuristic MaxRects 2D bin packer (Jylanki 2010) with strict GPU compression
-/// block-boundary alignment (4x4 / 6x6 / 8x8 / mip-safe LCM alignment).
-/// Evaluates all 5 MaxRects scoring rules and automatically selects the tightest layout.
+/// Multi-sort, 5-heuristic MaxRects 2D bin packer (Jylanki 2010) with strict GPU compression
+/// block-boundary alignment (4x4 BC7/ASTC4x4, 6x6 ASTC6x6, 8x8 ASTC8x8, and mip-safe LCM alignment).
+/// Evaluates 4 sort orders x 5 scoring heuristics (20 combinations) and selects the tightest valid page layout.
 /// </summary>
 public sealed class MaxRectsBinPacker : IBinPacker
 {
@@ -19,6 +19,14 @@ public sealed class MaxRectsBinPacker : IBinPacker
         ContactPointRule
     }
 
+    private enum SortOrder
+    {
+        MaxSideDesc,
+        AreaDesc,
+        PerimeterDesc,
+        HeightDesc
+    }
+
     private sealed record SpriteSlotRequest(
         TrimmedSprite Sprite,
         int SlotWidth,
@@ -28,11 +36,16 @@ public sealed class MaxRectsBinPacker : IBinPacker
 
     public IReadOnlyList<PackedPageLayout> Pack(IReadOnlyList<TrimmedSprite> sprites, AtlasOptions options)
     {
+        ArgumentNullException.ThrowIfNull(sprites);
+        ArgumentNullException.ThrowIfNull(options);
         if (sprites.Count == 0)
             return [];
 
         int align = options.EffectiveAlignment;
-        int pad = Math.Max(0, options.Padding);
+        int pad = options.Padding;
+        int maxAllowedDim = AlignDown(options.MaxPageSize, align);
+        if (maxAllowedDim < align)
+            throw new InvalidOperationException($"MaxPageSize ({options.MaxPageSize}) is smaller than EffectiveAlignment ({align}).");
 
         var remaining = sprites
             .Select(s =>
@@ -43,18 +56,18 @@ public sealed class MaxRectsBinPacker : IBinPacker
                 int rotSlotH = AlignUp(s.Image.Width + pad * 2, align);
                 return new SpriteSlotRequest(s, slotW, slotH, rotSlotW, rotSlotH);
             })
-            .OrderByDescending(r => Math.Max(r.SlotWidth, r.SlotHeight))
-            .ThenByDescending(r => r.SlotWidth * r.SlotHeight)
             .ToList();
 
         var pages = new List<PackedPageLayout>();
-
         while (remaining.Count > 0)
         {
-            var (bestLayout, leftover) = PackSinglePageBest(remaining, options, align, pad);
+            var (bestLayout, leftover) = PackSinglePageBest(remaining, options, align, pad, maxAllowedDim);
             if (bestLayout.Sprites.Count == 0)
+            {
+                var first = remaining[0];
                 throw new InvalidOperationException(
-                    $"Sprite '{remaining[0].Sprite.Name}' ({remaining[0].SlotWidth}x{remaining[0].SlotHeight}) exceeds MaxPageSize {options.MaxPageSize}.");
+                    $"Sprite '{first.Sprite.Name}' ({first.SlotWidth}x{first.SlotHeight}) exceeds max aligned page dimension ({maxAllowedDim}).");
+            }
 
             pages.Add(bestLayout);
             remaining = leftover;
@@ -67,14 +80,35 @@ public sealed class MaxRectsBinPacker : IBinPacker
         List<SpriteSlotRequest> requests,
         AtlasOptions options,
         int align,
-        int pad)
+        int pad,
+        int maxAllowedDim)
     {
         long totalSlotArea = requests.Sum(r => (long)r.SlotWidth * r.SlotHeight);
-        int maxW = requests.Max(r => options.AllowRotation ? Math.Min(r.SlotWidth, r.RotatedSlotWidth) : r.SlotWidth);
-        int maxH = requests.Max(r => options.AllowRotation ? Math.Min(r.SlotHeight, r.RotatedSlotHeight) : r.SlotHeight);
 
-        var candidateSizes = GenerateCandidatePageSizes(totalSlotArea, maxW, maxH, options.MaxPageSize, options.PowerOfTwo, align);
+        // Compute guaranteed lower bounds for page width/height
+        int minPageW = 0;
+        int minPageH = 0;
+        foreach (var r in requests)
+        {
+            if (options.AllowRotation)
+            {
+                int smallestSide = Math.Min(r.SlotWidth, r.SlotHeight);
+                if (smallestSide > minPageW) minPageW = smallestSide;
+                if (smallestSide > minPageH) minPageH = smallestSide;
+            }
+            else
+            {
+                if (r.SlotWidth > minPageW) minPageW = r.SlotWidth;
+                if (r.SlotHeight > minPageH) minPageH = r.SlotHeight;
+            }
+        }
+
+        var candidateSizes = GenerateCandidatePageSizes(totalSlotArea, minPageW, minPageH, maxAllowedDim, options.PowerOfTwo, align);
         var heuristics = Enum.GetValues<Heuristic>();
+        var sortOrders = Enum.GetValues<SortOrder>();
+
+        // Pre-sort request permutations once
+        var sortedSets = sortOrders.Select(so => (Order: so, Items: ApplySort(requests, so))).ToArray();
 
         PackedPageLayout? bestLayout = null;
         List<SpriteSlotRequest>? bestLeftover = null;
@@ -83,71 +117,113 @@ public sealed class MaxRectsBinPacker : IBinPacker
 
         foreach (var (pageW, pageH) in candidateSizes)
         {
-            foreach (var h in heuristics)
+            foreach (var (sortOrder, orderedRequests) in sortedSets)
             {
-                var (packed, leftover) = TryPackWithHeuristic(requests, pageW, pageH, h, options.AllowRotation, pad);
-                if (packed.Count == 0) continue;
-
-                long area = (long)pageW * pageH;
-                bool strictlyBetter =
-                    packed.Count > bestPackedCount ||
-                    (packed.Count == bestPackedCount && area < bestArea);
-
-                if (strictlyBetter)
+                foreach (var h in heuristics)
                 {
-                    bestPackedCount = packed.Count;
-                    bestArea = area;
-                    bestLeftover = leftover;
-                    long usedSpritePixels = packed.Sum(p => (long)p.SlotRect.Area);
-                    double util = area > 0 ? (usedSpritePixels * 100.0) / area : 0.0;
-                    bestLayout = new PackedPageLayout(pageW, pageH, h.ToString(), util, packed);
+                    var (packed, leftover) = TryPackWithHeuristic(orderedRequests, pageW, pageH, h, options.AllowRotation, pad);
+                    if (packed.Count == 0) continue;
+
+                    long area = (long)pageW * pageH;
+                    bool strictlyBetter =
+                        packed.Count > bestPackedCount ||
+                        (packed.Count == bestPackedCount && area < bestArea);
+
+                    if (strictlyBetter)
+                    {
+                        bestPackedCount = packed.Count;
+                        bestArea = area;
+                        bestLeftover = leftover;
+                        long spritePixels = packed.Sum(p => p.AtlasRect.Area);
+                        long slotPixels = packed.Sum(p => p.SlotRect.Area);
+                        double spriteUtil = area > 0 ? (spritePixels * 100.0) / area : 0.0;
+                        double slotUtil = area > 0 ? (slotPixels * 100.0) / area : 0.0;
+                        bestLayout = new PackedPageLayout(
+                            pageW,
+                            pageH,
+                            $"{h}/{sortOrder}",
+                            Math.Round(spriteUtil, 2),
+                            Math.Round(slotUtil, 2),
+                            packed);
+                    }
                 }
             }
 
-            // Early exit once all sprites fit cleanly on the smallest candidate page
             if (bestPackedCount == requests.Count)
                 break;
         }
 
-        return (bestLayout ?? new PackedPageLayout(align, align, "None", 0, []), bestLeftover ?? requests);
+        return (bestLayout ?? new PackedPageLayout(align, align, "None", 0, 0, []), bestLeftover ?? requests);
     }
 
+    private static List<SpriteSlotRequest> ApplySort(List<SpriteSlotRequest> requests, SortOrder order) =>
+        order switch
+        {
+            SortOrder.MaxSideDesc => requests
+                .OrderByDescending(r => Math.Max(r.SlotWidth, r.SlotHeight))
+                .ThenByDescending(r => r.SlotWidth * r.SlotHeight)
+                .ThenBy(r => r.Sprite.Name, StringComparer.Ordinal)
+                .ToList(),
+            SortOrder.AreaDesc => requests
+                .OrderByDescending(r => r.SlotWidth * r.SlotHeight)
+                .ThenByDescending(r => Math.Max(r.SlotWidth, r.SlotHeight))
+                .ThenBy(r => r.Sprite.Name, StringComparer.Ordinal)
+                .ToList(),
+            SortOrder.PerimeterDesc => requests
+                .OrderByDescending(r => r.SlotWidth + r.SlotHeight)
+                .ThenByDescending(r => r.SlotWidth * r.SlotHeight)
+                .ThenBy(r => r.Sprite.Name, StringComparer.Ordinal)
+                .ToList(),
+            SortOrder.HeightDesc => requests
+                .OrderByDescending(r => r.SlotHeight)
+                .ThenByDescending(r => r.SlotWidth)
+                .ThenBy(r => r.Sprite.Name, StringComparer.Ordinal)
+                .ToList(),
+            _ => requests
+        };
+
     private static List<(int W, int H)> GenerateCandidatePageSizes(
-        long totalArea, int minW, int minH, int maxPageSize, bool powerOfTwo, int align)
+        long totalArea, int minW, int minH, int maxAllowedDim, bool powerOfTwo, int align)
     {
         var sizes = new List<(int W, int H)>();
+        bool alignIsPowerOfTwo = (align & (align - 1)) == 0;
 
-        if (powerOfTwo)
+        if (powerOfTwo && alignIsPowerOfTwo)
         {
-            for (int w = 64; w <= maxPageSize; w <<= 1)
+            for (int w = 64; w <= maxAllowedDim; w <<= 1)
             {
-                for (int h = 64; h <= maxPageSize; h <<= 1)
+                for (int h = 64; h <= maxAllowedDim; h <<= 1)
                 {
                     if (w < minW || h < minH) continue;
-                    if ((long)w * h < totalArea && w < maxPageSize && h < maxPageSize) continue;
+                    if ((long)w * h < totalArea && w < maxAllowedDim && h < maxAllowedDim) continue;
                     if (w % align != 0 || h % align != 0) continue;
                     sizes.Add((w, h));
                 }
             }
-            if (sizes.Count == 0)
-                sizes.Add((AlignUp(maxPageSize, align), AlignUp(maxPageSize, align)));
         }
         else
         {
-            int side = AlignUp(Math.Max((int)Math.Ceiling(Math.Sqrt(totalArea)), Math.Max(minW, minH)), align);
-            side = Math.Min(side, maxPageSize);
-            sizes.Add((side, side));
-            int wider = Math.Min(AlignUp((int)(side * 1.25), align), maxPageSize);
-            if (wider != side)
+            // Non-POT or non-POT block alignment (e.g. ASTC 6x6): generate tight block-aligned page sizes <= maxAllowedDim
+            int baseSide = Math.Min(maxAllowedDim, AlignUp(Math.Max((int)Math.Ceiling(Math.Sqrt(totalArea)), Math.Max(minW, minH)), align));
+            int step = Math.Max(align, 64 / align * align);
+            if (step < align) step = align;
+
+            for (int dw = 0; dw <= 6; dw++)
             {
-                sizes.Add((wider, side));
-                sizes.Add((side, wider));
-                sizes.Add((wider, wider));
+                int w = Math.Min(maxAllowedDim, AlignUp(baseSide + dw * step, align));
+                for (int dh = -2; dh <= 6; dh++)
+                {
+                    int h = Math.Clamp(AlignUp(baseSide + dh * step, align), Math.Max(align, AlignUp(minH, align)), maxAllowedDim);
+                    if (w >= minW && h >= minH && (long)w * h >= totalArea)
+                        sizes.Add((w, h));
+                }
             }
-            sizes.Add((AlignUp(maxPageSize, align), AlignUp(maxPageSize, align)));
         }
 
+        sizes.Add((maxAllowedDim, maxAllowedDim));
+
         return sizes
+            .Where(s => s.W <= maxAllowedDim && s.H <= maxAllowedDim && s.W % align == 0 && s.H % align == 0)
             .Distinct()
             .OrderBy(s => (long)s.W * s.H)
             .ThenBy(s => Math.Abs(s.W - s.H))
@@ -163,13 +239,13 @@ public sealed class MaxRectsBinPacker : IBinPacker
         int pad)
     {
         var freeRects = new List<IntRect> { new(0, 0, binW, binH) };
-        var usedRects = new List<IntRect>();
+        var usedRects = new List<IntRect>(requests.Count);
         var packed = new List<PackedSprite>(requests.Count);
         var leftover = new List<SpriteSlotRequest>();
 
         foreach (var req in requests)
         {
-            var bestNode = FindPosition(freeRects, usedRects, req, heuristic, allowRotation, out bool rotated);
+            var bestNode = FindPosition(freeRects, usedRects, binW, binH, req, heuristic, allowRotation, out bool rotated);
             if (bestNode.Width == 0)
             {
                 leftover.Add(req);
@@ -182,6 +258,12 @@ public sealed class MaxRectsBinPacker : IBinPacker
             int imgH = rotated ? req.Sprite.Image.Width : req.Sprite.Image.Height;
             var atlasRect = new IntRect(bestNode.X + pad, bestNode.Y + pad, imgW, imgH);
 
+            // Preserve exact pivot in both unrotated and 90-deg CW rotated atlas space: (x, y) -> (H - y, x)
+            var unrotatedPivot = req.Sprite.PreservedPivotPixels;
+            var atlasPivot = rotated
+                ? new Vec2(req.Sprite.Image.Height - unrotatedPivot.Y, unrotatedPivot.X)
+                : unrotatedPivot;
+
             packed.Add(new PackedSprite(
                 req.Sprite.Name,
                 atlasRect,
@@ -190,7 +272,9 @@ public sealed class MaxRectsBinPacker : IBinPacker
                 req.Sprite.OriginalWidth,
                 req.Sprite.OriginalHeight,
                 req.Sprite.TrimRect,
-                req.Sprite.PreservedPivotPixels));
+                unrotatedPivot,
+                atlasPivot,
+                req.Sprite.Aliases ?? []));
         }
 
         return (packed, leftover);
@@ -199,51 +283,46 @@ public sealed class MaxRectsBinPacker : IBinPacker
     private static IntRect FindPosition(
         List<IntRect> freeRects,
         List<IntRect> usedRects,
+        int binW,
+        int binH,
         SpriteSlotRequest req,
         Heuristic heuristic,
         bool allowRotation,
         out bool bestRotated)
     {
         IntRect bestNode = default;
-        bestRotated = false;
-        int bestScore1 = int.MaxValue;
-        int bestScore2 = int.MaxValue;
+        bool foundRotated = false;
+        int bestPrimary = int.MaxValue;
+        int bestSecondary = int.MaxValue;
 
         foreach (var free in freeRects)
         {
-            // Try upright
-            if (free.Width >= req.SlotWidth && free.Height >= req.SlotHeight)
-            {
-                ScorePlacement(free, req.SlotWidth, req.SlotHeight, heuristic, usedRects, out int s1, out int s2);
-                if (s1 < bestScore1 || (s1 == bestScore1 && s2 < bestScore2))
-                {
-                    bestNode = new IntRect(free.X, free.Y, req.SlotWidth, req.SlotHeight);
-                    bestScore1 = s1;
-                    bestScore2 = s2;
-                    bestRotated = false;
-                }
-            }
-
-            // Try 90-degree rotated
-            if (allowRotation && (req.RotatedSlotWidth != req.SlotWidth || req.RotatedSlotHeight != req.SlotHeight)
-                && free.Width >= req.RotatedSlotWidth && free.Height >= req.RotatedSlotHeight)
-            {
-                ScorePlacement(free, req.RotatedSlotWidth, req.RotatedSlotHeight, heuristic, usedRects, out int s1, out int s2);
-                if (s1 < bestScore1 || (s1 == bestScore1 && s2 < bestScore2))
-                {
-                    bestNode = new IntRect(free.X, free.Y, req.RotatedSlotWidth, req.RotatedSlotHeight);
-                    bestScore1 = s1;
-                    bestScore2 = s2;
-                    bestRotated = true;
-                }
-            }
+            TryCandidate(free, req.SlotWidth, req.SlotHeight, rotated: false);
+            if (allowRotation && (req.RotatedSlotWidth != req.SlotWidth || req.RotatedSlotHeight != req.SlotHeight))
+                TryCandidate(free, req.RotatedSlotWidth, req.RotatedSlotHeight, rotated: true);
         }
 
+        bestRotated = foundRotated;
         return bestNode;
+
+        void TryCandidate(IntRect free, int width, int height, bool rotated)
+        {
+            if (free.Width < width || free.Height < height)
+                return;
+
+            ScorePlacement(free, width, height, binW, binH, heuristic, usedRects, out int primary, out int secondary);
+            if (primary < bestPrimary || (primary == bestPrimary && secondary < bestSecondary))
+            {
+                bestNode = new IntRect(free.X, free.Y, width, height);
+                bestPrimary = primary;
+                bestSecondary = secondary;
+                foundRotated = rotated;
+            }
+        }
     }
 
     private static void ScorePlacement(
-        IntRect free, int w, int h, Heuristic heuristic, List<IntRect> usedRects, out int score1, out int score2)
+        IntRect free, int w, int h, int binW, int binH, Heuristic heuristic, List<IntRect> usedRects, out int primary, out int secondary)
     {
         int leftoverH = Math.Abs(free.Width - w);
         int leftoverV = Math.Abs(free.Height - h);
@@ -251,37 +330,37 @@ public sealed class MaxRectsBinPacker : IBinPacker
         switch (heuristic)
         {
             case Heuristic.BestShortSideFit:
-                score1 = Math.Min(leftoverH, leftoverV);
-                score2 = Math.Max(leftoverH, leftoverV);
+                primary = Math.Min(leftoverH, leftoverV);
+                secondary = Math.Max(leftoverH, leftoverV);
                 break;
             case Heuristic.BestLongSideFit:
-                score1 = Math.Max(leftoverH, leftoverV);
-                score2 = Math.Min(leftoverH, leftoverV);
+                primary = Math.Max(leftoverH, leftoverV);
+                secondary = Math.Min(leftoverH, leftoverV);
                 break;
             case Heuristic.BestAreaFit:
-                score1 = free.Width * free.Height - w * h;
-                score2 = Math.Min(leftoverH, leftoverV);
+                primary = free.Width * free.Height - w * h;
+                secondary = Math.Min(leftoverH, leftoverV);
                 break;
             case Heuristic.BottomLeftRule:
-                score1 = free.Y + h;
-                score2 = free.X;
+                primary = free.Y + h;
+                secondary = free.X;
                 break;
             case Heuristic.ContactPointRule:
-                score1 = -ComputeContactScore(free.X, free.Y, w, h, usedRects);
-                score2 = Math.Min(leftoverH, leftoverV);
+                primary = -ComputeContactScore(free.X, free.Y, w, h, binW, binH, usedRects);
+                secondary = Math.Min(leftoverH, leftoverV);
                 break;
             default:
-                score1 = int.MaxValue;
-                score2 = int.MaxValue;
+                primary = int.MaxValue;
+                secondary = int.MaxValue;
                 break;
         }
     }
 
-    private static int ComputeContactScore(int x, int y, int w, int h, List<IntRect> usedRects)
+    private static int ComputeContactScore(int x, int y, int w, int h, int binW, int binH, List<IntRect> usedRects)
     {
         int score = 0;
-        if (x == 0) score += h;
-        if (y == 0) score += w;
+        if (x == 0 || x + w == binW) score += h;
+        if (y == 0 || y + h == binH) score += w;
 
         foreach (var u in usedRects)
         {
@@ -295,19 +374,31 @@ public sealed class MaxRectsBinPacker : IBinPacker
 
     private static int CommonIntervalLength(int aStart, int aEnd, int bStart, int bEnd)
     {
-        if (aEnd < bStart || bEnd < aStart) return 0;
+        if (aEnd <= bStart || bEnd <= aStart) return 0;
         return Math.Min(aEnd, bEnd) - Math.Max(aStart, bStart);
     }
 
     private static void PlaceRect(List<IntRect> freeRects, List<IntRect> usedRects, IntRect node)
     {
-        for (int i = freeRects.Count - 1; i >= 0; i--)
+        int initialCount = freeRects.Count;
+        for (int i = 0; i < initialCount; i++)
         {
             if (SplitFreeNode(freeRects[i], node, freeRects))
-                freeRects.RemoveAt(i);
+            {
+                freeRects[i] = default; // mark removed
+            }
         }
 
-        PruneFreeList(freeRects);
+        // Compact non-empty rects and prune contained rects in-place without O(F^2) RemoveAt shifts
+        int write = 0;
+        for (int i = 0; i < freeRects.Count; i++)
+        {
+            if (freeRects[i].Width > 0)
+                freeRects[write++] = freeRects[i];
+        }
+        freeRects.RemoveRange(write, freeRects.Count - write);
+
+        PruneFreeListInPlace(freeRects);
         usedRects.Add(node);
     }
 
@@ -335,25 +426,38 @@ public sealed class MaxRectsBinPacker : IBinPacker
         return true;
     }
 
-    private static void PruneFreeList(List<IntRect> freeRects)
+    private static void PruneFreeListInPlace(List<IntRect> freeRects)
     {
-        for (int i = 0; i < freeRects.Count; i++)
+        int n = freeRects.Count;
+        for (int i = 0; i < n; i++)
         {
-            for (int j = i + 1; j < freeRects.Count; j++)
+            var a = freeRects[i];
+            if (a.Width == 0) continue;
+
+            for (int j = i + 1; j < n; j++)
             {
-                if (IsContainedIn(freeRects[i], freeRects[j]))
+                var b = freeRects[j];
+                if (b.Width == 0) continue;
+
+                if (IsContainedIn(a, b))
                 {
-                    freeRects.RemoveAt(i);
-                    i--;
+                    freeRects[i] = default;
                     break;
                 }
-                if (IsContainedIn(freeRects[j], freeRects[i]))
+                if (IsContainedIn(b, a))
                 {
-                    freeRects.RemoveAt(j);
-                    j--;
+                    freeRects[j] = default;
                 }
             }
         }
+
+        int write = 0;
+        for (int i = 0; i < n; i++)
+        {
+            if (freeRects[i].Width > 0)
+                freeRects[write++] = freeRects[i];
+        }
+        freeRects.RemoveRange(write, n - write);
     }
 
     private static bool IsContainedIn(IntRect a, IntRect b) =>
@@ -364,5 +468,11 @@ public sealed class MaxRectsBinPacker : IBinPacker
         if (alignment <= 1) return value;
         int rem = value % alignment;
         return rem == 0 ? value : value + (alignment - rem);
+    }
+
+    public static int AlignDown(int value, int alignment)
+    {
+        if (alignment <= 1) return value;
+        return (value / alignment) * alignment;
     }
 }

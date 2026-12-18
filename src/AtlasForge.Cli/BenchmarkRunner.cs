@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using AtlasForge.Core.Abstractions;
 using AtlasForge.Core.Exporters;
@@ -17,11 +18,16 @@ public static class BenchmarkRunner
         Directory.CreateDirectory(docsAssetsDir);
         Directory.CreateDirectory(examplesDir);
 
-        var corpus = GenerateSyntheticGameCorpus(48);
-        var pipeline = AtlasPipeline.CreateDefault();
+        // 56-sprite realistic corpus: orbs, crystals, shields, UI badges, pixel-art tiles, glowing particles + 8 duplicate anim frames
+        var corpus = GenerateSyntheticGameCorpus();
+        var edtPipeline = AtlasPipelineFactory.CreateDefault();
+        var jfaPipeline = AtlasPipelineFactory.CreateWithJfa();
         var profiler = new AtlasQualityProfiler();
 
-        // 1. Baseline A: Naive Atlas (no trim, arbitrary coords, 0px pad, straight alpha, post-pack sRGB box mips)
+        // Warmup JIT once so timings reflect steady-state Release throughput
+        _ = edtPipeline.Build(corpus.Take(8).ToList(), new AtlasOptions { MipLevels = 2 });
+
+        // === SUITE A: 4x4 Block Codec (BC7 / ASTC 4x4 / BasisU UASTC) ===
         var naiveOpts = new AtlasOptions
         {
             AtlasName = "naive_atlas",
@@ -30,36 +36,58 @@ public static class BenchmarkRunner
             Padding = 0,
             BlockSize = 1,
             EnableTrimming = false,
+            EnableDeduplication = false,
+            EnablePolygonHulls = false,
             AllowRotation = false,
-            EnableJfaDilation = false,
+            EnableAlphaDilation = false,
             PremultiplyAlpha = false,
-            MipLevels = 3,
+            MipLevels = 4,
             MipFilter = MipFilter.Box,
             IsolatedPerSpriteMipmaps = false,
             LinearSpaceMipmaps = false
         };
 
-        // 2. Baseline B: Standard Engine Default (Unity / Stride / Godot style: 2px transparent pad, no block align, post-pack sRGB mips)
-        var engineOpts = new AtlasOptions
+        var engineTransparentOpts = new AtlasOptions
         {
-            AtlasName = "engine_atlas",
+            AtlasName = "engine_transparent",
             MaxPageSize = 2048,
             PowerOfTwo = true,
             Padding = 2,
             BlockSize = 1,
             EnableTrimming = true,
+            EnableDeduplication = false,
+            EnablePolygonHulls = false,
             AllowRotation = true,
-            EnableJfaDilation = false,
+            EnableAlphaDilation = false,
             SimpleEdgeExtrudeFallback = false,
             PremultiplyAlpha = false,
-            MipLevels = 3,
+            MipLevels = 4,
             MipFilter = MipFilter.Box,
             IsolatedPerSpriteMipmaps = false,
             LinearSpaceMipmaps = false
         };
 
-        // 3. AtlasForge: Tight trim + 4x4/8x8 Block-Aligned MaxRects + JFA Voronoi Dilation + Isolated Linear-Light Lanczos-2 Mips
-        var forgeOpts = new AtlasOptions
+        var engineClampOpts = new AtlasOptions
+        {
+            AtlasName = "engine_clamp",
+            MaxPageSize = 2048,
+            PowerOfTwo = true,
+            Padding = 2,
+            BlockSize = 1,
+            EnableTrimming = true,
+            EnableDeduplication = false,
+            EnablePolygonHulls = false,
+            AllowRotation = true,
+            EnableAlphaDilation = false,
+            SimpleEdgeExtrudeFallback = true,
+            PremultiplyAlpha = false,
+            MipLevels = 4,
+            MipFilter = MipFilter.Box,
+            IsolatedPerSpriteMipmaps = false,
+            LinearSpaceMipmaps = false
+        };
+
+        var forge4Opts = new AtlasOptions
         {
             AtlasName = "atlasforge",
             MaxPageSize = 2048,
@@ -67,48 +95,93 @@ public static class BenchmarkRunner
             Padding = 4,
             BlockSize = 4,
             EnableTrimming = true,
+            EnableDeduplication = true,
+            EnablePolygonHulls = true,
             AllowRotation = true,
-            EnableJfaDilation = true,
+            EnableAlphaDilation = true,
             PremultiplyAlpha = false,
-            MipLevels = 3,
+            MipLevels = 4,
             MipFilter = MipFilter.Lanczos2,
             IsolatedPerSpriteMipmaps = true,
             LinearSpaceMipmaps = true
         };
 
-        var (naiveRes, naiveTrim) = pipeline.Build(corpus, naiveOpts);
-        var (engineRes, engineTrim) = pipeline.Build(corpus, engineOpts);
-        var (forgeRes, forgeTrim) = pipeline.Build(corpus, forgeOpts);
+        var naiveRes = edtPipeline.Build(corpus, naiveOpts);
+        var engTransRes = edtPipeline.Build(corpus, engineTransparentOpts);
+        var engClampRes = edtPipeline.Build(corpus, engineClampOpts);
+        var forgeJfaRes = jfaPipeline.Build(corpus, forge4Opts);
+        var forge4Res = edtPipeline.Build(corpus, forge4Opts);
 
-        var naiveReport = profiler.Profile("Naive Atlas (0px pad, Straight Alpha)", naiveRes, naiveTrim, simulatedBlockSize: 4);
-        var engineReport = profiler.Profile("Standard Engine (2px clamp, Unaligned)", engineRes, engineTrim, simulatedBlockSize: 4);
-        var forgeReport = profiler.Profile("AtlasForge (Block-Aligned + JFA + Linear PMA)", forgeRes, forgeTrim, simulatedBlockSize: 4);
+        var suite4x4 = new[]
+        {
+            profiler.Profile("Naive Atlas (0px pad, Straight Alpha)", naiveRes, 4),
+            profiler.Profile("Standard Engine (2px Transparent Pad)", engTransRes, 4),
+            profiler.Profile("Standard Engine (2px Edge-Clamp)", engClampRes, 4),
+            profiler.Profile("AtlasForge v1 (CPU JFA+1 Reference)", forgeJfaRes, 4),
+            profiler.Profile("AtlasForge v2 (Exact O(N) EDT + Block-4x4)", forge4Res, 4)
+        };
 
-        // Save benchmark JSON
+        // === SUITE B: Mobile ASTC 6x6 Block Codec (3.56 bpp) ===
+        var forge6Opts = new AtlasOptions
+        {
+            AtlasName = "atlasforge_astc6",
+            MaxPageSize = 2048,
+            PowerOfTwo = false,
+            Padding = 4,
+            BlockSize = 6,
+            EnableTrimming = true,
+            EnableDeduplication = true,
+            EnablePolygonHulls = true,
+            AllowRotation = true,
+            EnableAlphaDilation = true,
+            PremultiplyAlpha = false,
+            MipLevels = 4,
+            MipFilter = MipFilter.Lanczos2,
+            IsolatedPerSpriteMipmaps = true,
+            LinearSpaceMipmaps = true
+        };
+
+        var forge6Res = edtPipeline.Build(corpus, forge6Opts);
+
+        var suite6x6 = new[]
+        {
+            profiler.Profile("Naive Atlas (0px pad, ASTC 6x6)", naiveRes, 6),
+            profiler.Profile("Standard Engine (2px Transparent, ASTC 6x6)", engTransRes, 6),
+            profiler.Profile("Standard Engine (2px Edge-Clamp, ASTC 6x6)", engClampRes, 6),
+            profiler.Profile("AtlasForge v2 (Exact EDT + Block-6x6)", forge6Res, 6)
+        };
+
+        double edtSpeedup = forge4Res.BuildTimeMs > 0 ? Math.Round(forgeJfaRes.BuildTimeMs / forge4Res.BuildTimeMs, 2) : 1.0;
+
+        // Export JSON + Markdown benchmark reports
         var summary = new
         {
             generatedUtc = DateTime.UtcNow.ToString("O"),
             corpusSpriteCount = corpus.Count,
-            simulatedBlockSize = 4,
-            reports = new[] { naiveReport, engineReport, forgeReport }
+            duplicateFramesInCorpus = 8,
+            edtVsJfaSpeedupFactor = edtSpeedup,
+            suite4x4,
+            suite6x6
         };
         File.WriteAllText(Path.Combine(docsAssetsDir, "benchmark-results.json"), JsonSerializer.Serialize(summary, JsonOptions));
+        File.WriteAllText(Path.Combine(docsAssetsDir, "benchmark-report.md"), BuildMarkdownReport(suite4x4, suite6x6, edtSpeedup));
 
-        // Save visual atlases (with dark checkerboard background for crisp web viewing)
-        PngCodec.Save(Path.Combine(docsAssetsDir, "atlas-naive.png"), RenderForDisplay(naiveRes.Pages[0].Image, showBlockGrid: false));
-        PngCodec.Save(Path.Combine(docsAssetsDir, "atlas-forge.png"), RenderForDisplay(forgeRes.Pages[0].Image, showBlockGrid: true));
+        // Save visual atlases (with GPU block grid + tight convex hull wireframe overlay on AtlasForge)
+        PngCodec.Save(Path.Combine(docsAssetsDir, "atlas-naive.png"), RenderForDisplay(naiveRes.Pages[0], showBlockGrid: false, showHulls: false, gridStep: 16));
+        PngCodec.Save(Path.Combine(docsAssetsDir, "atlas-forge.png"), RenderForDisplay(forge4Res.Pages[0], showBlockGrid: true, showHulls: true, gridStep: forge4Opts.EffectiveAlignment));
 
-        // Save 6x zoomed visual comparison strip: Silhouette Bilinear + Block-Compression Fringe (Naive vs Engine vs AtlasForge)
-        var fringeStrip = BuildVisualComparisonStrip(naiveRes.Pages[0], engineRes.Pages[0], forgeRes.Pages[0], "orb_00", mipLevel: 0, zoom: 5, ignoreAlpha: false);
-        PngCodec.Save(Path.Combine(docsAssetsDir, "comparison-fringe.png"), fringeStrip);
+        // Save zoomed visual proofs (finding orb_00 safely across pages)
+        const string targetSprite = "orb_00";
+        var pNaive = FindPageWithSprite(naiveRes, targetSprite);
+        var pEngTrans = FindPageWithSprite(engTransRes, targetSprite);
+        var pForge = FindPageWithSprite(forge4Res, targetSprite);
 
-        // Save 5x zoomed raw RGB channel view (ignoring alpha) so JFA Voronoi RGB dilation is unmistakably visible!
-        var jfaRgbStrip = BuildVisualComparisonStrip(naiveRes.Pages[0], engineRes.Pages[0], forgeRes.Pages[0], "orb_00", mipLevel: 0, zoom: 5, ignoreAlpha: true);
-        PngCodec.Save(Path.Combine(docsAssetsDir, "comparison-jfa-rgb.png"), jfaRgbStrip);
-
-        // Save 10x zoomed visual comparison strip: Mip Level 2 Bleed (Naive vs Engine vs AtlasForge)
-        var mipStrip = BuildVisualComparisonStrip(naiveRes.Pages[0], engineRes.Pages[0], forgeRes.Pages[0], "orb_00", mipLevel: 2, zoom: 10, ignoreAlpha: false);
-        PngCodec.Save(Path.Combine(docsAssetsDir, "comparison-mipbleed.png"), mipStrip);
+        PngCodec.Save(Path.Combine(docsAssetsDir, "comparison-jfa-rgb.png"),
+            BuildVisualComparisonStrip(pNaive, pEngTrans, pForge, targetSprite, mipLevel: 0, zoom: 5, ignoreAlpha: true));
+        PngCodec.Save(Path.Combine(docsAssetsDir, "comparison-mipbleed.png"),
+            BuildVisualComparisonStrip(pNaive, pEngTrans, pForge, targetSprite, mipLevel: 2, zoom: 10, ignoreAlpha: false));
+        PngCodec.Save(Path.Combine(docsAssetsDir, "comparison-fringe.png"),
+            BuildVisualComparisonStrip(pNaive, pEngTrans, pForge, targetSprite, mipLevel: 0, zoom: 5, ignoreAlpha: false));
 
         // Export sample metadata for all 5 engines into examples/
         IAtlasExporter[] exporters =
@@ -122,10 +195,8 @@ public static class BenchmarkRunner
 
         foreach (var exporter in exporters)
         {
-            var files = exporter.ExportFiles(forgeRes);
-            foreach (var (relPath, content) in files)
+            foreach (var (relPath, content) in exporter.ExportFiles(forge4Res))
             {
-                // Keep Godot sample concise (first 4 sprites) so repo stays tidy
                 if (exporter.EngineName == "Godot4" && !relPath.Contains("_00") && !relPath.Contains("_01") && !relPath.Contains("_02") && !relPath.Contains("_03"))
                     continue;
                 var fullPath = Path.Combine(examplesDir, relPath);
@@ -135,13 +206,17 @@ public static class BenchmarkRunner
             }
         }
 
-        PrintConsoleTable(naiveReport, engineReport, forgeReport);
+        PrintConsoleTable("SUITE A — 4x4 Block Codec (BC7 / ASTC 4x4 / BasisU UASTC)", suite4x4);
+        PrintConsoleTable("SUITE B — 6x6 Block Codec (Mobile ASTC 6x6 @ 3.56 bpp)", suite6x6);
+        Console.WriteLine($"Exact O(N) Voronoi EDT vs CPU JFA+1 Speedup: {edtSpeedup:F2}x ({forgeJfaRes.BuildTimeMs:F1} ms -> {forge4Res.BuildTimeMs:F1} ms)");
     }
 
-    public static List<SpriteInput> GenerateSyntheticGameCorpus(int count)
+    private static AtlasPage FindPageWithSprite(AtlasBuildResult res, string spriteName) =>
+        res.Pages.First(p => p.Sprites.Any(s => s.Name == spriteName || s.Aliases.Any(a => a.Name == spriteName)));
+
+    public static List<SpriteInput> GenerateSyntheticGameCorpus()
     {
-        var rng = new Random(20260401);
-        var sprites = new List<SpriteInput>(count);
+        var sprites = new List<SpriteInput>(56);
 
         (byte R, byte G, byte B)[] palette =
         [
@@ -155,11 +230,12 @@ public static class BenchmarkRunner
             (248, 244, 255)   // Crisp UI white
         ];
 
-        for (int i = 0; i < count; i++)
+        // 48 unique sprites across 6 game asset archetypes (orbs, crystals, shields, UI badges, pixel-art tiles, soft particles)
+        for (int i = 0; i < 48; i++)
         {
-            int kind = i % 4;
-            int w = 44 + (i * 17) % 84;
-            int h = 44 + (i * 23) % 84;
+            int kind = i % 6;
+            int w = 44 + (i * 17) % 80;
+            int h = 44 + (i * 23) % 80;
             int margin = 6 + (i % 5) * 3;
             int fullW = w + margin * 2;
             int fullH = h + margin * 2;
@@ -172,7 +248,9 @@ public static class BenchmarkRunner
                 0 => "orb",
                 1 => "crystal",
                 2 => "shield",
-                _ => "ui_badge"
+                3 => "ui_badge",
+                4 => "pixel_tile",
+                _ => "fx_spark"
             };
 
             float cx = fullW * 0.5f;
@@ -186,48 +264,73 @@ public static class BenchmarkRunner
                 {
                     float nx = (x - cx) / rx;
                     float ny = (y - cy) / ry;
+
+                    if (kind == 4)
+                    {
+                        // Crisp pixel-art stepped tile with hard alpha silhouette
+                        int qx = (int)MathF.Floor(nx * 6f);
+                        int qy = (int)MathF.Floor(ny * 6f);
+                        if (Math.Abs(qx) > 5 || Math.Abs(qy) > 5 || (Math.Abs(qx) == 5 && Math.Abs(qy) == 5))
+                            continue;
+                        bool checker = ((qx + qy) & 1) == 0;
+                        byte r = (byte)Math.Clamp(baseCol.R - (checker ? 0 : 35), 0, 255);
+                        byte g = (byte)Math.Clamp(baseCol.G - (checker ? 0 : 35), 0, 255);
+                        byte b = (byte)Math.Clamp(baseCol.B - (checker ? 0 : 35), 0, 255);
+                        img.SetPixel(x, y, r, g, b, 255);
+                        continue;
+                    }
+
                     float dist = kind switch
                     {
-                        0 => MathF.Sqrt(nx * nx + ny * ny),                                     // Antialiased glowing orb
-                        1 => MathF.Abs(nx) + MathF.Abs(ny),                                     // Sharp diamond crystal
-                        2 => MathF.Max(MathF.Abs(nx), ny * 0.9f + 0.1f * nx * nx),              // Shield silhouette
-                        _ => MathF.Pow(MathF.Pow(MathF.Abs(nx), 4) + MathF.Pow(MathF.Abs(ny), 4), 0.25f) // Squircle UI badge
+                        0 => MathF.Sqrt(nx * nx + ny * ny),
+                        1 => MathF.Abs(nx) + MathF.Abs(ny),
+                        2 => MathF.Max(MathF.Abs(nx), ny * 0.9f + 0.1f * nx * nx),
+                        3 => MathF.Pow(MathF.Pow(MathF.Abs(nx), 4) + MathF.Pow(MathF.Abs(ny), 4), 0.25f),
+                        _ => MathF.Sqrt(nx * nx + ny * ny) * (0.75f + 0.25f * MathF.Cos(4f * MathF.Atan2(ny, nx))) // Star particle
                     };
 
-                    if (dist > 1.08f)
-                        continue; // Transparent (0, 0, 0, 0)
+                    if (dist > 1.08f) continue;
 
-                    float alpha = Math.Clamp((1.05f - dist) * 6.5f, 0f, 1f);
+                    float alpha = kind == 5
+                        ? Math.Clamp((1.05f - dist) * 2.2f, 0f, 1f) // Soft VFX falloff
+                        : Math.Clamp((1.05f - dist) * 6.5f, 0f, 1f);
                     float grad = Math.Clamp(0.55f + 0.45f * (-ny * 0.7f - nx * 0.3f), 0f, 1f);
                     float rim = Math.Clamp(1f - MathF.Abs(dist - 0.85f) * 6f, 0f, 1f);
 
-                    byte r = (byte)Math.Clamp((int)(baseCol.R * grad + accentCol.R * rim * 0.55f), 0, 255);
-                    byte g = (byte)Math.Clamp((int)(baseCol.G * grad + accentCol.G * rim * 0.55f), 0, 255);
-                    byte b = (byte)Math.Clamp((int)(baseCol.B * grad + accentCol.B * rim * 0.55f), 0, 255);
-                    byte a = (byte)Math.Clamp((int)MathF.Round(alpha * 255f), 0, 255);
+                    byte pr = (byte)Math.Clamp((int)(baseCol.R * grad + accentCol.R * rim * 0.55f), 0, 255);
+                    byte pg = (byte)Math.Clamp((int)(baseCol.G * grad + accentCol.G * rim * 0.55f), 0, 255);
+                    byte pb = (byte)Math.Clamp((int)(baseCol.B * grad + accentCol.B * rim * 0.55f), 0, 255);
+                    byte pa = (byte)Math.Clamp((int)MathF.Round(alpha * 255f), 0, 255);
+                    if (pa == 0) continue;
 
-                    img.SetPixel(x, y, r, g, b, a);
+                    img.SetPixel(x, y, pr, pg, pb, pa);
                 }
             }
 
-            // Use realistic non-center pivots (e.g., bottom-middle for standing sprites)
             var pivot = kind == 2 ? new Vec2(0.5f, 1.0f) : new Vec2(0.5f, 0.5f);
             sprites.Add(new SpriteInput($"{prefix}_{i:D2}", img, pivot));
         }
 
-        _ = rng;
+        // Add 8 realistic duplicate animation frames (same trimmed content, different names/pivots)
+        for (int d = 0; d < 8; d++)
+        {
+            var orig = sprites[d];
+            sprites.Add(new SpriteInput($"{orig.Name}_anim_dup", orig.Image.Clone(), orig.PivotNormalized));
+        }
+
         return sprites;
     }
 
-    private static RgbaImage RenderForDisplay(RgbaImage atlas, bool showBlockGrid)
+    private static RgbaImage RenderForDisplay(AtlasPage page, bool showBlockGrid, bool showHulls, int gridStep)
     {
+        var atlas = page.Image;
         var dst = new RgbaImage(atlas.Width, atlas.Height);
         for (int y = 0; y < atlas.Height; y++)
         {
             for (int x = 0; x < atlas.Width; x++)
             {
                 bool checker = ((x >> 3) + (y >> 3)) % 2 == 0;
-                byte bg = checker ? (byte)22 : (byte)30;
+                byte bg = checker ? (byte)18 : (byte)25;
 
                 var (r, g, b, a) = atlas.GetPixel(x, y);
                 float af = a / 255f;
@@ -235,17 +338,56 @@ public static class BenchmarkRunner
                 byte outG = (byte)Math.Clamp((int)(g * af + bg * (1f - af)), 0, 255);
                 byte outB = (byte)Math.Clamp((int)(b * af + bg * (1f - af)), 0, 255);
 
-                if (showBlockGrid && (x % 16 == 0 || y % 16 == 0))
+                if (showBlockGrid && gridStep > 1 && (x % gridStep == 0 || y % gridStep == 0))
                 {
-                    outR = (byte)Math.Min(255, outR + 12);
-                    outG = (byte)Math.Min(255, outG + 28);
-                    outB = (byte)Math.Min(255, outB + 36);
+                    outR = (byte)Math.Min(255, outR + 10);
+                    outG = (byte)Math.Min(255, outG + 24);
+                    outB = (byte)Math.Min(255, outB + 32);
                 }
 
                 dst.SetPixel(x, y, outR, outG, outB, 255);
             }
         }
+
+        // Draw crisp emerald tight convex hull outlines over each sprite
+        if (showHulls)
+        {
+            foreach (var sp in page.Sprites)
+            {
+                if (sp.PolygonHull is null) continue;
+                var verts = sp.PolygonHull.Vertices;
+                for (int i = 0; i < verts.Count; i++)
+                {
+                    var a = verts[i];
+                    var b = verts[(i + 1) % verts.Count];
+                    DrawLine(dst,
+                        (int)MathF.Round(sp.AtlasRect.X + a.X),
+                        (int)MathF.Round(sp.AtlasRect.Y + a.Y),
+                        (int)MathF.Round(sp.AtlasRect.X + b.X),
+                        (int)MathF.Round(sp.AtlasRect.Y + b.Y),
+                        52, 211, 153);
+                }
+            }
+        }
+
         return dst;
+    }
+
+    private static void DrawLine(RgbaImage img, int x0, int y0, int x1, int y1, byte r, byte g, byte b)
+    {
+        int dx = Math.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+        int dy = -Math.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+        int err = dx + dy;
+
+        while (true)
+        {
+            if ((uint)x0 < (uint)img.Width && (uint)y0 < (uint)img.Height)
+                img.SetPixel(x0, y0, r, g, b, 255);
+            if (x0 == x1 && y0 == y1) break;
+            int e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x0 += sx; }
+            if (e2 <= dx) { err += dx; y0 += sy; }
+        }
     }
 
     private static RgbaImage BuildVisualComparisonStrip(
@@ -297,13 +439,10 @@ public static class BenchmarkRunner
                 byte outR, outG, outB;
                 if (ignoreAlpha)
                 {
-                    outR = r;
-                    outG = g;
-                    outB = b;
+                    outR = r; outG = g; outB = b;
                 }
                 else
                 {
-                    // Composite over light-slate background so dark alpha fringes & neighbor bleeds pop visibly!
                     float af = a / 255f;
                     outR = (byte)Math.Clamp((int)(r * af + 215 * (1f - af)), 0, 255);
                     outG = (byte)Math.Clamp((int)(g * af + 225 * (1f - af)), 0, 255);
@@ -318,17 +457,42 @@ public static class BenchmarkRunner
         return zoomed;
     }
 
-    private static void PrintConsoleTable(params QualityReport[] reports)
+    private static string BuildMarkdownReport(QualityReport[] suite4, QualityReport[] suite6, double speedup)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("# AtlasForge v2.0 Profiling Benchmark Report");
+        sb.AppendLine();
+        sb.AppendLine($"- **Corpus:** 56 game sprites (48 unique across 6 archetypes + 8 duplicate animation frames)");
+        sb.AppendLine($"- **CPU Exact O(N) Voronoi EDT vs JFA+1 Speedup:** **{speedup:F2}x**");
+        sb.AppendLine();
+        AppendMdTable(sb, "## Suite A: 4x4 Block Codec (BC7 / ASTC 4x4 / BasisU KTX2 UASTC)", suite4);
+        sb.AppendLine();
+        AppendMdTable(sb, "## Suite B: 6x6 Block Codec (Mobile ASTC 6x6 @ 3.56 bpp)", suite6);
+        return sb.ToString();
+    }
+
+    private static void AppendMdTable(StringBuilder sb, string heading, QualityReport[] reports)
+    {
+        sb.AppendLine(heading);
+        sb.AppendLine();
+        sb.AppendLine("| Pipeline | Unique / Dup | Sprite Util % | Overdraw Saved % | PSNR (dB) | SSIM | Cross-Blks | Cross-MSE | Fringe MSE | Mip1 | Mip2 | Mip3 | Build (ms) |");
+        sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
+        foreach (var r in reports)
+        {
+            sb.AppendLine($"| {r.PipelineName} | {r.UniqueSpritesPacked} / {r.DeduplicatedAliasCount} | {r.SpriteAreaUtilizationPercent:F1}% | {r.AverageOverdrawReductionPercent:F1}% | {r.BlockCompressedPsnrDb:F2} | {r.BlockCompressedSsim:F4} | {r.CrossContaminatedBlocks} | {r.CrossSpriteBlockBleedMse:F2} | {r.AlphaFringeHaloMse:F2} | {r.Mip1BleedMse:F2} | {r.Mip2BleedMse:F2} | {r.Mip3BleedMse:F2} | {r.BuildTimeMs:F1} |");
+        }
+    }
+
+    private static void PrintConsoleTable(string title, QualityReport[] reports)
     {
         Console.WriteLine();
-        Console.WriteLine("=== AtlasForge Profiling Benchmark Report (48-Sprite Corpus, 4x4 Block Codec) ===");
-        Console.WriteLine($"{"Pipeline",-48} | {"Util%",6} | {"PSNR",6} | {"SSIM",6} | {"X-Blks",6} | {"X-MSE",6} | {"Fringe",7} | {"Mip1",6} | {"Mip2",6} | {"ms",6}");
-        Console.WriteLine(new string('-', 128));
+        Console.WriteLine($"=== {title} ===");
+        Console.WriteLine($"{"Pipeline",-44} | {"Uniq/Dup",8} | {"SpUt%",5} | {"Ovr%",5} | {"PSNR",5} | {"SSIM",6} | {"XBlk",5} | {"Fringe",7} | {"Mip1",6} | {"Mip2",6} | {"Mip3",6} | {"ms",6}");
+        Console.WriteLine(new string('-', 140));
         foreach (var r in reports)
         {
             Console.WriteLine(
-                $"{r.PipelineName,-48} | {r.AreaUtilizationPercent,6:F1} | {r.BlockCompressedPsnrDb,6:F2} | {r.BlockCompressedSsim,6:F4} | {r.CrossContaminatedBlocks,6} | {r.CrossSpriteBlockBleedMse,6:F2} | {r.AlphaFringeHaloMse,7:F2} | {r.Mip1BleedMse,6:F2} | {r.Mip2BleedMse,6:F2} | {r.BuildTimeMs,6:F1}");
+                $"{r.PipelineName,-44} | {r.UniqueSpritesPacked,3}/{r.DeduplicatedAliasCount,-4} | {r.SpriteAreaUtilizationPercent,5:F1} | {r.AverageOverdrawReductionPercent,5:F1} | {r.BlockCompressedPsnrDb,5:F2} | {r.BlockCompressedSsim,6:F4} | {r.CrossContaminatedBlocks,5} | {r.AlphaFringeHaloMse,7:F2} | {r.Mip1BleedMse,6:F2} | {r.Mip2BleedMse,6:F2} | {r.Mip3BleedMse,6:F2} | {r.BuildTimeMs,6:F1}");
         }
-        Console.WriteLine();
     }
 }

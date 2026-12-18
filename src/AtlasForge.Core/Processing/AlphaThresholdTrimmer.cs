@@ -10,33 +10,39 @@ public sealed class AlphaThresholdTrimmer : ISpriteTrimmer
 {
     public TrimmedSprite Trim(SpriteInput input, AtlasOptions options)
     {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(options);
+
         var img = input.Image;
         float origPivotX = input.PivotNormalized.X * img.Width;
         float origPivotY = input.PivotNormalized.Y * img.Height;
 
         if (!options.EnableTrimming)
         {
+            var copy = img.Clone();
             return new TrimmedSprite(
                 input.Name,
-                img.Clone(),
+                copy,
                 img.Width,
                 img.Height,
                 new IntRect(0, 0, img.Width, img.Height),
-                new Vec2(origPivotX, origPivotY));
+                new Vec2(origPivotX, origPivotY),
+                copy.ComputeContentHashHex(),
+                []);
         }
 
+        byte threshold = Math.Max((byte)1, options.TrimAlphaThreshold);
         int minX = img.Width;
         int minY = img.Height;
         int maxX = -1;
         int maxY = -1;
-        byte threshold = options.TrimAlphaThreshold;
 
         for (int y = 0; y < img.Height; y++)
         {
+            int row = y * img.Width * 4;
             for (int x = 0; x < img.Width; x++)
             {
-                byte a = img.Pixels[(y * img.Width + x) * 4 + 3];
-                if (a >= threshold)
+                if (img.Pixels[row + x * 4 + 3] >= threshold)
                 {
                     if (x < minX) minX = x;
                     if (x > maxX) maxX = x;
@@ -46,25 +52,24 @@ public sealed class AlphaThresholdTrimmer : ISpriteTrimmer
             }
         }
 
-        // Fully transparent fallback: keep 1x1 transparent pixel
         if (maxX < minX || maxY < minY)
         {
-            var emptyRect = new IntRect(0, 0, 1, 1);
+            var emptyImg = img.Crop(0, 0, 1, 1);
             return new TrimmedSprite(
                 input.Name,
-                img.Crop(0, 0, 1, 1),
+                emptyImg,
                 img.Width,
                 img.Height,
-                emptyRect,
-                new Vec2(origPivotX, origPivotY));
+                new IntRect(0, 0, 1, 1),
+                new Vec2(origPivotX, origPivotY),
+                emptyImg.ComputeContentHashHex(),
+                []);
         }
 
         int trimW = maxX - minX + 1;
         int trimH = maxY - minY + 1;
         var trimRect = new IntRect(minX, minY, trimW, trimH);
         var cropped = img.Crop(minX, minY, trimW, trimH);
-
-        // Preserve exact pivot relative to the trimmed top-left corner
         var preservedPivot = new Vec2(origPivotX - minX, origPivotY - minY);
 
         return new TrimmedSprite(
@@ -73,6 +78,8 @@ public sealed class AlphaThresholdTrimmer : ISpriteTrimmer
             img.Width,
             img.Height,
             trimRect,
-            preservedPivot);
+            preservedPivot,
+            cropped.ComputeContentHashHex(),
+            []);
     }
 }

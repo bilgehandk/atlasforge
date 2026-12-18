@@ -1,66 +1,99 @@
-# AtlasForge
+# AtlasForge v2.0
 
-**Zero-bleed, GPU block-aligned sprite atlas packer & compression pipeline for Unity, Stride, Godot 4, and Unreal Paper2D.**
+**Zero-bleed, GPU block-aligned sprite atlas compiler & compression profiler for Unity 6, Stride 3D, Godot 4, and Unreal Paper2D.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-38bdf8.svg)](https://dotnet.microsoft.com/)
-[![Live Docs & Simulator](https://img.shields.io/badge/GitHub%20Pages-Live%20Article%20%26%20Demo-a78bfa.svg)](https://bilgehandk.github.io/atlasforge/)
+[![Zero Dependencies](https://img.shields.io/badge/Core%20Dependencies-0%20NuGet-a78bfa.svg)](src/AtlasForge.Core/AtlasForge.Core.csproj)
+[![Tests](https://img.shields.io/badge/Tests-13%2F13%20Passing-34d399.svg)](tests/AtlasForge.Tests/AtlasForgeTests.cs)
+[![Live Docs & Simulator](https://img.shields.io/badge/GitHub%20Pages-Live%20Article%20%26%20Simulator-fbbf24.svg)](https://bilgehandk.github.io/atlasforge/)
 
-> **Read the full interactive technical article, visual proofs, and live browser atlas simulator:**  
+> **Live Interactive Article, Visual Proofs & Browser Atlas Simulator:**  
 > **https://bilgehandk.github.io/atlasforge/**
 
----
-
-## Why AtlasForge?
-
-Built-in sprite atlas packers in **Unity**, **Stride**, **Godot 4**, and **Unreal Paper2D** pack sprites at arbitrary pixel coordinates, leave transparent gutters filled with `(0, 0, 0, 0)`, and generate mipmaps *after* packing. When combined with GPU block compression (**BC7**, **ASTC 4×4 / 6×6**, **ETC2**, **Basis Universal KTX2 UASTC**) and mipmapping, this causes:
-
-1. **Cross-Sprite Block Contamination** — 4×4 or 6×6 compression blocks straddle adjacent sprites and bleed colors across them.
-2. **Dark Alpha Halos (Fringing)** — `(0, 0, 0, 0)` transparent pixels drag bilinear filtering and BC7/ASTC color endpoints toward black.
-3. **Cross-Sprite Mipmap Bleed** — gutters collapse at Mip 1–2 (`2px -> 1px -> 0.5px`), mixing neighbor sprites together.
-
-**AtlasForge** fixes all three at the architectural root:
-- **Strict GPU Block-Boundary Alignment** — Every slot snaps to `LCM(BlockSize, 2^MipLevel)` via 5-heuristic **MaxRects** (Jylänki 2010), guaranteeing **0 cross-contaminated blocks**.
-- **Per-Sprite JFA+1 Voronoi Alpha Dilation** — Propagates nearest opaque RGB into transparent pixels (keeping `Alpha = 0`), eliminating **99.98%** of silhouette halos and boosting 4×4 block-codec PSNR.
-- **Per-Sprite Isolated Linear-Light Lanczos-2 Mipmaps** — Downsamples each sprite independently in linear light before compositing into atlas mip levels, achieving **0.00 Mip-1 bleed**.
-- **Tight Alpha Trimming with Sub-Pixel Pivot Preservation** — Strips empty transparent margins while preserving exact pivot coordinates across engines.
-- **Universal Cross-Engine Exporters (`IAtlasExporter`)** — Native outputs for **Unity**, **Stride (`.sdsheet`)**, **Godot 4 (`.tres`)**, **Unreal Paper2D**, and **Universal JSON** — with **zero external NuGet dependencies** in `AtlasForge.Core`.
+![AtlasForge v2.0 Live Web UI Hero & KPIs](docs/assets/ui-hero.png)
 
 ---
 
-## Measured Profiling Results (48-Sprite Corpus, 4×4 Block Codec)
+## Why AtlasForge v2.0?
 
-| Pipeline | Area Util % | 4×4 PSNR (dB) | 4×4 SSIM | Cross-Blks | Fringe Halo MSE | Mip-1 Bleed MSE | Mip-2 Bleed MSE |
+Auditing **Unity Sprite Atlas v2**, **Stride 3D (`AtlasTextureFactory.cs`)**, **Godot 4 (`AtlasTexture`)**, **Unreal Paper2D**, and commercial packers reveals four structural failure modes when atlases meet GPU block compression (**BC7**, **ASTC 4×4 & 6×6**, **Basis Universal KTX2 UASTC+Zstd**) and mipmaps:
+
+1. **Cross-Sprite Block Contamination (Especially Mobile ASTC 6×6):** Even a 2px gutter (`2+2 = 4px`) leaves **141** 6×6 ASTC blocks straddling neighboring sprites in our 56-sprite benchmark. AtlasForge's strict `LCM(BlockSize, 2^MipLevel)` alignment drops this to **0**.
+2. **Dark Alpha Halos & Endpoint Pollution:** Transparent `(0, 0, 0, 0)` pixels drag bilinear filtering and BC7/ASTC color endpoints toward black. AtlasForge runs **Felzenszwalb–Huttenlocher *O(N)* Exact Separable Voronoi EDT** to fill transparent RGB smoothly while keeping `Alpha = 0`, eliminating **99.994%** of silhouette halo MSE (`4,068.73 → 0.26`).
+3. **Post-Pack Mipmap Bleed (Mip 1–3):** Post-pack atlas mipmapping collapses gutters (`2px → 1px → 0.5px → 0.25px`). AtlasForge builds isolated per-sprite **2-pass separable linear-light Lanczos-2** mip pyramids, hitting **0.00 MSE** across Mip 1, Mip 2, and Mip 3.
+4. **Duplicate Animation Frames & Quad Overdraw:** AtlasForge adds **SHA-256 Content-Addressable Alias Deduplication** and **block-safe Andrew's Monotone Chain Tight Convex Hulls** to cut both VRAM and mobile GPU fragment overdraw — without breaking GPU block isolation.
+
+---
+
+## Measured Profiling Benchmarks (56-Sprite Corpus, Release Build)
+
+![AtlasForge v2.0 Dual 4x4 & Mobile ASTC 6x6 Benchmarks UI](docs/assets/ui-benchmarks.png)
+
+### Suite A — 4×4 Block Codec (BC7 / ASTC 4×4 / BasisU KTX2 UASTC)
+
+| Pipeline | Uniq / Dup | Sprite Util | Overdraw Saved | PSNR (dB) | SSIM | Cross-Blks | Fringe MSE | Mip 1 / 2 / 3 | Build (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Naive Atlas (0px pad, Straight Alpha) | 56 / 0 | 58.8% | 0.0% | 39.03 | 0.9856 | 1,294 | 3,934.05 | 151.95 / 479.12 / 1239.49 | 41.5 |
+| Standard Engine (2px Transparent Pad) | 56 / 0 | 70.2% | 0.0% | 39.12 | 0.9866 | 0 | 4,068.73 | 117.38 / 171.81 / 443.97 | 26.9 |
+| Standard Engine (2px Edge-Clamp) | 56 / 0 | 70.2% | 0.0% | 39.28 | 0.9884 | 0 | 3,367.46 | 118.54 / 175.73 / 483.30 | 28.8 |
+| AtlasForge v1 (CPU JFA+1 Ref) | 48 / 8 | 62.2% | 11.4% | 42.13 | 0.9964 | 0 | 0.26 | 0.00 / 0.00 / 0.00 | 33.6 |
+| **AtlasForge v2 (Exact O(N) EDT + Block-4×4)** | **48 / 8** | **62.2%** | **11.4%** | **42.13 (+3.01)** | **0.9964** | **0** | **0.26 (-99.99%)** | **0.00 / 0.00 / 0.00** | **24.2** |
+
+### Suite B — Mobile ASTC 6×6 Block Codec (3.56 bpp, -88.9% VRAM vs RGBA8)
+
+| Pipeline | Uniq / Dup | PSNR (dB) | SSIM | Cross-Blks | Fringe MSE | Mip 1 / 2 / 3 | Build (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Naive Atlas (0px pad, Straight Alpha) | 53.1% | 40.13 | 0.9896 | 1,015 | 607.63 | 146.70 | 599.49 |
-| Standard Engine (2px pad, Unaligned) | 65.3% | 39.86 | 0.9906 | 0 | 1,808.05 | 145.96 | 228.96 |
-| **AtlasForge (Block-Aligned + JFA + Linear Mips)** | **74.2%** | **41.29** | **0.9958** | **0** | **0.26** | **0.00** | **0.07** |
+| Naive Atlas (0px pad, ASTC 6×6) | 56 / 0 | 34.94 | 0.9716 | 1,023 | 3,934.05 | 151.95 / 479.12 / 1239.49 | 41.5 |
+| Standard Engine (2px Transparent, ASTC 6×6) | 56 / 0 | 34.73 | 0.9742 | 141 | 4,068.73 | 117.38 / 171.81 / 443.97 | 26.9 |
+| Standard Engine (2px Edge-Clamp, ASTC 6×6) | 56 / 0 | 34.41 | 0.9758 | 141 | 3,367.46 | 118.54 / 175.73 / 483.30 | 28.8 |
+| **AtlasForge v2 (Exact EDT + Block-6×6)** | **48 / 8** | **38.56 (+3.83)** | **0.9881** | **0** | **0.26** | **0.00 / 0.00 / 0.00** | **22.7** |
 
-### Visual Proof
+---
 
-**Raw RGB Channel (JFA+1 Voronoi Dilation vs Black Void):**  
-![JFA Voronoi RGB Dilation Comparison](docs/assets/comparison-jfa-rgb.png)
+## Visual Proofs & Interactive Simulator
 
-**Mip Level 2 Bleed (10× Zoom — Naive vs Standard Engine 2px Pad vs AtlasForge):**  
+**Raw RGB Channel (Ignoring Alpha) — Naive vs Standard Engine 2px Gutter vs AtlasForge v2 Exact Voronoi EDT:**  
+![Exact Voronoi RGB Dilation Comparison](docs/assets/comparison-jfa-rgb.png)
+
+**Mip Level 2 (10× Zoom) — Neighbor Mipmap Bleed vs Isolated Linear-Light Lanczos-2:**  
 ![Mipmap Bleed Comparison](docs/assets/comparison-mipbleed.png)
 
+**Interactive Browser Block-Alignment, Convex Hull & Deduplication Simulator (`https://bilgehandk.github.io/atlasforge/#playground`):**  
+![AtlasForge v2.0 Interactive Browser Simulator](docs/assets/ui-simulator.png)
+
 ---
 
-## Quick Start
+## Quick Start (Zero-Dependency .NET 10 CLI)
 
 ```bash
 git clone https://github.com/bilgehandk/atlasforge.git
 cd atlasforge
+
+# Run all 13 unit & regression tests
 dotnet test
+
+# Pack any folder of PNGs into block-aligned atlases + mip chains + Unity/Stride/Godot/Unreal metadata
+dotnet run --project src/AtlasForge.Cli -c Release -- pack \
+  --input ./my-sprites \
+  --output ./out/atlas \
+  --name heroes \
+  --block-size 4 \
+  --padding 4 \
+  --mips 4 \
+  --engines unity,stride,godot,unreal,json
+
+# Run the full 4x4 + 6x6 profiling benchmark suite
 dotnet run --project src/AtlasForge.Cli -c Release -- benchmark
 ```
 
-## Documentation
+## Architecture & Engineering Docs
 
 - [Live Interactive Article & Simulator (GitHub Pages)](https://bilgehandk.github.io/atlasforge/)
-- [Product Requirements Document (PRD)](docs/PRD.md)
-- [Architecture Grilling & Decision Records (ADRs)](docs/ARCHITECTURE_GRILLING.md)
-- [Generated Multi-Engine Export Examples](examples/)
+- [Product Requirements Document v2.0 (PRD)](docs/PRD.md)
+- [Two-Axis Code Review & Phased Principal Engineer Grilling v2.0](docs/GRILLING_V2_PHASES.md)
+- [Original Architecture Grilling & ADRs (v1.0)](docs/ARCHITECTURE_GRILLING.md)
+- [Generated Multi-Engine Export Examples](examples/) (`Unity`, `Stride .sdsheet`, `Godot 4 .tres`, `Unreal Paper2D`, `Universal JSON`)
 
 ## License
 

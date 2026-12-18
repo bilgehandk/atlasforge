@@ -6,21 +6,32 @@ using AtlasForge.Core.Processing;
 namespace AtlasForge.Core.Profiling;
 
 /// <summary>
-/// Measures sprite atlas visual fidelity (PSNR, SSIM, cross-sprite block bleed, alpha-fringe halo, mipmap bleed)
-/// and GPU memory / bandwidth budgets across compression formats.
+/// Measures sprite atlas visual fidelity (4x4 BC7/ASTC4x4 and 6x6 ASTC6x6 block-compression PSNR &amp; SSIM,
+/// cross-sprite block bleed, silhouette alpha-fringe halo, isolated Mip 1/2/3 bleed, convex-hull overdraw reduction)
+/// and GPU VRAM / disk / 60 fps memory bandwidth budgets.
 /// </summary>
 public sealed class AtlasQualityProfiler : IQualityProfiler
 {
-    public QualityReport Profile(
-        string pipelineName,
-        AtlasBuildResult buildResult,
-        IReadOnlyDictionary<string, TrimmedSprite> sourceLookup,
-        int simulatedBlockSize = 4)
+    public QualityReport Profile(string pipelineName, AtlasBuildResult buildResult, int simulatedBlockSize = 4)
     {
+        ArgumentNullException.ThrowIfNull(buildResult);
+        if (simulatedBlockSize < 1) throw new ArgumentOutOfRangeException(nameof(simulatedBlockSize));
+
         long totalPixels = buildResult.Pages.Sum(p => (long)p.Width * p.Height);
-        double avgUtil = buildResult.Pages.Count > 0
-            ? buildResult.Pages.Average(p => p.AreaUtilizationPercent)
-            : 0.0;
+        long totalSpritePixels = buildResult.Pages.Sum(p => p.Sprites.Sum(s => s.AtlasRect.Area));
+        long totalSlotPixels = buildResult.Pages.Sum(p => p.Sprites.Sum(s => s.SlotRect.Area));
+
+        double spriteUtil = totalPixels > 0 ? (totalSpritePixels * 100.0) / totalPixels : 0.0;
+        double slotUtil = totalPixels > 0 ? (totalSlotPixels * 100.0) / totalPixels : 0.0;
+
+        var hullReductions = buildResult.Pages
+            .SelectMany(p => p.Sprites)
+            .Where(s => s.PolygonHull is not null)
+            .Select(s => s.PolygonHull!.OverdrawReductionPercent)
+            .ToList();
+        double avgOverdrawReduction = hullReductions.Count > 0 ? hullReductions.Average() : 0.0;
+
+        int uniquePacked = buildResult.Pages.Sum(p => p.Sprites.Count);
 
         double totalPsnrSqErr = 0;
         long totalVisibleSamples = 0;
@@ -34,14 +45,12 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
         double fringeSqErr = 0;
         long fringeSamples = 0;
 
-        double mip1SqErr = 0;
-        long mip1Samples = 0;
-        double mip2SqErr = 0;
-        long mip2Samples = 0;
+        double mip1SqErr = 0; long mip1Samples = 0;
+        double mip2SqErr = 0; long mip2Samples = 0;
+        double mip3SqErr = 0; long mip3Samples = 0;
 
         foreach (var page in buildResult.Pages)
         {
-            // Build per-pixel sprite owner map (-1 = empty gutter)
             var ownerMap = new int[page.Width * page.Height];
             Array.Fill(ownerMap, -1);
             for (int sIdx = 0; sIdx < page.Sprites.Count; sIdx++)
@@ -55,11 +64,10 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                 }
             }
 
-            // 1. Simulate GPU B x B block compression (BC7 / ASTC / ETC2 endpoint-line quantization)
             var compressed = SimulateBlockCompression(page.Image, simulatedBlockSize, ownerMap, out int crossBlocks, out var crossBlockMask);
             totalCrossBlocks += crossBlocks;
+            int blocksX = (page.Width + simulatedBlockSize - 1) / simulatedBlockSize;
 
-            // Measure PSNR, SSIM, and Cross-Sprite Block-Bleed MSE on visible sprite pixels
             foreach (var sp in page.Sprites)
             {
                 var r = sp.AtlasRect;
@@ -67,14 +75,14 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                 {
                     for (int x = r.X; x < r.Right && x < page.Width; x++)
                     {
-                        var (or, og, ob, oa) = page.Image.GetPixel(x, y);
-                        if (oa == 0) continue;
+                        var orig = page.Image.GetPixel(x, y);
+                        if (orig.A == 0) continue;
 
-                        var (cr, cg, cb, ca) = compressed.GetPixel(x, y);
-                        double dr = or - cr;
-                        double dg = og - cg;
-                        double db = ob - cb;
-                        double da = oa - ca;
+                        var comp = compressed.GetPixel(x, y);
+                        double dr = orig.R - comp.R;
+                        double dg = orig.G - comp.G;
+                        double db = orig.B - comp.B;
+                        double da = orig.A - comp.A;
                         double err = (dr * dr + dg * dg + db * db + da * da) * 0.25;
 
                         totalPsnrSqErr += err;
@@ -82,7 +90,7 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
 
                         int bx = x / simulatedBlockSize;
                         int by = y / simulatedBlockSize;
-                        if (crossBlockMask[by * ((page.Width + simulatedBlockSize - 1) / simulatedBlockSize) + bx])
+                        if (crossBlockMask[by * blocksX + bx])
                         {
                             crossBleedSqErr += err;
                             crossBleedSamples++;
@@ -90,51 +98,19 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                     }
                 }
 
-                // Local 4x4 SSIM on sprite interior + silhouette
                 AccumulateSsim(page.Image, compressed, r, ref ssimSum, ref ssimWindows);
+                AccumulateAlphaFringe(page.Image, r, ref fringeSqErr, ref fringeSamples);
             }
 
-            // 2. Measure Alpha-Fringe Halo MSE (bilinear half-texel sample across silhouette boundary)
-            foreach (var sp in page.Sprites)
-            {
-                var r = sp.AtlasRect;
-                for (int y = r.Y; y < r.Bottom && y < page.Height; y++)
-                {
-                    for (int x = r.X; x < r.Right && x < page.Width; x++)
-                    {
-                        var (pr, pg, pb, pa) = page.Image.GetPixel(x, y);
-                        if (pa == 0) continue; // silhouette pixel with non-zero alpha
-
-                        // Check 4-connected neighbors for transparent boundary
-                        ReadOnlySpan<(int dx, int dy)> dirs = [(-1, 0), (1, 0), (0, -1), (0, 1)];
-                        foreach (var (dx, dy) in dirs)
-                        {
-                            int nx = x + dx;
-                            int ny = y + dy;
-                            if ((uint)nx >= (uint)page.Width || (uint)ny >= (uint)page.Height) continue;
-                            var (nr, ng, nb, na) = page.Image.GetPixel(nx, ny);
-                            if (na > 0) continue;
-
-                            // Bilinear 50/50 RGB sample at edge vs ideal edge color (pr, pg, pb)
-                            double blendR = 0.5 * (pr + nr);
-                            double blendG = 0.5 * (pg + ng);
-                            double blendB = 0.5 * (pb + nb);
-
-                            double dr = pr - blendR;
-                            double dg = pg - blendG;
-                            double db = pb - blendB;
-                            fringeSqErr += (dr * dr + dg * dg + db * db) / 3.0;
-                            fringeSamples++;
-                        }
-                    }
-                }
-            }
-
-            // 3. Measure Mipmap Bleed MSE (Mip 1 & Mip 2 vs ground-truth isolated linear downsample)
+            // Measure pure cross-sprite mipmap bleed at Mip 1, Mip 2, and Mip 3
+            // Compares atlas mip vs isolated single-sprite downsample using the SAME filter & color-space
+            var opts = buildResult.Options;
             if (page.MipChain.Count > 1)
-                MeasureMipBleed(page, 1, sourceLookup, buildResult.Options.MipFilter, ref mip1SqErr, ref mip1Samples);
+                MeasureMipBleed(page, 1, opts.MipFilter, opts.LinearSpaceMipmaps, opts.PremultiplyAlpha, ref mip1SqErr, ref mip1Samples);
             if (page.MipChain.Count > 2)
-                MeasureMipBleed(page, 2, sourceLookup, buildResult.Options.MipFilter, ref mip2SqErr, ref mip2Samples);
+                MeasureMipBleed(page, 2, opts.MipFilter, opts.LinearSpaceMipmaps, opts.PremultiplyAlpha, ref mip2SqErr, ref mip2Samples);
+            if (page.MipChain.Count > 3)
+                MeasureMipBleed(page, 3, opts.MipFilter, opts.LinearSpaceMipmaps, opts.PremultiplyAlpha, ref mip3SqErr, ref mip3Samples);
         }
 
         double mse = totalVisibleSamples > 0 ? totalPsnrSqErr / totalVisibleSamples : 0.0;
@@ -144,15 +120,20 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
         double fringeMse = fringeSamples > 0 ? fringeSqErr / fringeSamples : 0.0;
         double mip1Mse = mip1Samples > 0 ? mip1SqErr / mip1Samples : 0.0;
         double mip2Mse = mip2Samples > 0 ? mip2SqErr / mip2Samples : 0.0;
+        double mip3Mse = mip3Samples > 0 ? mip3SqErr / mip3Samples : 0.0;
 
-        bool hasMips = buildResult.Options.MipLevels > 1;
-        var estimates = BuildCompressionEstimates(totalPixels, hasMips);
+        var estimates = BuildCompressionEstimates(totalPixels, buildResult.Options.MipLevels > 1);
 
         return new QualityReport(
             pipelineName,
+            simulatedBlockSize,
             buildResult.Pages.Count,
-            (int)totalPixels,
-            Math.Round(avgUtil, 2),
+            totalPixels,
+            uniquePacked,
+            buildResult.DeduplicatedAliasCount,
+            Math.Round(spriteUtil, 2),
+            Math.Round(slotUtil, 2),
+            Math.Round(avgOverdrawReduction, 2),
             Math.Round(buildResult.BuildTimeMs, 2),
             Math.Round(psnr, 2),
             Math.Round(ssim, 4),
@@ -161,14 +142,10 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             Math.Round(fringeMse, 3),
             Math.Round(mip1Mse, 3),
             Math.Round(mip2Mse, 3),
+            Math.Round(mip3Mse, 3),
             estimates);
     }
 
-    /// <summary>
-    /// Simulates GPU B x B block compression (BC7/ASTC/ETC2): fits a 2-endpoint color line across all pixels
-    /// in each B x B block and quantizes each texel to 8 interpolated steps (3-bit index).
-    /// This accurately models endpoint pollution from (0,0,0,0) transparent pixels and cross-sprite block sharing.
-    /// </summary>
     public static RgbaImage SimulateBlockCompression(
         RgbaImage src, int blockSize, int[] ownerMap, out int crossContaminatedBlocks, out bool[] crossMask)
     {
@@ -206,11 +183,11 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                             else if (firstOwner != owner) isCross = true;
                         }
 
-                        var (r, g, b, a) = src.GetPixel(x, y);
-                        if (r < minR) minR = r; if (r > maxR) maxR = r;
-                        if (g < minG) minG = g; if (g > maxG) maxG = g;
-                        if (b < minB) minB = b; if (b > maxB) maxB = b;
-                        if (a < minA) minA = a; if (a > maxA) maxA = a;
+                        var p = src.GetPixel(x, y);
+                        if (p.R < minR) minR = p.R; if (p.R > maxR) maxR = p.R;
+                        if (p.G < minG) minG = p.G; if (p.G > maxG) maxG = p.G;
+                        if (p.B < minB) minB = p.B; if (p.B > maxB) maxB = p.B;
+                        if (p.A < minA) minA = p.A; if (p.A > maxA) maxA = p.A;
                     }
                 }
 
@@ -230,7 +207,7 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                 {
                     for (int x = x0; x < x1; x++)
                     {
-                        var (r, g, b, a) = src.GetPixel(x, y);
+                        var p = src.GetPixel(x, y);
 
                         byte qr, qg, qb;
                         if (lenSq < 1e-4f)
@@ -241,8 +218,8 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                         }
                         else
                         {
-                            float t = ((r - minR) * spanR + (g - minG) * spanG + (b - minB) * spanB) / lenSq;
-                            t = MathF.Round(Math.Clamp(t, 0f, 1f) * 7f) / 7f; // 3-bit BC7/ASTC weight quantization
+                            float t = ((p.R - minR) * spanR + (p.G - minG) * spanG + (p.B - minB) * spanB) / lenSq;
+                            t = MathF.Round(Math.Clamp(t, 0f, 1f) * 7f) / 7f;
                             qr = (byte)Math.Clamp((int)MathF.Round(minR + t * spanR), 0, 255);
                             qg = (byte)Math.Clamp((int)MathF.Round(minG + t * spanG), 0, 255);
                             qb = (byte)Math.Clamp((int)MathF.Round(minB + t * spanB), 0, 255);
@@ -250,7 +227,7 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
 
                         byte qa = spanA < 1e-4f
                             ? (byte)minA
-                            : (byte)Math.Clamp((int)MathF.Round(minA + MathF.Round((a - minA) / spanA * 7f) / 7f * spanA), 0, 255);
+                            : (byte)Math.Clamp((int)MathF.Round(minA + MathF.Round((p.A - minA) / spanA * 7f) / 7f * spanA), 0, 255);
 
                         dst.SetPixel(x, y, qr, qg, qb, qa);
                     }
@@ -259,6 +236,39 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
         }
 
         return dst;
+    }
+
+    private static void AccumulateAlphaFringe(RgbaImage image, IntRect rect, ref double fringeSqErr, ref long fringeSamples)
+    {
+        ReadOnlySpan<(int dx, int dy)> dirs = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+
+        for (int y = rect.Y; y < rect.Bottom && y < image.Height; y++)
+        {
+            for (int x = rect.X; x < rect.Right && x < image.Width; x++)
+            {
+                var p = image.GetPixel(x, y);
+                if (p.A == 0) continue;
+
+                foreach (var (dx, dy) in dirs)
+                {
+                    int nx = x + dx;
+                    int ny = y + dy;
+                    if ((uint)nx >= (uint)image.Width || (uint)ny >= (uint)image.Height) continue;
+                    var n = image.GetPixel(nx, ny);
+                    if (n.A > 0) continue;
+
+                    double blendR = 0.5 * (p.R + n.R);
+                    double blendG = 0.5 * (p.G + n.G);
+                    double blendB = 0.5 * (p.B + n.B);
+
+                    double dr = p.R - blendR;
+                    double dg = p.G - blendG;
+                    double db = p.B - blendB;
+                    fringeSqErr += (dr * dr + dg * dg + db * db) / 3.0;
+                    fringeSamples++;
+                }
+            }
+        }
     }
 
     private static void AccumulateSsim(RgbaImage a, RgbaImage b, IntRect rect, ref double ssimSum, ref int windows)
@@ -281,10 +291,8 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                         var pa = a.GetPixel(x + wx, y + wy);
                         if (pa.A == 0) continue;
                         var pb = b.GetPixel(x + wx, y + wy);
-                        double lumA = 0.299 * pa.R + 0.587 * pa.G + 0.114 * pa.B;
-                        double lumB = 0.299 * pb.R + 0.587 * pb.G + 0.114 * pb.B;
-                        meanA += lumA;
-                        meanB += lumB;
+                        meanA += Luminance(pa);
+                        meanB += Luminance(pb);
                         n++;
                     }
                 }
@@ -301,8 +309,8 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                         var pa = a.GetPixel(x + wx, y + wy);
                         if (pa.A == 0) continue;
                         var pb = b.GetPixel(x + wx, y + wy);
-                        double da = (0.299 * pa.R + 0.587 * pa.G + 0.114 * pa.B) - meanA;
-                        double db = (0.299 * pb.R + 0.587 * pb.G + 0.114 * pb.B) - meanB;
+                        double da = Luminance(pa) - meanA;
+                        double db = Luminance(pb) - meanB;
                         varA += da * da;
                         varB += db * db;
                         cov += da * db;
@@ -313,19 +321,22 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
                 varB /= n;
                 cov /= n;
 
-                double ssim = ((2 * meanA * meanB + C1) * (2 * cov + C2)) /
-                              ((meanA * meanA + meanB * meanB + C1) * (varA + varB + C2));
-                ssimSum += ssim;
+                ssimSum += ((2 * meanA * meanB + C1) * (2 * cov + C2)) /
+                           ((meanA * meanA + meanB * meanB + C1) * (varA + varB + C2));
                 windows++;
             }
         }
     }
 
+    private static double Luminance((byte R, byte G, byte B, byte A) p) =>
+        0.299 * p.R + 0.587 * p.G + 0.114 * p.B;
+
     private static void MeasureMipBleed(
         AtlasPage page,
         int mipLevel,
-        IReadOnlyDictionary<string, TrimmedSprite> sourceLookup,
         MipFilter filter,
+        bool linearSpace,
+        bool premultiplyAlpha,
         ref double sqErr,
         ref long samples)
     {
@@ -334,37 +345,37 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
 
         foreach (var sp in page.Sprites)
         {
-            // Ground-truth isolated linear downsample of this sprite alone
-            var srcSlot = page.Image.Crop(sp.SlotRect.X, sp.SlotRect.Y, sp.SlotRect.Width, sp.SlotRect.Height);
-            var gt = srcSlot;
+            // Ground-truth isolated single-sprite mipmap using identical filter & color-space
+            // so the metric measures PURE cross-sprite bleed (never conflating gamma curves)
+            var isolated = page.Image.Crop(sp.SlotRect.X, sp.SlotRect.Y, sp.SlotRect.Width, sp.SlotRect.Height);
             for (int l = 1; l <= mipLevel; l++)
             {
-                gt = LinearPmaMipmapGenerator.Downsample(
-                    gt, Math.Max(1, gt.Width >> 1), Math.Max(1, gt.Height >> 1),
-                    filter, linearSpace: true, premultiplyAlpha: true);
+                isolated = LinearPmaMipmapGenerator.Downsample(
+                    isolated, Math.Max(1, isolated.Width >> 1), Math.Max(1, isolated.Height >> 1),
+                    filter, linearSpace, premultiplyAlpha);
             }
 
-            int mx0 = sp.AtlasRect.X / scale;
-            int my0 = sp.AtlasRect.Y / scale;
-            int mw = Math.Max(1, sp.AtlasRect.Width / scale);
-            int mh = Math.Max(1, sp.AtlasRect.Height / scale);
+            int mx0 = sp.AtlasRect.X >> mipLevel;
+            int my0 = sp.AtlasRect.Y >> mipLevel;
+            int mw = Math.Max(1, (sp.AtlasRect.Right + scale - 1) / scale - mx0);
+            int mh = Math.Max(1, (sp.AtlasRect.Bottom + scale - 1) / scale - my0);
 
-            int localOffX = (sp.AtlasRect.X - sp.SlotRect.X) / scale;
-            int localOffY = (sp.AtlasRect.Y - sp.SlotRect.Y) / scale;
+            int localOffX = (sp.AtlasRect.X - sp.SlotRect.X) >> mipLevel;
+            int localOffY = (sp.AtlasRect.Y - sp.SlotRect.Y) >> mipLevel;
 
             for (int y = 0; y < mh; y++)
             {
                 int ay = my0 + y;
                 int gy = localOffY + y;
-                if ((uint)ay >= (uint)mipAtlas.Height || (uint)gy >= (uint)gt.Height) continue;
+                if ((uint)ay >= (uint)mipAtlas.Height || (uint)gy >= (uint)isolated.Height) continue;
 
                 for (int x = 0; x < mw; x++)
                 {
                     int ax = mx0 + x;
                     int gx = localOffX + x;
-                    if ((uint)ax >= (uint)mipAtlas.Width || (uint)gx >= (uint)gt.Width) continue;
+                    if ((uint)ax >= (uint)mipAtlas.Width || (uint)gx >= (uint)isolated.Width) continue;
 
-                    var g = gt.GetPixel(gx, gy);
+                    var g = isolated.GetPixel(gx, gy);
                     if (g.A < 32) continue;
                     var a = mipAtlas.GetPixel(ax, ay);
 
@@ -388,8 +399,8 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             double vramBytes = effectivePixels * (bpp / 8.0);
             double vramMb = vramBytes / (1024.0 * 1024.0);
             double diskKb = (vramBytes * diskRatio) / 1024.0;
-            // Approximate GPU texture read bandwidth at 60 fps assuming 1.5x overdraw across active atlas working set
-            double bwMbSec = vramMb * 60.0 * 0.5;
+            // Mobile 60 fps texture read bandwidth assuming 1.5x overdraw across active atlas working set
+            double bwMbSec = vramMb * 60.0 * 1.5;
             return new CompressionEstimate(
                 target,
                 label,
@@ -406,8 +417,6 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             Est(CompressionTarget.Astc4x4, "ASTC 4x4 (Mobile High-Fidelity)", 8.0, 0.74),
             Est(CompressionTarget.BasisUastcZstd, "BasisU KTX2 UASTC + Zstd (Universal)", 8.0, 0.34),
             Est(CompressionTarget.Astc6x6, "ASTC 6x6 (Mobile Balanced)", 3.56, 0.78),
-            Est(CompressionTarget.Astc8x8, "ASTC 8x8 (Mobile Compact)", 2.0, 0.80),
-            Est(CompressionTarget.BasisEtc1sZstd, "BasisU KTX2 ETC1S + Zstd (Ultra-Small)", 4.0, 0.14),
         ];
     }
 }

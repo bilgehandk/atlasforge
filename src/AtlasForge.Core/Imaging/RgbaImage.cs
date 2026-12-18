@@ -1,11 +1,15 @@
+using System.Security.Cryptography;
+
 namespace AtlasForge.Core.Imaging;
 
 /// <summary>
-/// Contiguous 8-bit-per-channel RGBA image buffer with exact sRGB/linear conversion lookup tables.
+/// Contiguous 8-bit-per-channel RGBA image buffer with LUT-accelerated sRGB/linear conversions.
 /// </summary>
 public sealed class RgbaImage
 {
+    private const int LinearLutSize = 4096;
     private static readonly float[] SrgbToLinearLut = BuildSrgbToLinearLut();
+    private static readonly byte[] LinearToSrgbLut = BuildLinearToSrgbLut();
 
     public int Width { get; }
     public int Height { get; }
@@ -17,21 +21,21 @@ public sealed class RgbaImage
         if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
         Width = width;
         Height = height;
-        Pixels = new byte[width * height * 4];
+        Pixels = new byte[checked(width * height * 4)];
     }
 
     public RgbaImage(int width, int height, byte[] pixels)
     {
         if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
         if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
-        if (pixels.Length != width * height * 4)
-            throw new ArgumentException("Pixel buffer size does not match dimensions.", nameof(pixels));
+        ArgumentNullException.ThrowIfNull(pixels);
+        int expected = checked(width * height * 4);
+        if (pixels.Length != expected)
+            throw new ArgumentException($"Pixel buffer length ({pixels.Length}) does not match {width}x{height}x4 ({expected}).", nameof(pixels));
         Width = width;
         Height = height;
         Pixels = pixels;
     }
-
-    public int Index(int x, int y) => (y * Width + x) * 4;
 
     public (byte R, byte G, byte B, byte A) GetPixel(int x, int y)
     {
@@ -57,12 +61,13 @@ public sealed class RgbaImage
 
     public RgbaImage Crop(int x, int y, int width, int height)
     {
+        if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > Width || y + height > Height)
+            throw new ArgumentOutOfRangeException(nameof(width), $"Crop rect ({x},{y},{width},{height}) out of bounds for {Width}x{Height}.");
+
         var dst = new RgbaImage(width, height);
         int rowBytes = width * 4;
         for (int row = 0; row < height; row++)
-        {
             Buffer.BlockCopy(Pixels, ((y + row) * Width + x) * 4, dst.Pixels, row * rowBytes, rowBytes);
-        }
         return dst;
     }
 
@@ -74,12 +79,12 @@ public sealed class RgbaImage
         var dst = new RgbaImage(Height, Width);
         for (int y = 0; y < Height; y++)
         {
+            int dx = Height - 1 - y;
+            int srcRow = y * Width * 4;
             for (int x = 0; x < Width; x++)
             {
-                int srcIdx = (y * Width + x) * 4;
-                int dx = Height - 1 - y;
-                int dy = x;
-                int dstIdx = (dy * dst.Width + dx) * 4;
+                int srcIdx = srcRow + x * 4;
+                int dstIdx = (x * dst.Width + dx) * 4;
                 dst.Pixels[dstIdx] = Pixels[srcIdx];
                 dst.Pixels[dstIdx + 1] = Pixels[srcIdx + 1];
                 dst.Pixels[dstIdx + 2] = Pixels[srcIdx + 2];
@@ -91,39 +96,45 @@ public sealed class RgbaImage
 
     public void Blit(RgbaImage src, int dstX, int dstY)
     {
-        for (int y = 0; y < src.Height; y++)
+        ArgumentNullException.ThrowIfNull(src);
+        int srcStartX = dstX < 0 ? -dstX : 0;
+        int srcStartY = dstY < 0 ? -dstY : 0;
+        int copyW = Math.Min(src.Width - srcStartX, Width - Math.Max(0, dstX));
+        int copyH = Math.Min(src.Height - srcStartY, Height - Math.Max(0, dstY));
+        if (copyW <= 0 || copyH <= 0)
+            return;
+
+        int targetX = Math.Max(0, dstX);
+        int targetY = Math.Max(0, dstY);
+        int rowBytes = copyW * 4;
+
+        for (int row = 0; row < copyH; row++)
         {
-            int ty = dstY + y;
-            if ((uint)ty >= (uint)Height) continue;
-            for (int x = 0; x < src.Width; x++)
-            {
-                int tx = dstX + x;
-                if ((uint)tx >= (uint)Width) continue;
-                int s = (y * src.Width + x) * 4;
-                int d = (ty * Width + tx) * 4;
-                Pixels[d] = src.Pixels[s];
-                Pixels[d + 1] = src.Pixels[s + 1];
-                Pixels[d + 2] = src.Pixels[s + 2];
-                Pixels[d + 3] = src.Pixels[s + 3];
-            }
+            int srcOffset = ((srcStartY + row) * src.Width + srcStartX) * 4;
+            int dstOffset = ((targetY + row) * Width + targetX) * 4;
+            Buffer.BlockCopy(src.Pixels, srcOffset, Pixels, dstOffset, rowBytes);
         }
     }
 
-    /// <summary>
-    /// Converts an 8-bit sRGB channel to linear light [0, 1].
-    /// </summary>
+    public string ComputeContentHashHex()
+    {
+        Span<byte> header = stackalloc byte[8];
+        BitConverter.TryWriteBytes(header[..4], Width);
+        BitConverter.TryWriteBytes(header[4..8], Height);
+        using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hasher.AppendData(header);
+        hasher.AppendData(Pixels);
+        return Convert.ToHexString(hasher.GetHashAndReset());
+    }
+
     public static float SrgbToLinear(byte value) => SrgbToLinearLut[value];
 
-    /// <summary>
-    /// Converts a linear light [0, 1] channel to 8-bit sRGB.
-    /// </summary>
     public static byte LinearToSrgb(float linear)
     {
-        float c = Math.Clamp(linear, 0f, 1f);
-        float srgb = c <= 0.0031308f
-            ? c * 12.92f
-            : 1.055f * MathF.Pow(c, 1f / 2.4f) - 0.055f;
-        return (byte)Math.Clamp((int)MathF.Round(srgb * 255f), 0, 255);
+        if (linear <= 0f) return 0;
+        if (linear >= 1f) return 255;
+        int idx = (int)(linear * (LinearLutSize - 1) + 0.5f);
+        return LinearToSrgbLut[idx];
     }
 
     private static float[] BuildSrgbToLinearLut()
@@ -135,6 +146,20 @@ public sealed class RgbaImage
             lut[i] = s <= 0.04045f
                 ? s / 12.92f
                 : MathF.Pow((s + 0.055f) / 1.055f, 2.4f);
+        }
+        return lut;
+    }
+
+    private static byte[] BuildLinearToSrgbLut()
+    {
+        var lut = new byte[LinearLutSize];
+        for (int i = 0; i < LinearLutSize; i++)
+        {
+            float c = i / (float)(LinearLutSize - 1);
+            float srgb = c <= 0.0031308f
+                ? c * 12.92f
+                : 1.055f * MathF.Pow(c, 1f / 2.4f) - 0.055f;
+            lut[i] = (byte)Math.Clamp((int)MathF.Round(srgb * 255f), 0, 255);
         }
         return lut;
     }

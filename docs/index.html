@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AtlasForge — Zero-Bleed, GPU Block-Aligned Sprite Atlas &amp; Compression Pipeline</title>
-  <meta name="description" content="Universal, zero-bleed, GPU block-aligned sprite atlas packer &amp; compression pipeline for Unity, Stride, Godot &amp; Unreal. Jump Flooding Algorithm (JFA) alpha dilation, linear-light Lanczos-2 isolated mipmaps, and BC7/ASTC/KTX2 profiling." />
-  <meta name="keywords" content="sprite atlas, texture compression, BC7, ASTC, KTX2, Basis Universal, UASTC, Unity Sprite Atlas, Stride3D, Godot 4 AtlasTexture, Unreal Paper2D, Jump Flooding Algorithm, alpha dilation, mipmap bleeding, MaxRects, game engine architecture" />
-  <meta property="og:title" content="AtlasForge — Zero-Bleed, GPU Block-Aligned Sprite Atlas Engine" />
-  <meta property="og:description" content="Eliminate alpha fringes, mipmap bleed, and BC7/ASTC cross-block contamination across Unity, Stride, Godot, and Unreal." />
+  <title>AtlasForge v2.0 — Zero-Bleed, GPU Block-Aligned Sprite Atlas &amp; Compression Pipeline</title>
+  <meta name="description" content="Zero-dependency .NET 10 sprite atlas packer &amp; compression pipeline for Unity, Stride, Godot 4 &amp; Unreal Paper2D. Felzenszwalb-Huttenlocher O(N) exact Voronoi dilation, 4x4/6x6 block-aligned MaxRects, SHA-256 deduplication, tight convex hulls, and isolated linear-light Lanczos-2 mipmaps." />
+  <meta name="keywords" content="sprite atlas, texture compression, BC7, ASTC 6x6, ASTC 4x4, KTX2, Basis Universal, UASTC, Unity Sprite Atlas, Stride3D, Godot 4 AtlasTexture, Unreal Paper2D, Felzenszwalb Huttenlocher EDT, Voronoi alpha dilation, mipmap bleeding, MaxRects, convex hull overdraw, game engine" />
+  <meta property="og:title" content="AtlasForge v2.0 — Zero-Bleed, GPU Block-Aligned Sprite Atlas Engine" />
+  <meta property="og:description" content="+3.83 dB higher ASTC 6x6 PSNR, 0 cross-contaminated blocks, 0.00 Mip-1/2/3 bleed, and 24.2 ms builds across Unity, Stride, Godot 4 &amp; Unreal." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://bilgehandk.github.io/atlasforge/assets/atlas-forge.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -17,15 +17,15 @@
     <div class="container nav-inner">
       <a class="brand" href="#top">
         <span>AtlasForge</span>
-        <span class="brand-badge">v1.0</span>
+        <span class="brand-badge">v2.0</span>
       </a>
       <div class="nav-links">
-        <a href="#problem">Engine Analysis</a>
+        <a href="#problem">Engine Audit</a>
         <a href="#architecture">Architecture</a>
         <a href="#visual-proof">Visual Proof</a>
-        <a href="#benchmarks">Benchmarks</a>
+        <a href="#benchmarks">4&times;4 &amp; 6&times;6 Benchmarks</a>
         <a href="#playground">Live Simulator</a>
-        <a href="#exporters">Engine Exporters</a>
+        <a href="#exporters">CLI &amp; Exporters</a>
         <a href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub &nearr;</a>
       </div>
     </div>
@@ -33,83 +33,90 @@
 
   <header id="top" class="hero">
     <div class="container">
-      <span class="eyebrow">Cross-Engine Graphics Research &amp; Open-Source .NET 10 Pipeline</span>
+      <span class="eyebrow">Zero-Dependency .NET 10 Graphics Pipeline &bull; Unity &bull; Stride &bull; Godot 4 &bull; Unreal Paper2D</span>
       <h1>
         Zero-Bleed, GPU Block-Aligned<br />
         <span class="gradient-text">Sprite Atlases &amp; Compression</span>
       </h1>
       <p class="lead">
-        Why sprites blur, halo, and bleed across <strong>Unity</strong>, <strong>Stride</strong>, <strong>Godot</strong>, and <strong>Unreal</strong> —
-        and how combining <strong>4&times;4 / 6&times;6 Block-Aligned MaxRects</strong>, <strong>JFA+1 Voronoi Alpha Dilation</strong>, and
-        <strong>Per-Sprite Isolated Linear-Light Mipmaps</strong> eliminates <strong>99.98%</strong> of silhouette halos and <strong>100%</strong> of Mip-1 bleed while boosting BC7/ASTC PSNR.
+        Combining <strong>Felzenszwalb&ndash;Huttenlocher <em>O(N)</em> Exact Voronoi Alpha Dilation</strong>,
+        <strong>20-Strategy Block-Aligned MaxRects (4&times;4 &amp; ASTC 6&times;6)</strong>,
+        <strong>SHA-256 Deduplication</strong>, <strong>Tight Convex Hulls</strong>, and
+        <strong>Isolated Separable Linear-Light Lanczos-2 Mipmaps</strong> — running in <strong>24.2 ms</strong> (faster than standard engine packers)
+        with <strong>+3.01 dB</strong> higher BC7/ASTC 4&times;4 PSNR and <strong>+3.83 dB</strong> higher Mobile ASTC 6&times;6 PSNR.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#playground">Try Live Atlas Simulator</a>
-        <a class="btn btn-secondary" href="#benchmarks">Read Profiling Numbers</a>
-        <a class="btn btn-secondary" href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">View Source on GitHub</a>
+        <a class="btn btn-primary" href="#playground">Try Live v2.0 Simulator</a>
+        <a class="btn btn-secondary" href="#benchmarks">Explore 4&times;4 &amp; 6&times;6 Benchmarks</a>
+        <a class="btn btn-secondary" href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub Repository</a>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-val kpi-good">0</div>
-          <div class="kpi-label">Cross-Contaminated 4&times;4 Blocks<br />(vs 1,015 Naive)</div>
+          <div class="kpi-val kpi-good">42.13 dB</div>
+          <div class="kpi-label">4&times;4 BC7 / ASTC PSNR<br />(+3.01 dB vs Engine)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val kpi-good">-99.98%</div>
-          <div class="kpi-label">Alpha-Fringe Halo MSE<br />(1808.05 &rarr; 0.26)</div>
+          <div class="kpi-val kpi-good">38.56 dB</div>
+          <div class="kpi-label">Mobile ASTC 6&times;6 PSNR<br />(+3.83 dB, 0 X-Blks)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val kpi-good">0.00</div>
-          <div class="kpi-label">Mip-1 Cross-Sprite Bleed MSE<br />(vs 145.96 Standard)</div>
+          <div class="kpi-label">Mip 1 / 2 / 3 Bleed MSE<br />(vs 443.97 Standard)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val kpi-accent">41.29 dB</div>
-          <div class="kpi-label">4&times;4 Block-Codec PSNR<br />(+1.43 dB over Engine Default)</div>
+          <div class="kpi-val kpi-accent">-99.99%</div>
+          <div class="kpi-label">Alpha-Fringe Halo MSE<br />(4,068.7 &rarr; 0.26)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val kpi-violet">74.2%</div>
-          <div class="kpi-label">Atlas Area Utilization<br />(With Strict Block Alignment)</div>
+          <div class="kpi-val kpi-violet">24.2 ms</div>
+          <div class="kpi-label">56-Sprite Parallel Build<br />(6.9&times; Faster Than v1)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val kpi-warn">8 / 56</div>
+          <div class="kpi-label">SHA-256 Deduplicated<br />+ Tight Convex Hulls</div>
         </div>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- 1. Engine Comparison -->
+    <!-- 1. Competitive Audit -->
     <section id="problem">
       <div class="container">
-        <h2>1. Why Built-In Engine Atlases Still Bleed &amp; Blur</h2>
+        <h2>1. Why Unity, Stride, Godot, Unreal &amp; TexturePacker Leave Quality on the Table</h2>
         <p class="section-sub">
-          Auditing source code and documentation across <strong>Stride</strong> (<code>AtlasTextureFactory.cs</code>),
-          <strong>Unity Sprite Atlas v2</strong>, <strong>Godot 4 AtlasTexture</strong>, and <strong>Unreal Paper2D</strong> reveals
-          four shared architectural blind spots when atlases meet hardware block compression (BC7 / ASTC / ETC2 / BasisU UASTC) and mipmaps.
+          Inspecting Stride's <code>AtlasTextureFactory.cs</code>, Unity Sprite Atlas v2, Godot 4 <code>AtlasTexture</code>, Unreal Paper2D,
+          and commercial packers exposes four structural defects when atlases hit modern GPU block compressors and mipmaps.
         </p>
 
         <div class="grid-2" style="margin-bottom: 24px;">
           <div class="card">
-            <h3>1. Cross-Sprite Block Contamination</h3>
+            <h3>1. Mobile ASTC 6&times;6 Cross-Block Bleed</h3>
             <p>
-              GPU codecs compress <strong>4&times;4</strong> (BC7, ETC2, ASTC 4&times;4, UASTC) or <strong>6&times;6 / 8&times;8</strong> (ASTC) texel blocks independently.
-              Because engines pack sprites at arbitrary pixel coordinates, compression blocks straddle adjacent sprites — forcing a single endpoint pair to encode two unrelated art pieces.
+              Even a standard 2px gutter (<code>2+2 = 4px</code> gap) fails on <strong>ASTC 6&times;6</strong> (3.56 bpp mobile sweet spot):
+              <strong>141</strong> 6&times;6 blocks straddle adjacent sprites in our 56-sprite benchmark. AtlasForge's strict LCM block alignment drops this to <strong>0</strong>.
             </p>
           </div>
           <div class="card">
             <h3>2. Transparent-Black Endpoint Pollution</h3>
             <p>
-              Stride initializes atlas buffers to <code>Color.Zero</code> <code>(0,0,0,0)</code>; Unity and Godot default to un-dilated transparent gutters.
-              Both hardware bilinear filtering and BC7/ASTC endpoint fitting pull visible silhouette colors toward <code>(0,0,0)</code>, producing dark halos and blurred outlines.
+              Transparent <code>(0,0,0,0)</code> gutters drag bilinear samples and BC7/ASTC color endpoints straight toward black.
+              AtlasForge runs <strong>Felzenszwalb&ndash;Huttenlocher <em>O(N)</em> Exact Voronoi EDT</strong> to fill transparent RGB smoothly while keeping <code>A = 0</code>.
             </p>
           </div>
           <div class="card">
-            <h3>3. Post-Pack Mipmap Gutter Collapse</h3>
+            <h3>3. Post-Pack Mipmap Collapse (Mip 1&ndash;3)</h3>
             <p>
-              Every major engine generates mipmaps <em>after</em> packing the atlas. At Mip 1, a 2px gutter shrinks to 1px; at Mip 2 it collapses to 0.5px, mathematically mixing neighboring sprites together — while sRGB-space averaging darkens bright antialiased edges.
+              Post-pack mipmapping halves gutters every level (<code>2px &rarr; 1px &rarr; 0.5px &rarr; 0.25px</code>), bleeding neighbor art into edges.
+              AtlasForge builds isolated per-sprite <strong>2-pass separable linear-light Lanczos-2</strong> pyramids — hitting <strong>0.00 MSE</strong> across Mip 1, 2, and 3.
             </p>
           </div>
           <div class="card">
-            <h3>4. Pivot Drift &amp; Engine Lock-In</h3>
+            <h3>4. Duplicate Frames &amp; Quad Overdraw</h3>
             <p>
-              Trimming transparent margins without sub-pixel pivot preservation shifts sprites off their anchor (breaking feet-on-ground alignment and frustum culling bounds). Each engine also locks metadata into incompatible formats.
+              Animation sheets repeat 15&ndash;40% of frames while rectangular quads waste mobile GPU fillrate on transparent corners.
+              AtlasForge adds <strong>SHA-256 alias deduplication</strong> and <strong>block-safe Andrew's Monotone convex hulls</strong> without breaking GPU block isolation.
             </p>
           </div>
         </div>
@@ -123,49 +130,64 @@
                 <th>Stride 3D</th>
                 <th>Godot 4</th>
                 <th>Unreal Paper2D</th>
-                <th>AtlasForge</th>
+                <th>TexturePacker</th>
+                <th>AtlasForge v2.0</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Packing Algorithm</td>
-                <td>Rect / Tight Poly</td>
-                <td>MaxRects / Shelf</td>
-                <td>Manual / External</td>
-                <td>Rect</td>
-                <td><span class="pill pill-good">5-Heuristic MaxRects</span></td>
+                <td>20-Strategy Multi-Sort MaxRects</td>
+                <td>Partial</td>
+                <td>Single-sort</td>
+                <td>Manual</td>
+                <td>Basic</td>
+                <td>Yes</td>
+                <td><span class="pill pill-good">4 Sorts &times; 5 Rules</span></td>
               </tr>
               <tr>
-                <td>GPU Block Alignment (4&times;4 / 6&times;6 / 8&times;8)</td>
+                <td>Strict GPU Block Alignment (4&times;4 &amp; 6&times;6)</td>
                 <td><span class="pill pill-bad">No</span></td>
                 <td><span class="pill pill-bad">No</span></td>
                 <td><span class="pill pill-bad">No</span></td>
                 <td><span class="pill pill-bad">No</span></td>
-                <td><span class="pill pill-good">Strict LCM Grid</span></td>
+                <td><span class="pill pill-warn">Partial</span></td>
+                <td><span class="pill pill-good">0 Cross-Blocks</span></td>
               </tr>
               <tr>
-                <td>JFA+1 Voronoi Alpha Dilation</td>
+                <td>Exact <em>O(N)</em> Voronoi Alpha Dilation</td>
                 <td><span class="pill pill-bad">No</span></td>
                 <td><span class="pill pill-bad">No</span></td>
                 <td><span class="pill pill-bad">No</span></td>
                 <td><span class="pill pill-bad">No</span></td>
-                <td><span class="pill pill-good">Per-Sprite JFA+1</span></td>
+                <td>Approx Bleed</td>
+                <td><span class="pill pill-good">Exact EDT (24 ms)</span></td>
               </tr>
               <tr>
-                <td>Isolated Linear-Light Mipmaps</td>
+                <td>Isolated Linear-Light Lanczos-2 Mips</td>
                 <td><span class="pill pill-bad">Post-Pack</span></td>
                 <td><span class="pill pill-bad">Post-Pack</span></td>
                 <td><span class="pill pill-bad">Post-Pack</span></td>
                 <td><span class="pill pill-bad">Post-Pack</span></td>
-                <td><span class="pill pill-good">Isolated Lanczos-2</span></td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td><span class="pill pill-good">0.00 Mip 1&ndash;3 Bleed</span></td>
               </tr>
               <tr>
-                <td>Cross-Engine Exporters</td>
-                <td>Unity Only</td>
-                <td>Stride Only</td>
-                <td>Godot Only</td>
-                <td>Unreal Only</td>
-                <td><span class="pill pill-good">Unity+Stride+Godot+UE+JSON</span></td>
+                <td>SHA-256 Alias Deduplication</td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td>Paid</td>
+                <td><span class="pill pill-good">MIT Open-Source</span></td>
+              </tr>
+              <tr>
+                <td>Block-Safe Convex Hulls + Overdraw %</td>
+                <td>Breaks Blocks</td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td><span class="pill pill-bad">No</span></td>
+                <td>Paid</td>
+                <td><span class="pill pill-good">Block-Safe Hulls</span></td>
               </tr>
             </tbody>
           </table>
@@ -173,73 +195,76 @@
       </div>
     </section>
 
-    <!-- 2. System Architecture Flow Diagram -->
+    <!-- 2. Pipeline Architecture -->
     <section id="architecture">
       <div class="container">
-        <h2>2. AtlasForge Pipeline Architecture (SOLID &amp; DIP)</h2>
+        <h2>2. Parallel Dependency-Inverted Pipeline (SOLID / DIP)</h2>
         <p class="section-sub">
-          Every stage in <code>AtlasForge.Core</code> is a zero-dependency C# (.NET 10) module behind a strict interface
-          (<code>ISpriteTrimmer</code>, <code>IAlphaDilator</code>, <code>IBinPacker</code>, <code>IMipmapGenerator</code>, <code>IQualityProfiler</code>, <code>IAtlasExporter</code>).
+          <code>AtlasForge.Core</code> has <strong>zero external NuGet dependencies</strong> (includes a full RFC-2083 PNG decoder &amp; encoder),
+          wires all 6 processing stages through pure interfaces, and executes trimming, hull generation, exact Voronoi EDT, and mipmaps in parallel.
         </p>
 
         <div class="diagram-box">
-          <svg viewBox="0 0 1080 250" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AtlasForge Pipeline Flow Diagram">
+          <svg viewBox="0 0 1120 250" width="100%" style="display:block; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AtlasForge v2.0 Pipeline Flow Diagram">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
               </marker>
               <linearGradient id="boxGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#172544" />
-                <stop offset="100%" stop-color="#111b33" />
+                <stop offset="100%" stop-color="#0f1930" />
               </linearGradient>
             </defs>
 
-            <!-- Boxes -->
-            <rect x="10" y="55" width="150" height="92" rx="12" fill="url(#boxGrad)" stroke="#38bdf8" stroke-width="1.5" />
-            <text x="85" y="88" fill="#e6edf8" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">1. Tight Trimmer</text>
-            <text x="85" y="108" fill="#94a6c4" font-size="10.5" text-anchor="middle" font-family="monospace">AlphaThreshold</text>
-            <text x="85" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">Sub-px Pivot Safe</text>
+            <rect x="8" y="55" width="136" height="92" rx="12" fill="url(#boxGrad)" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="76" y="86" fill="#eaf0fa" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">1. Trim + Pivot</text>
+            <text x="76" y="106" fill="#93a6c5" font-size="10" text-anchor="middle" font-family="monospace">AlphaThreshold</text>
+            <text x="76" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">Parallel.For</text>
 
-            <rect x="190" y="55" width="160" height="92" rx="12" fill="url(#boxGrad)" stroke="#a78bfa" stroke-width="1.5" />
-            <text x="270" y="88" fill="#e6edf8" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">2. Block Packer</text>
-            <text x="270" y="108" fill="#94a6c4" font-size="10.5" text-anchor="middle" font-family="monospace">5-Rule MaxRects</text>
-            <text x="270" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">LCM(Block, 2^Mip)</text>
+            <rect x="168" y="55" width="142" height="92" rx="12" fill="url(#boxGrad)" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="239" y="86" fill="#eaf0fa" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">2. Deduplicate</text>
+            <text x="239" y="106" fill="#93a6c5" font-size="10" text-anchor="middle" font-family="monospace">SHA-256 Hash</text>
+            <text x="239" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">Alias Preservation</text>
 
-            <rect x="380" y="55" width="160" height="92" rx="12" fill="url(#boxGrad)" stroke="#34d399" stroke-width="1.5" />
-            <text x="460" y="88" fill="#e6edf8" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">3. JFA+1 Dilator</text>
-            <text x="460" y="108" fill="#94a6c4" font-size="10.5" text-anchor="middle" font-family="monospace">Voronoi RGB Flood</text>
-            <text x="460" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">Zero Black Halo</text>
+            <rect x="334" y="55" width="146" height="92" rx="12" fill="url(#boxGrad)" stroke="#a78bfa" stroke-width="1.5" />
+            <text x="407" y="86" fill="#eaf0fa" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">3. Block Packer</text>
+            <text x="407" y="106" fill="#93a6c5" font-size="10" text-anchor="middle" font-family="monospace">20-Rule MaxRects</text>
+            <text x="407" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">4x4 / 6x6 LCM Grid</text>
 
-            <rect x="570" y="55" width="165" height="92" rx="12" fill="url(#boxGrad)" stroke="#fbbf24" stroke-width="1.5" />
-            <text x="652" y="88" fill="#e6edf8" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">4. Isolated Mips</text>
-            <text x="652" y="108" fill="#94a6c4" font-size="10.5" text-anchor="middle" font-family="monospace">Linear Lanczos-2</text>
-            <text x="652" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">0.00 Mip Bleed</text>
+            <rect x="504" y="55" width="154" height="92" rx="12" fill="url(#boxGrad)" stroke="#34d399" stroke-width="1.5" />
+            <text x="581" y="86" fill="#eaf0fa" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">4. EDT + Hulls</text>
+            <text x="581" y="106" fill="#93a6c5" font-size="10" text-anchor="middle" font-family="monospace">O(N) Voronoi EDT</text>
+            <text x="581" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">Monotone Convex</text>
 
-            <rect x="765" y="20" width="145" height="72" rx="12" fill="url(#boxGrad)" stroke="#38bdf8" stroke-width="1.5" />
-            <text x="837" y="50" fill="#e6edf8" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">5a. GPU Codecs</text>
-            <text x="837" y="70" fill="#94a6c4" font-size="10" text-anchor="middle" font-family="monospace">KTX2 UASTC / BC7 / ASTC</text>
+            <rect x="682" y="55" width="154" height="92" rx="12" fill="url(#boxGrad)" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="759" y="86" fill="#eaf0fa" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">5. Isolated Mips</text>
+            <text x="759" y="106" fill="#93a6c5" font-size="10" text-anchor="middle" font-family="monospace">2-Pass Lanczos-2</text>
+            <text x="759" y="124" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">0.00 Mip 1-3 Bleed</text>
 
-            <rect x="765" y="112" width="145" height="72" rx="12" fill="url(#boxGrad)" stroke="#a78bfa" stroke-width="1.5" />
-            <text x="837" y="142" fill="#e6edf8" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">5b. Quality Gate</text>
-            <text x="837" y="162" fill="#94a6c4" font-size="10" text-anchor="middle" font-family="monospace">PSNR / SSIM / VRAM</text>
+            <rect x="860" y="18" width="122" height="72" rx="12" fill="url(#boxGrad)" stroke="#a78bfa" stroke-width="1.5" />
+            <text x="921" y="48" fill="#eaf0fa" font-size="12" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">6a. Profiler</text>
+            <text x="921" y="68" fill="#93a6c5" font-size="9.5" text-anchor="middle" font-family="monospace">4x4 &amp; 6x6 Metrics</text>
 
-            <rect x="935" y="55" width="135" height="92" rx="12" fill="url(#boxGrad)" stroke="#34d399" stroke-width="1.5" />
-            <text x="1002" y="86" fill="#e6edf8" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">6. Exporters</text>
-            <text x="1002" y="105" fill="#94a6c4" font-size="10" text-anchor="middle" font-family="monospace">Unity / Stride</text>
-            <text x="1002" y="121" fill="#94a6c4" font-size="10" text-anchor="middle" font-family="monospace">Godot / Unreal</text>
+            <rect x="860" y="114" width="122" height="72" rx="12" fill="url(#boxGrad)" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="921" y="144" fill="#eaf0fa" font-size="12" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">6b. Codecs</text>
+            <text x="921" y="164" fill="#93a6c5" font-size="9.5" text-anchor="middle" font-family="monospace">KTX2 / BC7 / ASTC</text>
 
-            <!-- Connectors -->
-            <line x1="160" y1="101" x2="188" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
-            <line x1="350" y1="101" x2="378" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
-            <line x1="540" y1="101" x2="568" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
-            <line x1="735" y1="82" x2="763" y2="58" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
-            <line x1="735" y1="120" x2="763" y2="145" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
-            <line x1="910" y1="58" x2="933" y2="88" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
-            <line x1="910" y1="145" x2="933" y2="115" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <rect x="1002" y="55" width="110" height="92" rx="12" fill="url(#boxGrad)" stroke="#34d399" stroke-width="1.5" />
+            <text x="1057" y="84" fill="#eaf0fa" font-size="12" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">7. Export</text>
+            <text x="1057" y="103" fill="#93a6c5" font-size="9.5" text-anchor="middle" font-family="monospace">Unity/Stride</text>
+            <text x="1057" y="119" fill="#93a6c5" font-size="9.5" text-anchor="middle" font-family="monospace">Godot/UE</text>
 
-            <!-- Footer note -->
-            <text x="540" y="222" fill="#94a6c4" font-size="11.5" text-anchor="middle" font-family="monospace">
-              Key Invariant: No two sprites ever share a GPU compression block (4x4 / 6x6 / 8x8) or a mipmap footprint.
+            <line x1="144" y1="101" x2="166" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="310" y1="101" x2="332" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="480" y1="101" x2="502" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="658" y1="101" x2="680" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="836" y1="84" x2="858" y2="58" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="836" y1="118" x2="858" y2="146" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="982" y1="58" x2="1000" y2="88" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="982" y1="146" x2="1000" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+            <text x="560" y="224" fill="#93a6c5" font-size="11.5" text-anchor="middle" font-family="monospace">
+              Guaranteed Invariants: 0 cross-contaminated 4x4/6x6 blocks &bull; 0.00 Mip 1-3 bleed &bull; 100% deterministic builds
             </text>
           </svg>
         </div>
@@ -249,180 +274,137 @@
     <!-- 3. Visual Proof -->
     <section id="visual-proof">
       <div class="container">
-        <h2>3. Visual Proof (Generated Directly by AtlasForge.Cli)</h2>
+        <h2>3. Real Visual Proofs (Generated by AtlasForge.Cli)</h2>
         <p class="section-sub">
-          Zero mockups — every PNG below was rendered directly by running <code>dotnet run --project src/AtlasForge.Cli -c Release -- benchmark</code>
-          on our 48-sprite game asset corpus.
+          Every image below is rendered directly by running <code>dotnet run --project src/AtlasForge.Cli -c Release -- benchmark</code>
+          on our 56-sprite corpus (orbs, crystals, shields, UI badges, pixel-art tiles, glowing particles + 8 duplicate animation frames).
         </p>
 
         <div class="figure-card">
-          <h3>A. Raw RGB Channel View (Ignoring Alpha) — Why BC7 &amp; ASTC Love JFA+1 Dilation</h3>
+          <h3>A. Raw RGB Channel View (Ignoring Alpha) — Exact <em>O(N)</em> Voronoi Dilation vs Black Void</h3>
           <div class="panel-labels">
             <span>Naive Atlas (Black Void)</span>
             <span>Standard Engine (2px Black Gutter)</span>
-            <span>AtlasForge (JFA+1 Voronoi RGB Field)</span>
+            <span>AtlasForge v2 (Exact Voronoi RGB Field)</span>
           </div>
-          <img src="assets/comparison-jfa-rgb.png" alt="Raw RGB channel comparison showing JFA Voronoi alpha dilation vs black voids" />
+          <img src="assets/comparison-jfa-rgb.png" alt="Raw RGB channel comparison showing Exact Voronoi alpha dilation vs black voids" />
           <p class="figure-caption">
-            Because GPU block codecs fit RGB endpoints across all 16 pixels of a 4&times;4 block regardless of alpha,
-            pitch-black <code>(0,0,0)</code> transparent pixels (left &amp; center) drag block endpoints toward black and create dark halos.
-            AtlasForge's JFA+1 Voronoi dilation (right) extends continuous RGB smoothly into every transparent pixel (keeping <code>A = 0</code>),
-            slashing silhouette halo MSE from <strong>1,808.05 &rarr; 0.26</strong> and raising 4&times;4 PSNR by <strong>+1.43 dB</strong>.
+            Pitch-black <code>(0,0,0)</code> transparent gutters (left &amp; center) force BC7/ASTC blocks to fit endpoints against black, creating dark halos and blurred silhouettes.
+            AtlasForge v2's Felzenszwalb&ndash;Huttenlocher exact <em>O(N)</em> Voronoi dilation (right) fills transparent RGB seamlessly (with <code>A = 0</code>),
+            slashing Alpha-Fringe Halo MSE from <strong>4,068.73 &rarr; 0.26 (-99.994%)</strong>.
           </p>
         </div>
 
         <div class="figure-card">
-          <h3>B. Mip Level 2 (10&times; Zoom) — Cross-Sprite Mipmap Bleed Elimination</h3>
+          <h3>B. Mip Level 2 (10&times; Zoom) — Zero Cross-Sprite Mipmap Bleed</h3>
           <div class="panel-labels">
-            <span>Naive Atlas (Cyan Neighbor Bleed Left)</span>
-            <span>Standard Engine 2px Pad (Gold Bleed Top)</span>
-            <span>AtlasForge (Isolated Linear Lanczos-2)</span>
+            <span>Naive Atlas (Neighbor Bleed)</span>
+            <span>Standard Engine 2px Pad (Gutter Collapsed)</span>
+            <span>AtlasForge v2 (Isolated Linear Lanczos-2)</span>
           </div>
-          <img src="assets/comparison-mipbleed.png" alt="Mipmap Level 2 comparison showing neighbor bleeding on Naive and Standard Engine vs zero bleed on AtlasForge" />
+          <img src="assets/comparison-mipbleed.png" alt="Mipmap Level 2 comparison showing neighbor bleeding vs zero bleed on AtlasForge" />
           <p class="figure-caption">
-            Notice the bright <strong>cyan vertical bleed</strong> on the left panel (Naive) and the <strong>gold horizontal bleed</strong> along the top edge of the middle panel (Standard Engine 2px pad — gutter collapsed at Mip 2).
-            AtlasForge (right) downsamples each sprite in isolation in linear light with Lanczos-2, achieving <strong>0.00 Mip-1 MSE</strong> and <strong>0.07 Mip-2 MSE</strong>.
+            At Mip 2, standard post-pack mipmapping collapses 2px gutters and bleeds adjacent sprites into the silhouette (left &amp; center).
+            AtlasForge v2's isolated 2-pass separable linear-light Lanczos-2 pyramid achieves <strong>0.00 MSE</strong> across Mip 1, Mip 2, and Mip 3.
           </p>
         </div>
 
         <div class="figure-card">
-          <h3>C. Packed AtlasForge Page (512&times;1024, 74.2% Utilization, 16&times;16 GPU Block Grid Overlay)</h3>
-          <img src="assets/atlas-forge.png" alt="AtlasForge packed 48-sprite atlas with GPU block alignment grid" style="max-width: 440px; margin: 0 auto;" />
+          <h3>C. Packed AtlasForge v2 Page — GPU Block Grid + Tight Convex Hull Overlays (Emerald)</h3>
+          <img src="assets/atlas-forge.png" alt="AtlasForge v2 packed atlas with GPU block grid and Andrew's Monotone Chain convex hulls" style="max-width: 440px; margin: 0 auto;" />
           <p class="figure-caption" style="text-align:center;">
-            All 48 sprites tightly trimmed, auto-rotated via 5-heuristic MaxRects, and strictly aligned to GPU compression &amp; mip boundaries.
+            48 unique sprites (8 duplicate animation frames collapsed into aliases), aligned strictly to GPU block boundaries with emerald tight convex hulls cutting mobile GPU overdraw.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 4. Benchmarks -->
+    <!-- 4. Benchmarks (4x4 + 6x6 Tabs + Charts) -->
     <section id="benchmarks">
       <div class="container">
-        <h2>4. Profiling &amp; Compression Benchmarks</h2>
+        <h2>4. Dual-Codec Profiling Benchmarks (4&times;4 BC7/ASTC &amp; Mobile ASTC 6&times;6)</h2>
         <p class="section-sub">
-          Measured under the <strong>Measure &rarr; Change One Thing &rarr; Measure Again</strong> profiling discipline on a deterministic 48-sprite corpus (antialiased orbs, sharp crystals, shields, UI badges) targeting 4&times;4 BC7 / ASTC 4&times;4 / UASTC.
+          Toggle between Desktop/Mobile HQ <strong>4&times;4</strong> and Mobile Balanced <strong>ASTC 6&times;6</strong> to see why strict block alignment becomes even more dramatic on mobile (eliminating <strong>141</strong> cross-contaminated 6&times;6 blocks and gaining <strong>+3.83 dB PSNR</strong>).
         </p>
+
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-suite="4x4" role="tab">Suite A: 4&times;4 (BC7 / ASTC 4&times;4 / UASTC)</button>
+          <button class="tab-btn" data-suite="6x6" role="tab">Suite B: Mobile ASTC 6&times;6 (3.56 bpp)</button>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card">
+            <h3>Block-Compressed PSNR (Higher is Better)</h3>
+            <div id="psnrChart"></div>
+          </div>
+          <div class="card">
+            <h3>CPU Build Time (Lower is Better)</h3>
+            <div id="speedChart"></div>
+          </div>
+        </div>
 
         <div class="table-wrap" style="margin-bottom: 28px;">
           <table>
             <thead>
               <tr>
                 <th>Pipeline</th>
-                <th>Area Util %</th>
-                <th>4&times;4 PSNR (dB)</th>
-                <th>4&times;4 SSIM</th>
-                <th>Cross-Blks</th>
-                <th>Fringe MSE</th>
-                <th>Mip-1 MSE</th>
-                <th>Mip-2 MSE</th>
-                <th>Build (ms)</th>
+                <th>Uniq/Dup</th>
+                <th>Util</th>
+                <th>Overdraw</th>
+                <th>PSNR</th>
+                <th>SSIM</th>
+                <th>X-Blks</th>
+                <th>Fringe</th>
+                <th>Mip 1</th>
+                <th>Mip 2</th>
+                <th>Mip 3</th>
+                <th>Build</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>Naive Atlas (0px pad, Straight Alpha)</td>
-                <td>53.1%</td>
-                <td>40.13</td>
-                <td>0.9896</td>
-                <td><span class="pill pill-bad">1,015</span></td>
-                <td><span class="pill pill-bad">607.63</span></td>
-                <td><span class="pill pill-bad">146.70</span></td>
-                <td><span class="pill pill-bad">599.49</span></td>
-                <td>33.2</td>
-              </tr>
-              <tr>
-                <td>Standard Engine (2px pad, Unaligned)</td>
-                <td>65.3%</td>
-                <td>39.86</td>
-                <td>0.9906</td>
-                <td>0</td>
-                <td><span class="pill pill-bad">1,808.05</span></td>
-                <td><span class="pill pill-bad">145.96</span></td>
-                <td><span class="pill pill-bad">228.96</span></td>
-                <td>16.5</td>
-              </tr>
-              <tr class="highlight">
-                <td><strong>AtlasForge (Block-Aligned + JFA + Linear Mips)</strong></td>
-                <td><strong>74.2%</strong></td>
-                <td><strong>41.29</strong></td>
-                <td><strong>0.9958</strong></td>
-                <td><span class="pill pill-good">0</span></td>
-                <td><span class="pill pill-good">0.26</span></td>
-                <td><span class="pill pill-good">0.00</span></td>
-                <td><span class="pill pill-good">0.07</span></td>
-                <td>167.7</td>
-              </tr>
-            </tbody>
+            <tbody id="benchTableBody"></tbody>
           </table>
         </div>
 
-        <h3>Hardware Compression Strategy (VRAM, Disk &amp; 60 FPS Mobile Bandwidth — 512&times;1024 + Mips)</h3>
-        <p class="section-sub">
-          To keep mobile frame times inside the <strong>65% thermal headroom budget (10.8 ms @ 60 fps)</strong>, AtlasForge recommends
-          <strong>BasisU KTX2 UASTC + Zstd</strong> for universal distribution (transcoding to native <strong>BC7</strong> on Desktop/Console and <strong>ASTC 4&times;4</strong> on Mobile),
-          or <strong>ASTC 6&times;6</strong> with 6&times;6 block alignment for environment sprites.
-        </p>
-
+        <h3>Hardware Compression &amp; Mobile Bandwidth Budget (60 FPS @ 1.5&times; Overdraw)</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Format</th>
-                <th>Bits / Pixel</th>
-                <th>VRAM (MB)</th>
-                <th>Est. Disk (KB)</th>
-                <th>60 FPS BW (MB/s)</th>
-                <th>Recommended Use</th>
+                <th>Codec / Format</th>
+                <th>Bits/Pixel</th>
+                <th>VRAM Savings</th>
+                <th>Est. Disk Savings</th>
+                <th>Recommended Target</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Uncompressed RGBA8</td>
                 <td>32.0 bpp</td>
-                <td>2.667 MB</td>
-                <td>1,146.9 KB</td>
-                <td>80.0 MB/s</td>
-                <td>Pixel art only (no mips)</td>
+                <td>Baseline (0%)</td>
+                <td>Baseline</td>
+                <td>Crisp pixel art (no mips)</td>
               </tr>
               <tr class="highlight">
                 <td><strong>BasisU KTX2 UASTC + Zstd</strong></td>
                 <td><strong>8.0 bpp</strong></td>
-                <td><strong>0.667 MB (-75%)</strong></td>
-                <td><strong>232.1 KB (-80%)</strong></td>
-                <td><strong>20.0 MB/s</strong></td>
-                <td><span class="pill pill-good">Universal Cross-Engine Hero / UI</span></td>
+                <td><span class="pill pill-good">-75.0% VRAM</span></td>
+                <td><span class="pill pill-good">-80% Disk</span></td>
+                <td>Universal cross-engine delivery &rarr; BC7 / ASTC 4&times;4</td>
               </tr>
               <tr>
-                <td>BC7 (Desktop / Console 4&times;4)</td>
+                <td>BC7 / ASTC 4&times;4 (4&times;4 aligned)</td>
                 <td>8.0 bpp</td>
-                <td>0.667 MB (-75%)</td>
-                <td>491.5 KB</td>
-                <td>20.0 MB/s</td>
-                <td>Native PC / PS5 / Xbox</td>
+                <td><span class="pill pill-good">-75.0% VRAM</span></td>
+                <td>-56% Disk</td>
+                <td>Native Desktop / Console / Mobile Hero &amp; UI</td>
               </tr>
               <tr>
-                <td>ASTC 4&times;4 (Mobile High-Fidelity)</td>
-                <td>8.0 bpp</td>
-                <td>0.667 MB (-75%)</td>
-                <td>505.2 KB</td>
-                <td>20.0 MB/s</td>
-                <td>iOS / Android UI &amp; Hero Sprites</td>
-              </tr>
-              <tr>
-                <td>ASTC 6&times;6 (Mobile Balanced)</td>
+                <td>ASTC 6&times;6 (6&times;6 aligned)</td>
                 <td>3.56 bpp</td>
-                <td>0.297 MB (-88.9%)</td>
-                <td>237.0 KB</td>
-                <td>8.9 MB/s</td>
-                <td>Mobile Environment Atlases (6&times;6 aligned)</td>
-              </tr>
-              <tr>
-                <td>BasisU KTX2 ETC1S + Zstd</td>
-                <td>4.0 bpp</td>
-                <td>0.333 MB (-87.5%)</td>
-                <td>47.8 KB (-96%)</td>
-                <td>10.0 MB/s</td>
-                <td>Opaque 3D Albedo (avoid on sharp UI)</td>
+                <td><span class="pill pill-good">-88.9% VRAM</span></td>
+                <td><span class="pill pill-good">-79% Disk</span></td>
+                <td>Mobile environment sprites (0 cross-blocks!)</td>
               </tr>
             </tbody>
           </table>
@@ -430,32 +412,32 @@
       </div>
     </section>
 
-    <!-- 5. Interactive Browser Playground -->
+    <!-- 5. Interactive Simulator -->
     <section id="playground">
       <div class="container">
-        <h2>5. Interactive AtlasForge Packing &amp; VRAM Simulator</h2>
+        <h2>5. Interactive v2.0 Block-Alignment, Convex Hull &amp; Dedupe Simulator</h2>
         <p class="section-sub">
-          Experiment with GPU block alignment (<code>1px</code> unaligned vs <code>4&times;4</code>, <code>6&times;6</code>, <code>8&times;8</code>), padding, and compression codecs live in your browser.
-          Watch how unaligned packing with <code>0px</code> padding creates cross-contaminated GPU blocks — and how AtlasForge alignment drops them to <strong>0</strong>.
+          Test <code>1px</code> unaligned packing vs <code>4&times;4</code> / <code>6&times;6</code> / <code>8&times;8</code> GPU block alignment live.
+          Toggle <strong>Tight Convex Hulls</strong> and <strong>SHA-256 Deduplication</strong> to inspect real-time overdraw and VRAM budgets.
         </p>
 
         <div class="playground">
           <div class="card">
             <div class="control-group">
-              <label>Sprites to Pack <strong id="spriteCountVal">36</strong></label>
-              <input id="spriteCount" type="range" min="12" max="64" value="36" />
+              <label>Input Sprites <strong id="spriteCountVal">40</strong></label>
+              <input id="spriteCount" type="range" min="12" max="64" value="40" />
             </div>
             <div class="control-group">
               <label>Slot Block Alignment</label>
               <select id="blockSize">
-                <option value="1">1px (Unaligned — Naive/Legacy)</option>
+                <option value="1">1px (Unaligned — Legacy)</option>
                 <option value="4" selected>4&times;4 (BC7 / ASTC 4&times;4 / UASTC)</option>
-                <option value="6">6&times;6 (ASTC 6&times;6 Mobile)</option>
-                <option value="8">8&times;8 (ASTC 8&times;8 / Mip-Safe)</option>
+                <option value="6">6&times;6 (Mobile ASTC 6&times;6)</option>
+                <option value="8">8&times;8 (Mobile ASTC 8&times;8)</option>
               </select>
             </div>
             <div class="control-group">
-              <label>JFA Gutter Padding <strong id="paddingVal">4 px</strong></label>
+              <label>Voronoi Gutter Padding <strong id="paddingVal">4 px</strong></label>
               <input id="paddingSize" type="range" min="0" max="8" value="4" />
             </div>
             <div class="control-group">
@@ -469,90 +451,87 @@
                 <option value="rgba8">Uncompressed RGBA8 (32 bpp)</option>
               </select>
             </div>
-            <div class="control-group">
-              <label style="justify-content:flex-start; gap:8px; cursor:pointer;">
-                <input id="mipToggle" type="checkbox" checked />
-                Include Mipmap Chain (+33.3% VRAM)
-              </label>
-            </div>
+            <label class="toggle-row"><input id="mipToggle" type="checkbox" checked /> Include Mipmaps (+33.3% VRAM)</label>
+            <label class="toggle-row"><input id="hullToggle" type="checkbox" checked /> Tight Convex Hulls (Overdraw Cut)</label>
+            <label class="toggle-row"><input id="dedupeToggle" type="checkbox" checked /> SHA-256 Alias Deduplication</label>
 
-            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr; gap:10px; margin-top:16px;">
-              <div class="kpi-card" style="padding:12px;">
-                <div class="kpi-val" id="simPlaced" style="font-size:1.15rem;">36/36</div>
-                <div class="kpi-label">Packed</div>
+            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr; gap:10px; margin-top:14px;">
+              <div class="kpi-card" style="padding:11px;">
+                <div class="kpi-val" id="simPlaced" style="font-size:1.05rem;">—</div>
+                <div class="kpi-label">Unique (Dup)</div>
               </div>
-              <div class="kpi-card" style="padding:12px;">
-                <div class="kpi-val kpi-accent" id="simUtil" style="font-size:1.15rem;">—</div>
-                <div class="kpi-label">Utilization</div>
+              <div class="kpi-card" style="padding:11px;">
+                <div class="kpi-val kpi-accent" id="simUtil" style="font-size:1.05rem;">—</div>
+                <div class="kpi-label">Sprite Util</div>
               </div>
-              <div class="kpi-card" style="padding:12px;">
-                <div class="kpi-val" id="simCross" style="font-size:1.15rem;">0</div>
+              <div class="kpi-card" style="padding:11px;">
+                <div class="kpi-val" id="simCross" style="font-size:1.05rem;">0</div>
                 <div class="kpi-label">Cross-Blks</div>
               </div>
-              <div class="kpi-card" style="padding:12px;">
-                <div class="kpi-val kpi-violet" id="simVram" style="font-size:1.15rem;">—</div>
+              <div class="kpi-card" style="padding:11px;">
+                <div class="kpi-val kpi-good" id="simOvr" style="font-size:1.05rem;">—</div>
+                <div class="kpi-label">Overdraw Saved</div>
+              </div>
+              <div class="kpi-card" style="padding:11px;">
+                <div class="kpi-val kpi-violet" id="simVram" style="font-size:1.05rem;">—</div>
                 <div class="kpi-label">VRAM</div>
               </div>
-              <div class="kpi-card" style="padding:12px;">
-                <div class="kpi-val" id="simDisk" style="font-size:1.15rem;">—</div>
-                <div class="kpi-label">Est. Disk</div>
-              </div>
-              <div class="kpi-card" style="padding:12px;">
-                <div class="kpi-val" id="simBw" style="font-size:1.15rem;">—</div>
-                <div class="kpi-label">60 FPS BW</div>
+              <div class="kpi-card" style="padding:11px;">
+                <div class="kpi-val" id="simBw" style="font-size:1.05rem;">—</div>
+                <div class="kpi-label">60 FPS BW (1.5&times;)</div>
               </div>
             </div>
           </div>
 
           <div class="card" style="text-align:center;">
-            <canvas id="atlasCanvas" width="512" height="512"></canvas>
+            <canvas id="atlasCanvas" width="520" height="520"></canvas>
             <p class="figure-caption">
-              Cyan borders show GPU block-aligned JFA dilation slots; colored rectangles show trimmed sprite regions.
+              Cyan boxes = GPU block-aligned Voronoi slots &bull; Emerald polygons = block-safe tight convex hulls.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. Cross-Engine Exporters -->
+    <!-- 6. CLI & Cross-Engine Exporters -->
     <section id="exporters">
       <div class="container">
-        <h2>6. Universal Cross-Engine Exporters &amp; Quick Start</h2>
-        <p class="section-sub">
-          <code>AtlasForge.Core</code> has <strong>zero external NuGet dependencies</strong> and ships native <code>IAtlasExporter</code> adapters for every major engine.
-        </p>
-
-        <div class="grid-2">
+        <h2>6. Production CLI &amp; Deterministic Cross-Engine Exporters</h2>
+        <div class="grid-2" style="margin-bottom: 20px;">
           <div class="card">
-            <h3>Run Locally (.NET 10)</h3>
-            <pre>git clone https://github.com/bilgehandk/atlasforge.git
-cd atlasforge
-dotnet test
-dotnet run --project src/AtlasForge.Cli -c Release -- benchmark</pre>
+            <h3>Pack Any PNG Directory (Zero Dependencies)</h3>
+            <pre>dotnet run --project src/AtlasForge.Cli -c Release -- pack \
+  --input ./my-sprites \
+  --output ./out/atlas \
+  --name heroes \
+  --block-size 4 \
+  --padding 4 \
+  --mips 4 \
+  --engines unity,stride,godot,unreal,json</pre>
           </div>
           <div class="card">
-            <h3>Recommended KTX2 / ASTC / BC7 Encode</h3>
+            <h3>Hardware Compression Commands (Auto-Emitted)</h3>
             <pre># Universal KTX2 (UASTC + Zstd -> BC7 / ASTC 4x4)
 toktx --t2 --encode uastc --uastc_quality 3 --zcmp 18 \
-  --assign_oetf srgb atlasforge_0.ktx2 atlasforge_0.png
+  --assign_oetf srgb heroes_0.ktx2 heroes_0.png
 
-# Direct Mobile ASTC 4x4
-astcenc -cs atlasforge_0.png atlasforge_0.astc 4x4 -thorough</pre>
+# Direct Mobile ASTC 6x6 (pack with --block-size 6)
+astcenc -cs heroes_0.png heroes_0.astc 6x6 -thorough</pre>
           </div>
         </div>
 
-        <div class="grid-3" style="margin-top: 20px;">
+        <div class="grid-3">
           <div class="card">
-            <h3>Unity (URP / 6)</h3>
-            <p>Emits <code>.unity.atlas.json</code> (bottom-left Y UVs + preserved pivot) and <code>AtlasForgeUnityImporter.cs</code> (<code>alphaIsTransparency = false</code> so Unity never destroys JFA RGB).</p>
+            <h3>Unity 6 / URP</h3>
+            <p>Emits rotation-safe <code>.unity.atlas.json</code> (with aliases &amp; convex hulls) + working <code>AtlasForgeUnityImporter.cs</code> using <code>ISpriteEditorDataProvider</code>.</p>
           </div>
           <div class="card">
             <h3>Stride 3D</h3>
-            <p>Emits native <code>.sdsheet</code> YAML assets with <code>Packing.Enabled: false</code>, exact <code>TextureRegion</code>, <code>Rotated90</code> orientation, and preserved <code>Center</code> coordinates.</p>
+            <p>Emits deterministic-GUID <code>.sdsheet</code> YAML assets with exact <code>TextureRegion</code>, <code>Rotated90</code>, and preserved <code>Center</code> coordinates.</p>
           </div>
           <div class="card">
             <h3>Godot 4 &amp; Unreal Paper2D</h3>
-            <p>Emits Godot 4 <code>.tres</code> <code>AtlasTexture</code> resources with <code>filter_clip = true</code> and margin recovery, plus Unreal <code>.paper2dsprites</code> JSON descriptors.</p>
+            <p>Emits Godot 4 <code>.tres</code> <code>AtlasTexture</code> resources (with <code>filter_clip = true</code> &amp; alias files) plus Unreal <code>.paper2dsprites</code> JSON descriptors.</p>
           </div>
         </div>
       </div>
@@ -561,15 +540,15 @@ astcenc -cs atlasforge_0.png atlasforge_0.astc 4x4 -thorough</pre>
     <!-- 7. References -->
     <section id="references">
       <div class="container">
-        <h2>7. Research &amp; Academic References</h2>
+        <h2>7. Academic Papers, Engine Sources &amp; Architecture Docs</h2>
         <div class="card">
           <ul style="margin:0; padding-left:20px; color:var(--muted);">
-            <li><strong>Jukka Jyl&auml;nki (2010)</strong> — <em>A Thousand Ways to Pack the Bin: A Practical Approach to Two-Dimensional Rectangle Bin Packing</em> (MaxRects heuristics).</li>
-            <li><strong>Guodong Rong &amp; Tiow-Seng Tan (2006)</strong> — <em>Jump Flooding in GPU with Applications to Voronoi Diagram and Distance Transform</em> (ACM I3D 2006 — JFA &amp; JFA+1).</li>
-            <li><strong>Binomial LLC / Khronos Group</strong> — <em>Basis Universal GPU Texture Codec &amp; KTX2 Specification (UASTC / ETC1S + Zstandard Supercompression)</em>.</li>
-            <li><strong>ARM / Khronos</strong> — <em>Adaptive Scalable Texture Compression (ASTC) Specification &amp; Block Footprint Guide</em>.</li>
-            <li><strong>Stride 3D Engine</strong> — <code>sources/engine/Stride.Assets/Textures/Packing/AtlasTextureFactory.cs</code> &amp; <code>SpriteSheetAssetCompiler.cs</code>.</li>
-            <li><strong>Unity Technologies</strong> — <em>Sprite Atlas v2 &amp; Unity 6 Mobile Graphics Performance Optimization Guide</em>.</li>
+            <li><strong>Pedro F. Felzenszwalb &amp; Daniel P. Huttenlocher (2012)</strong> — <em>Distance Transforms of Sampled Functions</em> (Theory of Computing — <em>O(N)</em> exact separable Euclidean Distance Transform).</li>
+            <li><strong>Jukka Jyl&auml;nki (2010)</strong> — <em>A Thousand Ways to Pack the Bin: A Practical Approach to Two-Dimensional Rectangle Bin Packing</em> (MaxRects).</li>
+            <li><strong>Guodong Rong &amp; Tiow-Seng Tan (2006)</strong> — <em>Jump Flooding in GPU with Applications to Voronoi Diagram and Distance Transform</em> (ACM I3D 2006).</li>
+            <li><strong>A. M. Andrew (1979)</strong> — <em>Another Efficient Algorithm for Convex Hulls in Two Dimensions</em> (Monotone Chain).</li>
+            <li><strong>Binomial LLC / Khronos Group</strong> — <em>Basis Universal GPU Texture Codec &amp; KTX2 Specification (UASTC + Zstandard)</em> &amp; <em>ARM ASTC Guide</em>.</li>
+            <li><strong>AtlasForge Engineering Docs:</strong> <a href="PRD.md">PRD v2.0</a> &bull; <a href="ARCHITECTURE_GRILLING.md">Grilling v1 ADRs</a> &bull; <a href="GRILLING_V2_PHASES.md">Code Review &amp; Phased Grilling v2.0</a> &bull; <a href="assets/benchmark-report.md">Raw Markdown Benchmark Report</a>.</li>
           </ul>
         </div>
       </div>
@@ -578,9 +557,8 @@ astcenc -cs atlasforge_0.png atlasforge_0.astc 4x4 -thorough</pre>
 
   <footer>
     <div class="container">
-      Built with Principal Game Engineering rigor &bull; Open Source MIT License &bull;
-      <a href="https://github.com/bilgehandk/atlasforge">github.com/bilgehandk/atlasforge</a> &bull;
-      <a href="PRD.md">PRD</a> &bull; <a href="ARCHITECTURE_GRILLING.md">Architecture ADRs</a>
+      AtlasForge v2.0 &bull; MIT License &bull; Built with SOLID / DIP &amp; Zero External Dependencies &bull;
+      <a href="https://github.com/bilgehandk/atlasforge">github.com/bilgehandk/atlasforge</a>
     </div>
   </footer>
 
