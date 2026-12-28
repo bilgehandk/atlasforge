@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AtlasForge.Core.Abstractions;
 using AtlasForge.Core.Models;
+using AtlasForge.Core.Processing;
 
 namespace AtlasForge.Core.Exporters;
 
@@ -18,17 +19,26 @@ public sealed class UnityAtlasExporter : IAtlasExporter
 
             foreach (var s in page.Sprites)
             {
-                spriteEntries.Add(BuildUnitySpriteEntry(s.Name, s, page.Height, s.AtlasPivotPixels));
+                var mainBounds = s.CullingBounds ?? SpriteBoundsCalculator.CalculateForPackedSprite(s);
+                spriteEntries.Add(BuildUnitySpriteEntry(s.Name, s.SpriteId, s, page.Height, s.AtlasPivotPixels, mainBounds));
                 foreach (var alias in s.Aliases)
-                    spriteEntries.Add(BuildUnitySpriteEntry(alias.Name, s, page.Height, ExporterUtilities.ComputeAliasAtlasPivot(s, alias)));
+                {
+                    var aliasBounds = alias.CullingBounds ?? SpriteBoundsCalculator.CalculateForAlias(alias);
+                    spriteEntries.Add(BuildUnitySpriteEntry(
+                        alias.Name, alias.SpriteId, s, page.Height, ExporterUtilities.ComputeAliasAtlasPivot(s, alias), aliasBounds));
+                }
             }
 
+            bool isSrgb = page.ColorSpace == AtlasColorSpace.Srgb && page.ResolvedChannelMode != AtlasChannelMode.LuminanceR8;
             var meta = new
             {
                 texture = $"{result.AtlasName}_{page.PageIndex}.png",
                 width = page.Width,
                 height = page.Height,
                 blockSize = result.Options.BlockSize,
+                colorSpace = isSrgb ? "srgb" : "linear",
+                sRGBTexture = isSrgb,
+                channelMode = page.ResolvedChannelMode == AtlasChannelMode.LuminanceR8 ? "r8_luminance" : "rgba8",
                 premultipliedAlpha = result.Options.PremultiplyAlpha,
                 sprites = spriteEntries
             };
@@ -48,7 +58,7 @@ using UnityEngine;
 
 public sealed class AtlasForgeUnityImporter : AssetPostprocessor
 {
-    [Serializable] private sealed class AtlasMeta { public SpriteEntry[] sprites; }
+    [Serializable] private sealed class AtlasMeta { public bool sRGBTexture = true; public SpriteEntry[] sprites; }
     [Serializable] private sealed class SpriteEntry { public string name; public RectData rect; public PivotData pivot; }
     [Serializable] private sealed class RectData { public float x, y, width, height; }
     [Serializable] private sealed class PivotData { public float x, y; }
@@ -59,15 +69,16 @@ public sealed class AtlasForgeUnityImporter : AssetPostprocessor
         if (!File.Exists(jsonPath))
             return;
 
+        var meta = JsonUtility.FromJson<AtlasMeta>(File.ReadAllText(jsonPath));
+
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Multiple;
         importer.alphaIsTransparency = false; // Preserves Voronoi-dilated RGB in A=0 pixels
         importer.mipmapEnabled = true;
-        importer.sRGBTexture = true;
+        importer.sRGBTexture = meta != null ? meta.sRGBTexture : true;
         importer.textureCompression = TextureImporterCompression.CompressedHQ;
 
-        var meta = JsonUtility.FromJson<AtlasMeta>(File.ReadAllText(jsonPath));
         if (meta?.sprites == null || meta.sprites.Length == 0)
             return;
 
@@ -104,9 +115,11 @@ public sealed class AtlasForgeUnityImporter : AssetPostprocessor
         return files;
     }
 
-    private static object BuildUnitySpriteEntry(string name, PackedSprite s, int pageHeight, Vec2 atlasPivot) =>
+    private static object BuildUnitySpriteEntry(
+        string name, ulong spriteId, PackedSprite s, int pageHeight, Vec2 atlasPivot, SpriteCullingBounds bounds) =>
         new
         {
+            spriteId,
             name,
             // Unity SpriteRect uses bottom-left Y origin; atlasPivot already accounts for IsRotated
             rect = new
@@ -122,6 +135,12 @@ public sealed class AtlasForgeUnityImporter : AssetPostprocessor
                 y = Math.Round(1.0 - (atlasPivot.Y / Math.Max(1, s.AtlasRect.Height)), 6)
             },
             rotated = s.IsRotated,
+            cullingBounds = new
+            {
+                centerOffsetX = Math.Round(bounds.CenterOffsetPixels.X, 4),
+                centerOffsetY = Math.Round(bounds.CenterOffsetPixels.Y, 4),
+                billboardRadius = Math.Round(bounds.BillboardRadiusPixels, 4)
+            },
             polygonHull = s.PolygonHull?.Vertices.Select(v => new
             {
                 x = Math.Round(v.X, 2),

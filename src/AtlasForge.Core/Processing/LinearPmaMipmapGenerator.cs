@@ -28,6 +28,7 @@ public sealed class LinearPmaMipmapGenerator : IMipmapGenerator
         if (levels == 1)
             return chain;
 
+        bool useSrgbTransfer = options.UsesSrgbTransfer;
         if (!options.IsolatedPerSpriteMipmaps)
         {
             var current = basePage.Image;
@@ -35,7 +36,7 @@ public sealed class LinearPmaMipmapGenerator : IMipmapGenerator
             {
                 int nextW = Math.Max(1, current.Width >> 1);
                 int nextH = Math.Max(1, current.Height >> 1);
-                current = Downsample(current, nextW, nextH, options.MipFilter, options.LinearSpaceMipmaps, options.PremultiplyAlpha);
+                current = Downsample(current, nextW, nextH, options.MipFilter, useSrgbTransfer, options.PremultiplyAlpha);
                 chain.Add(current);
             }
             return chain;
@@ -55,7 +56,7 @@ public sealed class LinearPmaMipmapGenerator : IMipmapGenerator
             {
                 int dstW = Math.Max(1, sp.SlotRect.Width >> lvl);
                 int dstH = Math.Max(1, sp.SlotRect.Height >> lvl);
-                var down = Downsample(mipList[lvl - 1], dstW, dstH, options.MipFilter, options.LinearSpaceMipmaps, options.PremultiplyAlpha);
+                var down = Downsample(mipList[lvl - 1], dstW, dstH, options.MipFilter, useSrgbTransfer, options.PremultiplyAlpha);
                 if (options.EnableAlphaDilation && !options.PremultiplyAlpha)
                     down = _dilator.Dilate(down);
                 mipList[lvl] = down;

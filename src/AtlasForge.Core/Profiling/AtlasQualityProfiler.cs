@@ -49,6 +49,11 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
         double mip2SqErr = 0; long mip2Samples = 0;
         double mip3SqErr = 0; long mip3Samples = 0;
 
+        double worstBlockPsnr = 99.0;
+        int highErrorBlocks = 0;
+        int dualPlaneRiskBlocks = 0;
+        int evaluatedBlocks = 0;
+
         foreach (var page in buildResult.Pages)
         {
             var ownerMap = new int[page.Width * page.Height];
@@ -67,6 +72,10 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             var compressed = SimulateBlockCompression(page.Image, simulatedBlockSize, ownerMap, out int crossBlocks, out var crossBlockMask);
             totalCrossBlocks += crossBlocks;
             int blocksX = (page.Width + simulatedBlockSize - 1) / simulatedBlockSize;
+
+            AccumulateBlockDiagnostics(
+                page.Image, compressed, ownerMap, simulatedBlockSize,
+                ref worstBlockPsnr, ref highErrorBlocks, ref dualPlaneRiskBlocks, ref evaluatedBlocks);
 
             foreach (var sp in page.Sprites)
             {
@@ -105,12 +114,13 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             // Measure pure cross-sprite mipmap bleed at Mip 1, Mip 2, and Mip 3
             // Compares atlas mip vs isolated single-sprite downsample using the SAME filter & color-space
             var opts = buildResult.Options;
+            bool useSrgbTransfer = opts.UsesSrgbTransfer;
             if (page.MipChain.Count > 1)
-                MeasureMipBleed(page, 1, opts.MipFilter, opts.LinearSpaceMipmaps, opts.PremultiplyAlpha, ref mip1SqErr, ref mip1Samples);
+                MeasureMipBleed(page, 1, opts.MipFilter, useSrgbTransfer, opts.PremultiplyAlpha, ref mip1SqErr, ref mip1Samples);
             if (page.MipChain.Count > 2)
-                MeasureMipBleed(page, 2, opts.MipFilter, opts.LinearSpaceMipmaps, opts.PremultiplyAlpha, ref mip2SqErr, ref mip2Samples);
+                MeasureMipBleed(page, 2, opts.MipFilter, useSrgbTransfer, opts.PremultiplyAlpha, ref mip2SqErr, ref mip2Samples);
             if (page.MipChain.Count > 3)
-                MeasureMipBleed(page, 3, opts.MipFilter, opts.LinearSpaceMipmaps, opts.PremultiplyAlpha, ref mip3SqErr, ref mip3Samples);
+                MeasureMipBleed(page, 3, opts.MipFilter, useSrgbTransfer, opts.PremultiplyAlpha, ref mip3SqErr, ref mip3Samples);
         }
 
         double mse = totalVisibleSamples > 0 ? totalPsnrSqErr / totalVisibleSamples : 0.0;
@@ -123,6 +133,11 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
         double mip3Mse = mip3Samples > 0 ? mip3SqErr / mip3Samples : 0.0;
 
         var estimates = BuildCompressionEstimates(totalPixels, buildResult.Options.MipLevels > 1);
+        var diagnostics = new BlockDiagnostics(
+            Math.Round(evaluatedBlocks > 0 ? worstBlockPsnr : 99.0, 2),
+            highErrorBlocks,
+            dualPlaneRiskBlocks,
+            evaluatedBlocks);
 
         return new QualityReport(
             pipelineName,
@@ -143,7 +158,8 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             Math.Round(mip1Mse, 3),
             Math.Round(mip2Mse, 3),
             Math.Round(mip3Mse, 3),
-            estimates);
+            estimates,
+            diagnostics);
     }
 
     public static RgbaImage SimulateBlockCompression(
@@ -389,6 +405,110 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
         }
     }
 
+    private static void AccumulateBlockDiagnostics(
+        RgbaImage orig,
+        RgbaImage comp,
+        int[] ownerMap,
+        int blockSize,
+        ref double worstBlockPsnr,
+        ref int highErrorBlocks,
+        ref int dualPlaneRiskBlocks,
+        ref int evaluatedBlocks)
+    {
+        int blocksX = (orig.Width + blockSize - 1) / blockSize;
+        int blocksY = (orig.Height + blockSize - 1) / blockSize;
+
+        for (int by = 0; by < blocksY; by++)
+        {
+            int y0 = by * blockSize;
+            int y1 = Math.Min(orig.Height, y0 + blockSize);
+
+            for (int bx = 0; bx < blocksX; bx++)
+            {
+                int x0 = bx * blockSize;
+                int x1 = Math.Min(orig.Width, x0 + blockSize);
+
+                double blockSqErr = 0;
+                int visibleCount = 0;
+                int totalCount = 0;
+
+                double sumL = 0, sumA = 0, sumR = 0, sumG = 0, sumB = 0;
+                for (int y = y0; y < y1; y++)
+                {
+                    int row = y * orig.Width;
+                    for (int x = x0; x < x1; x++)
+                    {
+                        var o = orig.GetPixel(x, y);
+                        sumL += Luminance(o);
+                        sumA += o.A;
+                        sumR += o.R;
+                        sumG += o.G;
+                        sumB += o.B;
+                        totalCount++;
+
+                        if (ownerMap[row + x] >= 0 && o.A > 0)
+                        {
+                            var c = comp.GetPixel(x, y);
+                            double dr = o.R - c.R;
+                            double dg = o.G - c.G;
+                            double db = o.B - c.B;
+                            double da = o.A - c.A;
+                            blockSqErr += (dr * dr + dg * dg + db * db + da * da) * 0.25;
+                            visibleCount++;
+                        }
+                    }
+                }
+
+                if (visibleCount == 0)
+                    continue;
+
+                evaluatedBlocks++;
+                double blockMse = blockSqErr / visibleCount;
+                double blockPsnr = blockMse <= 1e-9 ? 99.0 : 10.0 * Math.Log10((255.0 * 255.0) / blockMse);
+                if (blockPsnr < worstBlockPsnr)
+                    worstBlockPsnr = blockPsnr;
+                if (blockPsnr < 28.0)
+                    highErrorBlocks++;
+
+                // ASTC dual-plane risk: high uncorrelated RGB and alpha variance inside the same block
+                // forces dual-plane weight splitting (reducing partition count and quantization bits).
+                double meanL = sumL / totalCount;
+                double meanA = sumA / totalCount;
+                double meanR = sumR / totalCount;
+                double meanG = sumG / totalCount;
+                double meanB = sumB / totalCount;
+                double varL = 0, varA = 0, covLA = 0, varRgb = 0;
+
+                for (int y = y0; y < y1; y++)
+                {
+                    for (int x = x0; x < x1; x++)
+                    {
+                        var o = orig.GetPixel(x, y);
+                        double dl = Luminance(o) - meanL;
+                        double da = o.A - meanA;
+                        double dr = o.R - meanR;
+                        double dg = o.G - meanG;
+                        double db = o.B - meanB;
+                        varL += dl * dl;
+                        varA += da * da;
+                        covLA += dl * da;
+                        varRgb += (dr * dr + dg * dg + db * db) / 3.0;
+                    }
+                }
+
+                double stdA = Math.Sqrt(varA / totalCount);
+                double stdRgb = Math.Sqrt(varRgb / totalCount);
+                if (stdA >= 24.0 && stdRgb >= 24.0)
+                {
+                    double denom = Math.Sqrt(varL * varA);
+                    double absCorr = denom > 1e-6 ? Math.Abs(covLA / denom) : 0.0;
+                    if (absCorr < 0.65)
+                        dualPlaneRiskBlocks++;
+                }
+            }
+        }
+    }
+
     public static IReadOnlyList<CompressionEstimate> BuildCompressionEstimates(long totalPixels, bool hasMipmaps)
     {
         double mipFactor = hasMipmaps ? 1.333333 : 1.0;
@@ -416,7 +536,9 @@ public sealed class AtlasQualityProfiler : IQualityProfiler
             Est(CompressionTarget.Bc7, "BC7 (Desktop / Console, 4x4)", 8.0, 0.72),
             Est(CompressionTarget.Astc4x4, "ASTC 4x4 (Mobile High-Fidelity)", 8.0, 0.74),
             Est(CompressionTarget.BasisUastcZstd, "BasisU KTX2 UASTC + Zstd (Universal)", 8.0, 0.34),
+            Est(CompressionTarget.Astc5x5, "ASTC 5x5 (Mobile High-Quality Sweet Spot)", 5.12, 0.76),
             Est(CompressionTarget.Astc6x6, "ASTC 6x6 (Mobile Balanced)", 3.56, 0.78),
+            Est(CompressionTarget.Astc8x8, "ASTC 8x8 (Mobile Compact)", 2.0, 0.80),
         ];
     }
 }

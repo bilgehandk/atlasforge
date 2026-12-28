@@ -2,6 +2,7 @@
 Id: 44ee8659-5502-0659-9a05-f8da8fe70fd7
 SerializedVersion: {Stride: 2.0.0.0}
 Type: Sprite2D
+ColorSpace: sRGB
 PremultiplyAlpha: false
 GenerateMipmaps: true
 Packing:
@@ -13,333 +14,389 @@ Sprites:
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 72.5000, Y: 61.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-72.50,-61.50)..(72.50,61.50)], BillboardRadius=95.07
     -   Source: !file atlasforge_0.png
         Name: fx_spark_47
         TextureRegion: {X: 164, Y: 4, Width: 147, Height: 109}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 73.5000, Y: 54.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-73.50,-54.50)..(73.50,54.50)], BillboardRadius=91.50
     -   Source: !file atlasforge_0.png
         Name: fx_spark_17
         TextureRegion: {X: 324, Y: 4, Width: 139, Height: 117}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 58.5000, Y: 69.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-58.50,-69.50)..(58.50,69.50)], BillboardRadius=90.84
     -   Source: !file atlasforge_0.png
         Name: shield_38
         TextureRegion: {X: 164, Y: 124, Width: 136, Height: 47}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 23.0000, Y: 148.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 80.00), LocalAABB=[(-23.00,12.00)..(24.00,148.00)], BillboardRadius=149.93
     -   Source: !file atlasforge_0.png
         Name: fx_spark_41
         TextureRegion: {X: 4, Y: 140, Width: 125, Height: 119}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 59.5000, Y: 62.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-59.50,-62.50)..(59.50,62.50)], BillboardRadius=86.29
     -   Source: !file atlasforge_0.png
         Name: shield_14
         TextureRegion: {X: 308, Y: 132, Width: 115, Height: 66}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 57.0000, Y: 82.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 49.00), LocalAABB=[(-57.00,16.00)..(58.00,82.00)], BillboardRadius=100.44
     -   Source: !file atlasforge_0.png
         Name: shield_44
         TextureRegion: {X: 436, Y: 132, Width: 69, Height: 117}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 34.0000, Y: 132.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 73.50), LocalAABB=[(-34.00,15.00)..(35.00,132.00)], BillboardRadius=136.56
     -   Source: !file atlasforge_0.png
         Name: shield_20
         TextureRegion: {X: 140, Y: 180, Width: 113, Height: 61}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 30.0000, Y: 116.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 59.50), LocalAABB=[(-30.00,3.00)..(31.00,116.00)], BillboardRadius=120.07
     -   Source: !file atlasforge_0.png
         Name: ui_badge_03
         TextureRegion: {X: 268, Y: 212, Width: 106, Height: 90}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 44.5000, Y: 52.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-44.50,-53.50)..(45.50,52.50)], BillboardRadius=70.23
     -   Source: !file atlasforge_0.png
         Name: ui_badge_03_anim_dup
         TextureRegion: {X: 268, Y: 212, Width: 106, Height: 90}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 44.5000, Y: 52.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-44.50,-53.50)..(45.50,52.50)], BillboardRadius=70.23
     -   Source: !file atlasforge_0.png
         Name: crystal_31
         TextureRegion: {X: 388, Y: 260, Width: 110, Height: 86}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 42.5000, Y: 54.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-42.50,-55.50)..(43.50,54.50)], BillboardRadius=70.52
     -   Source: !file atlasforge_0.png
         Name: crystal_37
         TextureRegion: {X: 140, Y: 252, Width: 106, Height: 88}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 52.5000, Y: 43.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-52.50,-44.50)..(53.50,43.50)], BillboardRadius=69.59
     -   Source: !file atlasforge_0.png
         Name: ui_badge_09
         TextureRegion: {X: 260, Y: 316, Width: 110, Height: 86}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 54.5000, Y: 42.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-54.50,-43.50)..(55.50,42.50)], BillboardRadius=70.52
     -   Source: !file atlasforge_0.png
         Name: ui_badge_45
         TextureRegion: {X: 380, Y: 356, Width: 112, Height: 84}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 41.5000, Y: 55.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-41.50,-56.50)..(42.50,55.50)], BillboardRadius=70.70
     -   Source: !file atlasforge_0.png
         Name: shield_02
         TextureRegion: {X: 4, Y: 268, Width: 105, Height: 73}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 36.0000, Y: 114.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 61.50), LocalAABB=[(-36.00,9.00)..(37.00,114.00)], BillboardRadius=119.85
     -   Source: !file atlasforge_0.png
         Name: shield_02_anim_dup
         TextureRegion: {X: 4, Y: 268, Width: 105, Height: 73}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 36.0000, Y: 114.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 61.50), LocalAABB=[(-36.00,9.00)..(37.00,114.00)], BillboardRadius=119.85
     -   Source: !file atlasforge_0.png
         Name: orb_24
         TextureRegion: {X: 124, Y: 348, Width: 109, Height: 49}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 24.0000, Y: 54.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-24.00,-55.00)..(25.00,54.00)], BillboardRadius=60.42
     -   Source: !file atlasforge_0.png
         Name: orb_42
         TextureRegion: {X: 4, Y: 356, Width: 111, Height: 47}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 55.0000, Y: 23.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-55.00,-24.00)..(56.00,23.00)], BillboardRadius=60.93
     -   Source: !file atlasforge_0.png
         Name: ui_badge_27
         TextureRegion: {X: 4, Y: 412, Width: 98, Height: 100}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 48.5000, Y: 49.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-48.50,-50.50)..(49.50,49.50)], BillboardRadius=70.71
     -   Source: !file atlasforge_0.png
         Name: crystal_13
         TextureRegion: {X: 116, Y: 412, Width: 98, Height: 96}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 48.5000, Y: 47.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-48.50,-48.50)..(49.50,47.50)], BillboardRadius=69.30
     -   Source: !file atlasforge_0.png
         Name: fx_spark_29
         TextureRegion: {X: 228, Y: 412, Width: 100, Height: 80}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 39.5000, Y: 49.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-39.50,-50.50)..(40.50,49.50)], BillboardRadius=64.73
     -   Source: !file atlasforge_0.png
         Name: shield_32
         TextureRegion: {X: 340, Y: 452, Width: 103, Height: 74}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 51.0000, Y: 84.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 47.00), LocalAABB=[(-51.00,10.00)..(52.00,84.00)], BillboardRadius=98.79
     -   Source: !file atlasforge_0.png
         Name: orb_06
         TextureRegion: {X: 228, Y: 500, Width: 97, Height: 63}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 31.0000, Y: 48.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-31.00,-49.00)..(32.00,48.00)], BillboardRadius=58.52
     -   Source: !file atlasforge_0.png
         Name: orb_06_anim_dup
         TextureRegion: {X: 228, Y: 500, Width: 97, Height: 63}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 31.0000, Y: 48.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-31.00,-49.00)..(32.00,48.00)], BillboardRadius=58.52
     -   Source: !file atlasforge_0.png
         Name: orb_18
         TextureRegion: {X: 116, Y: 516, Width: 103, Height: 55}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 51.0000, Y: 27.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-51.00,-28.00)..(52.00,27.00)], BillboardRadius=59.06
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_28
         TextureRegion: {X: 4, Y: 524, Width: 99, Height: 40}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 45.0000, Y: 18.0000}
+        # CullingBounds (Y-up px): CenterOffset=(4.50, -2.00), LocalAABB=[(-45.00,-22.00)..(54.00,18.00)], BillboardRadius=58.31
     -   Source: !file atlasforge_0.png
         Name: shield_08
         TextureRegion: {X: 4, Y: 572, Width: 95, Height: 85}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 47.0000, Y: 98.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 55.50), LocalAABB=[(-47.00,13.00)..(48.00,98.00)], BillboardRadius=109.12
     -   Source: !file atlasforge_0.png
         Name: shield_26
         TextureRegion: {X: 340, Y: 540, Width: 94, Height: 81}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 40.0000, Y: 100.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, 53.00), LocalAABB=[(-40.00,6.00)..(41.00,100.00)], BillboardRadius=108.08
     -   Source: !file atlasforge_0.png
         Name: fx_spark_11
         TextureRegion: {X: 228, Y: 572, Width: 89, Height: 75}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 44.5000, Y: 37.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-44.50,-37.50)..(44.50,37.50)], BillboardRadius=58.19
     -   Source: !file atlasforge_0.png
         Name: orb_30
         TextureRegion: {X: 108, Y: 580, Width: 89, Height: 69}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 34.0000, Y: 44.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-34.00,-45.00)..(35.00,44.00)], BillboardRadius=57.01
     -   Source: !file atlasforge_0.png
         Name: orb_36
         TextureRegion: {X: 332, Y: 636, Width: 91, Height: 69}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 45.0000, Y: 34.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-45.00,-35.00)..(46.00,34.00)], BillboardRadius=57.80
     -   Source: !file atlasforge_0.png
         Name: fx_spark_05
         TextureRegion: {X: 444, Y: 540, Width: 61, Height: 91}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 30.5000, Y: 45.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-30.50,-45.50)..(30.50,45.50)], BillboardRadius=54.78
     -   Source: !file atlasforge_0.png
         Name: fx_spark_05_anim_dup
         TextureRegion: {X: 444, Y: 540, Width: 61, Height: 91}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 30.5000, Y: 45.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-30.50,-45.50)..(30.50,45.50)], BillboardRadius=54.78
     -   Source: !file atlasforge_0.png
         Name: fx_spark_35
         TextureRegion: {X: 436, Y: 644, Width: 61, Height: 91}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 45.5000, Y: 30.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.00, 0.00), LocalAABB=[(-45.50,-30.50)..(45.50,30.50)], BillboardRadius=54.78
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_04
         TextureRegion: {X: 108, Y: 660, Width: 93, Height: 47}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 42.0000, Y: 21.0000}
+        # CullingBounds (Y-up px): CenterOffset=(4.50, -2.50), LocalAABB=[(-42.00,-26.00)..(51.00,21.00)], BillboardRadius=57.25
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_04_anim_dup
         TextureRegion: {X: 108, Y: 660, Width: 93, Height: 47}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 42.0000, Y: 21.0000}
+        # CullingBounds (Y-up px): CenterOffset=(4.50, -2.50), LocalAABB=[(-42.00,-26.00)..(51.00,21.00)], BillboardRadius=57.25
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_10
         TextureRegion: {X: 4, Y: 668, Width: 94, Height: 45}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 20.0000, Y: 42.0000}
+        # CullingBounds (Y-up px): CenterOffset=(2.50, -5.00), LocalAABB=[(-20.00,-52.00)..(25.00,42.00)], BillboardRadius=57.70
     -   Source: !file atlasforge_0.png
         Name: orb_12
         TextureRegion: {X: 212, Y: 660, Width: 83, Height: 75}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 41.0000, Y: 37.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-41.00,-38.00)..(42.00,37.00)], BillboardRadius=56.64
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_22
         TextureRegion: {X: 108, Y: 716, Width: 81, Height: 58}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 36.0000, Y: 26.0000}
+        # CullingBounds (Y-up px): CenterOffset=(4.50, -3.00), LocalAABB=[(-36.00,-32.00)..(45.00,26.00)], BillboardRadius=55.22
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_34
         TextureRegion: {X: 4, Y: 724, Width: 87, Height: 51}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 23.0000, Y: 39.0000}
+        # CullingBounds (Y-up px): CenterOffset=(2.50, -4.50), LocalAABB=[(-23.00,-48.00)..(28.00,39.00)], BillboardRadius=55.57
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_46
         TextureRegion: {X: 308, Y: 716, Width: 87, Height: 51}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 39.0000, Y: 23.0000}
+        # CullingBounds (Y-up px): CenterOffset=(4.50, -2.50), LocalAABB=[(-39.00,-28.00)..(48.00,23.00)], BillboardRadius=55.57
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_16
         TextureRegion: {X: 204, Y: 748, Width: 76, Height: 63}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 28.0000, Y: 34.0000}
+        # CullingBounds (Y-up px): CenterOffset=(3.50, -4.00), LocalAABB=[(-28.00,-42.00)..(35.00,34.00)], BillboardRadius=54.67
     -   Source: !file atlasforge_0.png
         Name: crystal_07
         TextureRegion: {X: 452, Y: 452, Width: 42, Height: 76}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 37.5000, Y: 20.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-37.50,-21.50)..(38.50,20.50)], BillboardRadius=44.10
     -   Source: !file atlasforge_0.png
         Name: crystal_07_anim_dup
         TextureRegion: {X: 452, Y: 452, Width: 42, Height: 76}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 37.5000, Y: 20.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-37.50,-21.50)..(38.50,20.50)], BillboardRadius=44.10
     -   Source: !file atlasforge_0.png
         Name: crystal_19
         TextureRegion: {X: 404, Y: 748, Width: 74, Height: 44}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 21.5000, Y: 36.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-21.50,-37.50)..(22.50,36.50)], BillboardRadius=43.73
     -   Source: !file atlasforge_0.png
         Name: ui_badge_21
         TextureRegion: {X: 292, Y: 780, Width: 76, Height: 44}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 37.5000, Y: 21.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-37.50,-22.50)..(38.50,21.50)], BillboardRadius=44.59
     -   Source: !file atlasforge_0.png
         Name: ui_badge_33
         TextureRegion: {X: 380, Y: 804, Width: 78, Height: 42}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 20.5000, Y: 38.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-20.50,-39.50)..(21.50,38.50)], BillboardRadius=44.97
     -   Source: !file atlasforge_0.png
         Name: pixel_tile_40
         TextureRegion: {X: 4, Y: 860, Width: 69, Height: 69}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 31.0000, Y: 31.0000}
+        # CullingBounds (Y-up px): CenterOffset=(3.50, -3.50), LocalAABB=[(-31.00,-38.00)..(38.00,31.00)], BillboardRadius=53.74
     -   Source: !file atlasforge_0.png
         Name: crystal_43
         TextureRegion: {X: 4, Y: 788, Width: 68, Height: 52}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 25.5000, Y: 33.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-25.50,-34.50)..(26.50,33.50)], BillboardRadius=43.50
     -   Source: !file atlasforge_0.png
         Name: ui_badge_15
         TextureRegion: {X: 4, Y: 940, Width: 56, Height: 66}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 27.5000, Y: 32.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-27.50,-33.50)..(28.50,32.50)], BillboardRadius=43.98
     -   Source: !file atlasforge_0.png
         Name: ui_badge_39
         TextureRegion: {X: 68, Y: 940, Width: 64, Height: 58}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 31.5000, Y: 28.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-31.50,-29.50)..(32.50,28.50)], BillboardRadius=43.89
     -   Source: !file atlasforge_0.png
         Name: crystal_01
         TextureRegion: {X: 140, Y: 788, Width: 56, Height: 62}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 27.5000, Y: 30.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-27.50,-31.50)..(28.50,30.50)], BillboardRadius=42.48
     -   Source: !file atlasforge_0.png
         Name: crystal_01_anim_dup
         TextureRegion: {X: 140, Y: 788, Width: 56, Height: 62}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 27.5000, Y: 30.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-27.50,-31.50)..(28.50,30.50)], BillboardRadius=42.48
     -   Source: !file atlasforge_0.png
         Name: crystal_25
         TextureRegion: {X: 84, Y: 860, Width: 54, Height: 64}
         Orientation: Rotated90
         CenterFromMiddle: false
         Center: {X: 31.5000, Y: 26.5000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-31.50,-27.50)..(32.50,26.50)], BillboardRadius=42.57
     -   Source: !file atlasforge_0.png
         Name: orb_00
         TextureRegion: {X: 84, Y: 788, Width: 41, Height: 41}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 20.0000, Y: 20.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-20.00,-21.00)..(21.00,20.00)], BillboardRadius=29.70
     -   Source: !file atlasforge_0.png
         Name: orb_00_anim_dup
         TextureRegion: {X: 84, Y: 788, Width: 41, Height: 41}
         Orientation: AsIs
         CenterFromMiddle: false
         Center: {X: 20.0000, Y: 20.0000}
+        # CullingBounds (Y-up px): CenterOffset=(0.50, -0.50), LocalAABB=[(-20.00,-21.00)..(21.00,20.00)], BillboardRadius=29.70

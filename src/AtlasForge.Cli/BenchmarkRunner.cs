@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using AtlasForge.Core.Abstractions;
@@ -118,10 +119,40 @@ public static class BenchmarkRunner
             profiler.Profile("Standard Engine (2px Transparent Pad)", engTransRes, 4),
             profiler.Profile("Standard Engine (2px Edge-Clamp)", engClampRes, 4),
             profiler.Profile("AtlasForge v1 (CPU JFA+1 Reference)", forgeJfaRes, 4),
-            profiler.Profile("AtlasForge v2 (Exact O(N) EDT + Block-4x4)", forge4Res, 4)
+            profiler.Profile("AtlasForge v3 (Exact O(N) EDT + Block-4x4)", forge4Res, 4)
         };
 
-        // === SUITE B: Mobile ASTC 6x6 Block Codec (3.56 bpp) ===
+        // === SUITE B: Mobile ASTC 5x5 Sweet Spot (5.12 bpp) ===
+        var forge5Opts = new AtlasOptions
+        {
+            AtlasName = "atlasforge_astc5",
+            MaxPageSize = 2048,
+            PowerOfTwo = false,
+            Padding = 4,
+            BlockSize = 5,
+            EnableTrimming = true,
+            EnableDeduplication = true,
+            EnablePolygonHulls = true,
+            AllowRotation = true,
+            EnableAlphaDilation = true,
+            PremultiplyAlpha = false,
+            MipLevels = 4,
+            MipFilter = MipFilter.Lanczos2,
+            IsolatedPerSpriteMipmaps = true,
+            LinearSpaceMipmaps = true
+        };
+
+        var forge5Res = edtPipeline.Build(corpus, forge5Opts);
+
+        var suite5x5 = new[]
+        {
+            profiler.Profile("Naive Atlas (0px pad, ASTC 5x5)", naiveRes, 5),
+            profiler.Profile("Standard Engine (2px Transparent, ASTC 5x5)", engTransRes, 5),
+            profiler.Profile("Standard Engine (2px Edge-Clamp, ASTC 5x5)", engClampRes, 5),
+            profiler.Profile("AtlasForge v3 (Exact EDT + Block-5x5)", forge5Res, 5)
+        };
+
+        // === SUITE C: Mobile ASTC 6x6 Block Codec (3.56 bpp) ===
         var forge6Opts = new AtlasOptions
         {
             AtlasName = "atlasforge_astc6",
@@ -148,23 +179,40 @@ public static class BenchmarkRunner
             profiler.Profile("Naive Atlas (0px pad, ASTC 6x6)", naiveRes, 6),
             profiler.Profile("Standard Engine (2px Transparent, ASTC 6x6)", engTransRes, 6),
             profiler.Profile("Standard Engine (2px Edge-Clamp, ASTC 6x6)", engClampRes, 6),
-            profiler.Profile("AtlasForge v2 (Exact EDT + Block-6x6)", forge6Res, 6)
+            profiler.Profile("AtlasForge v3 (Exact EDT + Block-6x6)", forge6Res, 6)
         };
 
         double edtSpeedup = forge4Res.BuildTimeMs > 0 ? Math.Round(forgeJfaRes.BuildTimeMs / forge4Res.BuildTimeMs, 2) : 1.0;
+
+        // Native KTX 2.0 container verification (uncompressed vs ZLIB supercompression)
+        byte[] ktx2Raw = Ktx2Codec.EncodePage(forge4Res.Pages[0], forge4Opts.PremultiplyAlpha, useZlibSupercompression: false);
+        byte[] ktx2Zlib = Ktx2Codec.EncodePage(forge4Res.Pages[0], forge4Opts.PremultiplyAlpha, useZlibSupercompression: true);
+        var ktx2Validation = Ktx2Validator.Validate(ktx2Zlib);
+        if (!ktx2Validation.IsValid)
+            throw new InvalidOperationException($"Generated benchmark KTX2 failed validation: {string.Join("; ", ktx2Validation.Errors)}");
 
         // Export JSON + Markdown benchmark reports
         var summary = new
         {
             generatedUtc = DateTime.UtcNow.ToString("O"),
+            schema = "atlasforge-benchmark/v3",
             corpusSpriteCount = corpus.Count,
             duplicateFramesInCorpus = 8,
             edtVsJfaSpeedupFactor = edtSpeedup,
+            ktx2Container = new
+            {
+                valid = ktx2Validation.IsValid,
+                mipLevels = forge4Res.Pages[0].MipChain.Count,
+                uncompressedBytes = ktx2Raw.Length,
+                zlibSupercompressedBytes = ktx2Zlib.Length,
+                zlibSavingsPercent = Math.Round((1.0 - (double)ktx2Zlib.Length / ktx2Raw.Length) * 100.0, 1)
+            },
             suite4x4,
+            suite5x5,
             suite6x6
         };
         File.WriteAllText(Path.Combine(docsAssetsDir, "benchmark-results.json"), JsonSerializer.Serialize(summary, JsonOptions));
-        File.WriteAllText(Path.Combine(docsAssetsDir, "benchmark-report.md"), BuildMarkdownReport(suite4x4, suite6x6, edtSpeedup));
+        File.WriteAllText(Path.Combine(docsAssetsDir, "benchmark-report.md"), BuildMarkdownReport(suite4x4, suite5x5, suite6x6, edtSpeedup, ktx2Raw.Length, ktx2Zlib.Length));
 
         // Save visual atlases (with GPU block grid + tight convex hull wireframe overlay on AtlasForge)
         PngCodec.Save(Path.Combine(docsAssetsDir, "atlas-naive.png"), RenderForDisplay(naiveRes.Pages[0], showBlockGrid: false, showHulls: false, gridStep: 16));
@@ -207,8 +255,10 @@ public static class BenchmarkRunner
         }
 
         PrintConsoleTable("SUITE A — 4x4 Block Codec (BC7 / ASTC 4x4 / BasisU UASTC)", suite4x4);
-        PrintConsoleTable("SUITE B — 6x6 Block Codec (Mobile ASTC 6x6 @ 3.56 bpp)", suite6x6);
+        PrintConsoleTable("SUITE B — 5x5 Block Codec (Mobile ASTC 5x5 Sweet Spot @ 5.12 bpp)", suite5x5);
+        PrintConsoleTable("SUITE C — 6x6 Block Codec (Mobile ASTC 6x6 @ 3.56 bpp)", suite6x6);
         Console.WriteLine($"Exact O(N) Voronoi EDT vs CPU JFA+1 Speedup: {edtSpeedup:F2}x ({forgeJfaRes.BuildTimeMs:F1} ms -> {forge4Res.BuildTimeMs:F1} ms)");
+        Console.WriteLine($"Native KTX 2.0 (4 mips): {ktx2Raw.Length / 1024.0:F1} KB raw -> {ktx2Zlib.Length / 1024.0:F1} KB ZLIB (-{(1.0 - (double)ktx2Zlib.Length / ktx2Raw.Length) * 100.0:F1}%), Validator: PASS");
     }
 
     private static AtlasPage FindPageWithSprite(AtlasBuildResult res, string spriteName) =>
@@ -457,29 +507,59 @@ public static class BenchmarkRunner
         return zoomed;
     }
 
-    private static string BuildMarkdownReport(QualityReport[] suite4, QualityReport[] suite6, double speedup)
+    private static string BuildMarkdownReport(
+        QualityReport[] suite4, QualityReport[] suite5, QualityReport[] suite6, double speedup, int ktx2RawBytes, int ktx2ZlibBytes)
     {
+        var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.AppendLine("# AtlasForge v2.0 Profiling Benchmark Report");
+        sb.AppendLine("# AtlasForge v3.0 Profiling Benchmark Report");
         sb.AppendLine();
-        sb.AppendLine($"- **Corpus:** 56 game sprites (48 unique across 6 archetypes + 8 duplicate animation frames)");
-        sb.AppendLine($"- **CPU Exact O(N) Voronoi EDT vs JFA+1 Speedup:** **{speedup:F2}x**");
+        sb.AppendLine("- **Corpus:** 56 game sprites (48 unique across 6 archetypes + 8 duplicate animation frames)");
+        sb.AppendLine(string.Format(inv, "- **CPU Exact O(N) Voronoi EDT vs JFA+1 Speedup:** **{0:F2}x**", speedup));
+        double savings = (1.0 - (double)ktx2ZlibBytes / ktx2RawBytes) * 100.0;
+        sb.AppendLine(string.Format(
+            inv,
+            "- **Native KTX 2.0 (4 isolated mip levels):** {0:F1} KB raw -> **{1:F1} KB** with ZLIB supercompression (**-{2:F1}%**)",
+            ktx2RawBytes / 1024.0,
+            ktx2ZlibBytes / 1024.0,
+            savings));
         sb.AppendLine();
-        AppendMdTable(sb, "## Suite A: 4x4 Block Codec (BC7 / ASTC 4x4 / BasisU KTX2 UASTC)", suite4);
+        AppendMdTable(sb, inv, "## Suite A: 4x4 Block Codec (BC7 / ASTC 4x4 / BasisU KTX2 UASTC)", suite4);
         sb.AppendLine();
-        AppendMdTable(sb, "## Suite B: 6x6 Block Codec (Mobile ASTC 6x6 @ 3.56 bpp)", suite6);
+        AppendMdTable(sb, inv, "## Suite B: 5x5 Block Codec (Mobile ASTC 5x5 Sweet Spot @ 5.12 bpp)", suite5);
+        sb.AppendLine();
+        AppendMdTable(sb, inv, "## Suite C: 6x6 Block Codec (Mobile ASTC 6x6 @ 3.56 bpp)", suite6);
         return sb.ToString();
     }
 
-    private static void AppendMdTable(StringBuilder sb, string heading, QualityReport[] reports)
+    private static void AppendMdTable(StringBuilder sb, CultureInfo inv, string heading, QualityReport[] reports)
     {
         sb.AppendLine(heading);
         sb.AppendLine();
-        sb.AppendLine("| Pipeline | Unique / Dup | Sprite Util % | Overdraw Saved % | PSNR (dB) | SSIM | Cross-Blks | Cross-MSE | Fringe MSE | Mip1 | Mip2 | Mip3 | Build (ms) |");
-        sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
+        sb.AppendLine("| Pipeline | Unique / Dup | Sprite Util % | Overdraw Saved % | PSNR (dB) | Worst-Blk | SSIM | X-Blks | DP-Risk | Fringe MSE | Mip1 | Mip2 | Mip3 | Build (ms) |");
+        sb.AppendLine("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
         foreach (var r in reports)
         {
-            sb.AppendLine($"| {r.PipelineName} | {r.UniqueSpritesPacked} / {r.DeduplicatedAliasCount} | {r.SpriteAreaUtilizationPercent:F1}% | {r.AverageOverdrawReductionPercent:F1}% | {r.BlockCompressedPsnrDb:F2} | {r.BlockCompressedSsim:F4} | {r.CrossContaminatedBlocks} | {r.CrossSpriteBlockBleedMse:F2} | {r.AlphaFringeHaloMse:F2} | {r.Mip1BleedMse:F2} | {r.Mip2BleedMse:F2} | {r.Mip3BleedMse:F2} | {r.BuildTimeMs:F1} |");
+            double worstPsnr = r.BlockDiagnostics?.WorstBlockPsnrDb ?? 0.0;
+            int dpRisk = r.BlockDiagnostics?.DualPlaneRiskBlockCount ?? 0;
+            sb.AppendLine(string.Format(
+                inv,
+                "| {0} | {1} / {2} | {3:F1}% | {4:F1}% | {5:F2} | {6:F1} | {7:F4} | {8} | {9} | {10:F2} | {11:F2} | {12:F2} | {13:F2} | {14:F1} |",
+                r.PipelineName,
+                r.UniqueSpritesPacked,
+                r.DeduplicatedAliasCount,
+                r.SpriteAreaUtilizationPercent,
+                r.AverageOverdrawReductionPercent,
+                r.BlockCompressedPsnrDb,
+                worstPsnr,
+                r.BlockCompressedSsim,
+                r.CrossContaminatedBlocks,
+                dpRisk,
+                r.AlphaFringeHaloMse,
+                r.Mip1BleedMse,
+                r.Mip2BleedMse,
+                r.Mip3BleedMse,
+                r.BuildTimeMs));
         }
     }
 

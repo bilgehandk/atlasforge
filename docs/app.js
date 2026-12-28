@@ -1,4 +1,4 @@
-// AtlasForge v2.1 — Mobile Nav + Live Benchmark Loader + Block-Aligned Hull & Dedupe Simulator
+// AtlasForge v3.0 — Mobile Nav + Tri-Suite Benchmark Loader (4x4 / 5x5 / 6x6) + Interactive Simulator
 (function () {
   // === 0. Mobile Collapsible Navbar ===
   const navToggle = document.getElementById('navToggle');
@@ -16,20 +16,26 @@
     });
   }
 
-  // === 1. Benchmark Suite Tabs & Live JSON Loading ===
+  // === 1. Tri-Suite Benchmark Tabs & Live JSON Loading ===
   let BENCH_DATA = {
     '4x4': [
-      { name: 'Naive Atlas (0px pad)', uniq: '56 / 0', util: '58.8%', ovr: '0.0%', psnr: 39.03, ssim: 0.9856, xblk: 1294, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 41.5 },
-      { name: 'Standard Engine (2px Transparent)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 39.12, ssim: 0.9866, xblk: 0, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 26.9 },
-      { name: 'Standard Engine (2px Edge-Clamp)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 39.28, ssim: 0.9884, xblk: 0, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.8 },
-      { name: 'AtlasForge v1 (CPU JFA+1 Ref)', uniq: '48 / 8', util: '62.2%', ovr: '11.4%', psnr: 42.13, ssim: 0.9964, xblk: 0, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 33.6 },
-      { name: 'AtlasForge v2 (Exact O(N) EDT)', uniq: '48 / 8', util: '62.2%', ovr: '11.4%', psnr: 42.13, ssim: 0.9964, xblk: 0, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 24.2, best: true }
+      { name: 'Naive Atlas (0px pad)', uniq: '56 / 0', util: '58.8%', psnr: 39.03, worst: 20.4, ssim: 0.9856, xblk: 1294, dpRisk: 103, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 47.8 },
+      { name: 'Standard Engine (2px Transparent)', uniq: '56 / 0', util: '70.2%', psnr: 39.12, worst: 20.3, ssim: 0.9866, xblk: 0, dpRisk: 53, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 27.6 },
+      { name: 'Standard Engine (2px Edge-Clamp)', uniq: '56 / 0', util: '70.2%', psnr: 39.28, worst: 12.1, ssim: 0.9884, xblk: 0, dpRisk: 65, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.3 },
+      { name: 'AtlasForge v1 (CPU JFA+1 Ref)', uniq: '48 / 8', util: '62.2%', psnr: 42.13, worst: 28.7, ssim: 0.9964, xblk: 0, dpRisk: 1, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 31.0 },
+      { name: 'AtlasForge v3 (Exact O(N) EDT + 4×4)', uniq: '48 / 8', util: '62.2%', psnr: 42.13, worst: 28.7, ssim: 0.9964, xblk: 0, dpRisk: 1, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 23.8, best: true }
+    ],
+    '5x5': [
+      { name: 'Naive Atlas (0px pad, ASTC 5×5)', uniq: '56 / 0', util: '58.8%', psnr: 36.70, worst: 16.4, ssim: 0.9786, xblk: 1193, dpRisk: 43, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 47.8 },
+      { name: 'Standard Engine (2px Transp, 5×5)', uniq: '56 / 0', util: '70.2%', psnr: 36.53, worst: 18.4, ssim: 0.9799, xblk: 0, dpRisk: 42, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 27.6 },
+      { name: 'Standard Engine (2px Clamp, 5×5)', uniq: '56 / 0', util: '70.2%', psnr: 36.39, worst: 11.3, ssim: 0.9821, xblk: 0, dpRisk: 92, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.3 },
+      { name: 'AtlasForge v3 (Exact EDT + 5×5)', uniq: '48 / 8', util: '54.5%', psnr: 40.07, worst: 27.9, ssim: 0.9916, xblk: 0, dpRisk: 16, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 16.4, best: true }
     ],
     '6x6': [
-      { name: 'Naive Atlas (0px pad)', uniq: '56 / 0', util: '58.8%', ovr: '0.0%', psnr: 34.94, ssim: 0.9716, xblk: 1023, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 41.5 },
-      { name: 'Standard Engine (2px Transparent)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 34.73, ssim: 0.9742, xblk: 141, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 26.9 },
-      { name: 'Standard Engine (2px Edge-Clamp)', uniq: '56 / 0', util: '70.2%', ovr: '0.0%', psnr: 34.41, ssim: 0.9758, xblk: 141, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.8 },
-      { name: 'AtlasForge v2 (Exact EDT + Block-6×6)', uniq: '48 / 8', util: '60.5%', ovr: '11.4%', psnr: 38.56, ssim: 0.9881, xblk: 0, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 22.7, best: true }
+      { name: 'Naive Atlas (0px pad, ASTC 6×6)', uniq: '56 / 0', util: '58.8%', psnr: 34.94, worst: 18.2, ssim: 0.9716, xblk: 1023, dpRisk: 67, fringe: 3934.05, mip1: 151.95, mip2: 479.12, mip3: 1239.49, ms: 47.8 },
+      { name: 'Standard Engine (2px Transp, 6×6)', uniq: '56 / 0', util: '70.2%', psnr: 34.73, worst: 12.0, ssim: 0.9742, xblk: 141, dpRisk: 63, fringe: 4068.73, mip1: 117.38, mip2: 171.81, mip3: 443.97, ms: 27.6 },
+      { name: 'Standard Engine (2px Clamp, 6×6)', uniq: '56 / 0', util: '70.2%', psnr: 34.41, worst: 10.8, ssim: 0.9758, xblk: 141, dpRisk: 133, fringe: 3367.46, mip1: 118.54, mip2: 175.73, mip3: 483.30, ms: 28.3 },
+      { name: 'AtlasForge v3 (Exact EDT + 6×6)', uniq: '48 / 8', util: '60.5%', psnr: 38.56, worst: 27.1, ssim: 0.9881, xblk: 0, dpRisk: 37, fringe: 0.26, mip1: 0.00, mip2: 0.00, mip3: 0.00, ms: 25.5, best: true }
     ]
   };
 
@@ -40,10 +46,11 @@
       name: r.PipelineName,
       uniq: `${r.UniqueSpritesPacked} / ${r.DeduplicatedAliasCount}`,
       util: `${Number(r.SpriteAreaUtilizationPercent).toFixed(1)}%`,
-      ovr: `${Number(r.AverageOverdrawReductionPercent).toFixed(1)}%`,
       psnr: Number(r.BlockCompressedPsnrDb),
+      worst: Number(r.BlockDiagnostics?.WorstBlockPsnrDb ?? 0),
       ssim: Number(r.BlockCompressedSsim),
       xblk: Number(r.CrossContaminatedBlocks),
+      dpRisk: Number(r.BlockDiagnostics?.DualPlaneRiskBlockCount ?? 0),
       fringe: Number(r.AlphaFringeHaloMse),
       mip1: Number(r.Mip1BleedMse),
       mip2: Number(r.Mip2BleedMse),
@@ -64,14 +71,13 @@
         <td>${r.best ? `<strong>${r.name}</strong>` : r.name}</td>
         <td>${r.uniq}</td>
         <td>${r.util}</td>
-        <td>${r.ovr}</td>
         <td><strong>${r.psnr.toFixed(2)}</strong></td>
+        <td><span class="pill ${r.worst >= 26 ? 'pill-good' : 'pill-bad'}">${r.worst.toFixed(1)}</span></td>
         <td>${r.ssim.toFixed(4)}</td>
         <td><span class="pill ${r.xblk === 0 ? 'pill-good' : 'pill-bad'}">${r.xblk}</span></td>
+        <td><span class="pill ${r.dpRisk <= 20 ? 'pill-good' : 'pill-warn'}">${r.dpRisk}</span></td>
         <td><span class="pill ${r.fringe < 1 ? 'pill-good' : 'pill-bad'}">${r.fringe.toFixed(2)}</span></td>
-        <td><span class="pill ${r.mip1 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip1.toFixed(2)}</span></td>
-        <td><span class="pill ${r.mip2 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip2.toFixed(2)}</span></td>
-        <td><span class="pill ${r.mip3 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip3.toFixed(2)}</span></td>
+        <td><span class="pill ${r.mip3 === 0 ? 'pill-good' : 'pill-bad'}">${r.mip1.toFixed(0)}/${r.mip2.toFixed(0)}/${r.mip3.toFixed(0)}</span></td>
         <td><strong>${r.ms.toFixed(1)}</strong></td>
       </tr>
     `).join('');
@@ -79,13 +85,13 @@
     const psnrChart = document.getElementById('psnrChart');
     const speedChart = document.getElementById('speedChart');
     if (psnrChart) {
-      const minP = suiteKey === '6x6' ? 32 : 37;
-      const maxP = suiteKey === '6x6' ? 40 : 43;
+      const minP = suiteKey === '6x6' ? 32 : (suiteKey === '5x5' ? 34 : 37);
+      const maxP = suiteKey === '6x6' ? 40 : (suiteKey === '5x5' ? 41.5 : 43);
       psnrChart.innerHTML = rows.map(r => {
         const pct = Math.max(8, Math.min(100, ((r.psnr - minP) / (maxP - minP)) * 100));
         const color = r.best ? 'linear-gradient(90deg,#34d399,#38bdf8)' : '#475569';
         return `<div class="bar-row">
-          <div class="bar-header"><span>${r.name}</span><strong>${r.psnr.toFixed(2)} dB</strong></div>
+          <div class="bar-header"><span>${r.name}</span><strong>${r.psnr.toFixed(2)} dB (min ${r.worst.toFixed(1)})</strong></div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div></div>
         </div>`;
       }).join('');
@@ -115,12 +121,14 @@
     });
   });
 
-  // Dynamically hydrate from generated benchmark-results.json when served over HTTP(S)
   fetch('assets/benchmark-results.json')
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
       if (data && Array.isArray(data.suite4x4) && Array.isArray(data.suite6x6)) {
         BENCH_DATA['4x4'] = data.suite4x4.map((row, idx) => mapReportRow(row, idx === data.suite4x4.length - 1));
+        if (Array.isArray(data.suite5x5)) {
+          BENCH_DATA['5x5'] = data.suite5x5.map((row, idx) => mapReportRow(row, idx === data.suite5x5.length - 1));
+        }
         BENCH_DATA['6x6'] = data.suite6x6.map((row, idx) => mapReportRow(row, idx === data.suite6x6.length - 1));
         renderBenchmarks(activeSuite);
       }
@@ -149,6 +157,7 @@
     bc7: { bpp: 8, block: 4 },
     astc4: { bpp: 8, block: 4 },
     uastc: { bpp: 8, block: 4 },
+    astc5: { bpp: 5.12, block: 5 },
     astc6: { bpp: 3.56, block: 6 },
     astc8: { bpp: 2.0, block: 8 }
   };

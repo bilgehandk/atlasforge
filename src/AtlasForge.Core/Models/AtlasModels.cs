@@ -8,12 +8,27 @@ public enum MipFilter
     Lanczos2
 }
 
+public enum AtlasColorSpace
+{
+    Srgb,
+    Linear
+}
+
+public enum AtlasChannelMode
+{
+    Auto,
+    Rgba,
+    LuminanceR8
+}
+
 public enum CompressionTarget
 {
     Rgba8Uncompressed,
     Bc7,
     Astc4x4,
+    Astc5x5,
     Astc6x6,
+    Astc8x8,
     BasisUastcZstd
 }
 
@@ -26,14 +41,26 @@ public readonly record struct IntRect(int X, int Y, int Width, int Height)
 
 public readonly record struct Vec2(float X, float Y);
 
+/// <summary>
+/// Single-source-of-truth pivot-relative culling bounds in Y-up sprite pixel space,
+/// eliminating off-center frustum culling pop-out for both standard and billboard sprites.
+/// </summary>
+public readonly record struct SpriteCullingBounds(
+    Vec2 CenterOffsetPixels,
+    Vec2 CenterOffsetNormalized,
+    Vec2 LocalMinPixels,
+    Vec2 LocalMaxPixels,
+    float BillboardRadiusPixels);
+
 public sealed class AtlasOptions
 {
     public string AtlasName { get; init; } = "atlas";
     public int MaxPageSize { get; init; } = 2048;
     public bool PowerOfTwo { get; init; } = true;
     public int Padding { get; init; } = 4;
+
     /// <summary>
-    /// GPU compression block size (4 for BC7/ASTC4x4/ETC2/UASTC, 6 for ASTC6x6, 8 for ASTC8x8, 1 to disable).
+    /// GPU compression block size (4 for BC7/ASTC4x4/ETC2/UASTC, 5 for ASTC5x5, 6 for ASTC6x6, 8 for ASTC8x8, 1 to disable).
     /// </summary>
     public int BlockSize { get; init; } = 4;
     public bool EnableTrimming { get; init; } = true;
@@ -49,6 +76,25 @@ public sealed class AtlasOptions
     public bool IsolatedPerSpriteMipmaps { get; init; } = true;
     public bool LinearSpaceMipmaps { get; init; } = true;
     public bool SimpleEdgeExtrudeFallback { get; init; } = false;
+
+    /// <summary>
+    /// Color transfer space of input and output atlas textures.
+    /// Use <see cref="AtlasColorSpace.Srgb"/> for albedo/UI color and <see cref="AtlasColorSpace.Linear"/>
+    /// for normal maps, roughness, metallic, height, SDF, or luminance masks.
+    /// </summary>
+    public AtlasColorSpace ColorSpace { get; init; } = AtlasColorSpace.Srgb;
+
+    /// <summary>
+    /// Controls whether KTX2 output packs 4-channel RGBA8 or single-channel R8_UNORM (with KTXswizzle=rrr1).
+    /// In <see cref="AtlasChannelMode.Auto"/>, pages whose sprites are all greyscale resolve to <see cref="AtlasChannelMode.LuminanceR8"/>.
+    /// </summary>
+    public AtlasChannelMode OutputChannels { get; init; } = AtlasChannelMode.Auto;
+
+    /// <summary>
+    /// True when mipmap and PMA stages must decode sRGB inputs to linear light and re-encode back to sRGB.
+    /// Linear data atlases are already linear and bypass sRGB transfer curves entirely.
+    /// </summary>
+    public bool UsesSrgbTransfer => ColorSpace == AtlasColorSpace.Srgb && LinearSpaceMipmaps;
 
     public void Validate()
     {
@@ -97,10 +143,15 @@ public sealed class AtlasOptions
     }
 }
 
-public sealed record SpriteInput(string Name, RgbaImage Image, Vec2 PivotNormalized)
+public sealed record SpriteInput(
+    string Name,
+    RgbaImage Image,
+    Vec2 PivotNormalized,
+    bool IsGreyscale = false,
+    ulong SpriteId = 0)
 {
     public SpriteInput(string name, RgbaImage image)
-        : this(name, image, new Vec2(0.5f, 0.5f))
+        : this(name, image, new Vec2(0.5f, 0.5f), false, 0)
     {
     }
 }
@@ -110,7 +161,9 @@ public sealed record SpriteAlias(
     int OriginalWidth,
     int OriginalHeight,
     IntRect TrimRect,
-    Vec2 PreservedPivotPixels);
+    Vec2 PreservedPivotPixels,
+    ulong SpriteId = 0,
+    SpriteCullingBounds? CullingBounds = null);
 
 public sealed record TrimmedSprite(
     string Name,
@@ -120,7 +173,9 @@ public sealed record TrimmedSprite(
     IntRect TrimRect,
     Vec2 PreservedPivotPixels,
     string ContentHash = "",
-    IReadOnlyList<SpriteAlias>? Aliases = null);
+    IReadOnlyList<SpriteAlias>? Aliases = null,
+    bool IsGreyscale = false,
+    ulong SpriteId = 0);
 
 public sealed record PolygonHullResult(
     IReadOnlyList<Vec2> Vertices,
@@ -139,7 +194,9 @@ public sealed record PackedSprite(
     Vec2 PreservedPivotPixels,
     Vec2 AtlasPivotPixels,
     IReadOnlyList<SpriteAlias> Aliases,
-    PolygonHullResult? PolygonHull = null);
+    PolygonHullResult? PolygonHull = null,
+    ulong SpriteId = 0,
+    SpriteCullingBounds? CullingBounds = null);
 
 public sealed record PackedPageLayout(
     int Width,
@@ -160,6 +217,8 @@ public sealed class AtlasPage
     public string WinningStrategy { get; init; } = "";
     public double SpriteAreaUtilizationPercent { get; init; }
     public double SlotAreaUtilizationPercent { get; init; }
+    public AtlasColorSpace ColorSpace { get; init; } = AtlasColorSpace.Srgb;
+    public AtlasChannelMode ResolvedChannelMode { get; init; } = AtlasChannelMode.Rgba;
 }
 
 public sealed record CompressionEstimate(
@@ -169,6 +228,12 @@ public sealed record CompressionEstimate(
     double VramMegabytes,
     double EstimatedDiskKilobytes,
     double BandwidthMbPerSecAt60Fps);
+
+public sealed record BlockDiagnostics(
+    double WorstBlockPsnrDb,
+    int HighErrorBlockCount,
+    int DualPlaneRiskBlockCount,
+    int EvaluatedBlockCount);
 
 public sealed record QualityReport(
     string PipelineName,
@@ -189,7 +254,8 @@ public sealed record QualityReport(
     double Mip1BleedMse,
     double Mip2BleedMse,
     double Mip3BleedMse,
-    IReadOnlyList<CompressionEstimate> CompressionEstimates);
+    IReadOnlyList<CompressionEstimate> CompressionEstimates,
+    BlockDiagnostics? BlockDiagnostics = null);
 
 public sealed record AtlasBuildResult(
     string AtlasName,

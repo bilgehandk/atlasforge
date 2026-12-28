@@ -1,6 +1,7 @@
 {
-  "schema": "atlasforge/v2",
+  "schema": "atlasforge/v3",
   "atlasName": "atlasforge",
+  "colorSpace": "srgb",
   "blockSize": 4,
   "effectiveAlignment": 8,
   "padding": 4,
@@ -13,6 +14,10 @@
     {
       "pageIndex": 0,
       "image": "atlasforge_0.png",
+      "ktx2": "atlasforge_0.ktx2",
+      "colorSpace": "srgb",
+      "channelMode": "rgba8",
+      "ktxSwizzle": null,
       "mipImages": [
         "atlasforge_0.png",
         "atlasforge_0_mip1.png",
@@ -26,13 +31,14 @@
       "spriteAreaUtilizationPercent": 62.25,
       "slotAreaUtilizationPercent": 80.85,
       "compressionCommands": {
-        "ktx2UastcZstd": "toktx --t2 --encode uastc --uastc_quality 3 --zcmp 18 --assign_oetf srgb atlasforge_0.ktx2 atlasforge_0.png",
+        "ktx2UastcZstd": "ktx create --format R8G8B8A8_SRGB --encode uastc --zstd 18 atlasforge_0.png atlasforge_0.ktx2",
         "basisuUastc": "basisu -uastc -uastc_level 3 -ktx2 -ktx2_zstd_level 18 -file atlasforge_0.png -output_file atlasforge_0.ktx2",
         "astc": "astcenc -cs atlasforge_0.png atlasforge_0.astc 4x4 -thorough",
         "bc7": "bc7enc -g atlasforge_0.png atlasforge_0.dds"
       },
       "sprites": [
         {
+          "spriteId": 24,
           "name": "fx_spark_23",
           "x": 4,
           "y": 4,
@@ -51,6 +57,17 @@
           "pivotY": 61.5,
           "atlasPivotX": 72.5,
           "atlasPivotY": 61.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -72.5,
+            "localMinY": -61.5,
+            "localMaxX": 72.5,
+            "localMaxY": 61.5,
+            "billboardRadius": 95.071
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -73,6 +90,7 @@
           "aliases": []
         },
         {
+          "spriteId": 48,
           "name": "fx_spark_47",
           "x": 164,
           "y": 4,
@@ -91,6 +109,17 @@
           "pivotY": 54.5,
           "atlasPivotX": 73.5,
           "atlasPivotY": 54.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -73.5,
+            "localMinY": -54.5,
+            "localMaxX": 73.5,
+            "localMaxY": 54.5,
+            "billboardRadius": 91.5014
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -113,6 +142,7 @@
           "aliases": []
         },
         {
+          "spriteId": 18,
           "name": "fx_spark_17",
           "x": 324,
           "y": 4,
@@ -131,6 +161,17 @@
           "pivotY": 69.5,
           "atlasPivotX": 69.5,
           "atlasPivotY": 58.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -58.5,
+            "localMinY": -69.5,
+            "localMaxX": 58.5,
+            "localMaxY": 69.5,
+            "billboardRadius": 90.8433
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -153,6 +194,7 @@
           "aliases": []
         },
         {
+          "spriteId": 39,
           "name": "shield_38",
           "x": 164,
           "y": 124,
@@ -171,6 +213,17 @@
           "pivotY": 148,
           "atlasPivotX": -12,
           "atlasPivotY": 23,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 80,
+            "centerOffsetNormX": 0.010638,
+            "centerOffsetNormY": 0.588235,
+            "localMinX": -23,
+            "localMinY": 12,
+            "localMaxX": 24,
+            "localMaxY": 148,
+            "billboardRadius": 149.9333
+          },
           "overdrawReductionPercent": 1.09,
           "polygonHull": [
             {
@@ -209,6 +262,7 @@
           "aliases": []
         },
         {
+          "spriteId": 42,
           "name": "fx_spark_41",
           "x": 4,
           "y": 140,
@@ -227,6 +281,17 @@
           "pivotY": 62.5,
           "atlasPivotX": 62.5,
           "atlasPivotY": 59.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -59.5,
+            "localMinY": -62.5,
+            "localMaxX": 59.5,
+            "localMaxY": 62.5,
+            "billboardRadius": 86.2931
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -249,6 +314,7 @@
           "aliases": []
         },
         {
+          "spriteId": 15,
           "name": "shield_14",
           "x": 308,
           "y": 132,
@@ -267,6 +333,17 @@
           "pivotY": 82,
           "atlasPivotX": 57,
           "atlasPivotY": 82,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 49,
+            "centerOffsetNormX": 0.004348,
+            "centerOffsetNormY": 0.742424,
+            "localMinX": -57,
+            "localMinY": 16,
+            "localMaxX": 58,
+            "localMaxY": 82,
+            "billboardRadius": 100.439
+          },
           "overdrawReductionPercent": 1.17,
           "polygonHull": [
             {
@@ -305,6 +382,7 @@
           "aliases": []
         },
         {
+          "spriteId": 45,
           "name": "shield_44",
           "x": 436,
           "y": 132,
@@ -323,6 +401,17 @@
           "pivotY": 132,
           "atlasPivotX": 34,
           "atlasPivotY": 132,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 73.5,
+            "centerOffsetNormX": 0.007246,
+            "centerOffsetNormY": 0.628205,
+            "localMinX": -34,
+            "localMinY": 15,
+            "localMaxX": 35,
+            "localMaxY": 132,
+            "billboardRadius": 136.5613
+          },
           "overdrawReductionPercent": 1.25,
           "polygonHull": [
             {
@@ -361,6 +450,7 @@
           "aliases": []
         },
         {
+          "spriteId": 21,
           "name": "shield_20",
           "x": 140,
           "y": 180,
@@ -379,6 +469,17 @@
           "pivotY": 116,
           "atlasPivotX": -3,
           "atlasPivotY": 30,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 59.5,
+            "centerOffsetNormX": 0.008197,
+            "centerOffsetNormY": 0.526549,
+            "localMinX": -30,
+            "localMinY": 3,
+            "localMaxX": 31,
+            "localMaxY": 116,
+            "billboardRadius": 120.0708
+          },
           "overdrawReductionPercent": 1.29,
           "polygonHull": [
             {
@@ -417,6 +518,7 @@
           "aliases": []
         },
         {
+          "spriteId": 4,
           "name": "ui_badge_03",
           "x": 268,
           "y": 212,
@@ -435,6 +537,17 @@
           "pivotY": 52.5,
           "atlasPivotX": 53.5,
           "atlasPivotY": 44.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.005556,
+            "centerOffsetNormY": -0.004717,
+            "localMinX": -44.5,
+            "localMinY": -53.5,
+            "localMaxX": 45.5,
+            "localMaxY": 52.5,
+            "billboardRadius": 70.2318
+          },
           "overdrawReductionPercent": 4.72,
           "polygonHull": [
             {
@@ -472,17 +585,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 52,
               "name": "ui_badge_03_anim_dup",
               "originalWidth": 125,
               "originalHeight": 143,
               "trimX": 18,
               "trimY": 19,
               "pivotX": 44.5,
-              "pivotY": 52.5
+              "pivotY": 52.5,
+              "cullingBounds": {
+                "centerOffsetX": 0.5,
+                "centerOffsetY": -0.5,
+                "centerOffsetNormX": 0.005556,
+                "centerOffsetNormY": -0.004717,
+                "localMinX": -44.5,
+                "localMinY": -53.5,
+                "localMaxX": 45.5,
+                "localMaxY": 52.5,
+                "billboardRadius": 70.2318
+              }
             }
           ]
         },
         {
+          "spriteId": 32,
           "name": "crystal_31",
           "x": 388,
           "y": 260,
@@ -501,6 +627,17 @@
           "pivotY": 54.5,
           "atlasPivotX": 55.5,
           "atlasPivotY": 42.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.005814,
+            "centerOffsetNormY": -0.004545,
+            "localMinX": -42.5,
+            "localMinY": -55.5,
+            "localMaxX": 43.5,
+            "localMaxY": 54.5,
+            "billboardRadius": 70.516
+          },
           "overdrawReductionPercent": 47.95,
           "polygonHull": [
             {
@@ -539,6 +676,7 @@
           "aliases": []
         },
         {
+          "spriteId": 38,
           "name": "crystal_37",
           "x": 140,
           "y": 252,
@@ -557,6 +695,17 @@
           "pivotY": 43.5,
           "atlasPivotX": 52.5,
           "atlasPivotY": 43.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.004717,
+            "centerOffsetNormY": -0.005682,
+            "localMinX": -52.5,
+            "localMinY": -44.5,
+            "localMaxX": 53.5,
+            "localMaxY": 43.5,
+            "billboardRadius": 69.5881
+          },
           "overdrawReductionPercent": 46.67,
           "polygonHull": [
             {
@@ -595,6 +744,7 @@
           "aliases": []
         },
         {
+          "spriteId": 10,
           "name": "ui_badge_09",
           "x": 260,
           "y": 316,
@@ -613,6 +763,17 @@
           "pivotY": 42.5,
           "atlasPivotX": 54.5,
           "atlasPivotY": 42.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.004545,
+            "centerOffsetNormY": -0.005814,
+            "localMinX": -54.5,
+            "localMinY": -43.5,
+            "localMaxX": 55.5,
+            "localMaxY": 42.5,
+            "billboardRadius": 70.516
+          },
           "overdrawReductionPercent": 4.76,
           "polygonHull": [
             {
@@ -651,6 +812,7 @@
           "aliases": []
         },
         {
+          "spriteId": 46,
           "name": "ui_badge_45",
           "x": 380,
           "y": 356,
@@ -669,6 +831,17 @@
           "pivotY": 55.5,
           "atlasPivotX": 56.5,
           "atlasPivotY": 41.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.005952,
+            "centerOffsetNormY": -0.004464,
+            "localMinX": -41.5,
+            "localMinY": -56.5,
+            "localMaxX": 42.5,
+            "localMaxY": 55.5,
+            "billboardRadius": 70.7001
+          },
           "overdrawReductionPercent": 4.78,
           "polygonHull": [
             {
@@ -707,6 +880,7 @@
           "aliases": []
         },
         {
+          "spriteId": 3,
           "name": "shield_02",
           "x": 4,
           "y": 268,
@@ -725,6 +899,17 @@
           "pivotY": 114,
           "atlasPivotX": -9,
           "atlasPivotY": 36,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 61.5,
+            "centerOffsetNormX": 0.006849,
+            "centerOffsetNormY": 0.585714,
+            "localMinX": -36,
+            "localMinY": 9,
+            "localMaxX": 37,
+            "localMaxY": 114,
+            "billboardRadius": 119.8541
+          },
           "overdrawReductionPercent": 1.36,
           "polygonHull": [
             {
@@ -762,17 +947,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 51,
               "name": "shield_02_anim_dup",
               "originalWidth": 102,
               "originalHeight": 114,
               "trimX": 15,
               "trimY": 0,
               "pivotX": 36,
-              "pivotY": 114
+              "pivotY": 114,
+              "cullingBounds": {
+                "centerOffsetX": 0.5,
+                "centerOffsetY": 61.5,
+                "centerOffsetNormX": 0.006849,
+                "centerOffsetNormY": 0.585714,
+                "localMinX": -36,
+                "localMinY": 9,
+                "localMaxX": 37,
+                "localMaxY": 114,
+                "billboardRadius": 119.8541
+              }
             }
           ]
         },
         {
+          "spriteId": 25,
           "name": "orb_24",
           "x": 124,
           "y": 348,
@@ -791,6 +989,17 @@
           "pivotY": 54,
           "atlasPivotX": 55,
           "atlasPivotY": 24,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.010204,
+            "centerOffsetNormY": -0.004587,
+            "localMinX": -24,
+            "localMinY": -55,
+            "localMaxX": 25,
+            "localMaxY": 54,
+            "billboardRadius": 60.4152
+          },
           "overdrawReductionPercent": 15.29,
           "polygonHull": [
             {
@@ -829,6 +1038,7 @@
           "aliases": []
         },
         {
+          "spriteId": 43,
           "name": "orb_42",
           "x": 4,
           "y": 356,
@@ -847,6 +1057,17 @@
           "pivotY": 23,
           "atlasPivotX": 55,
           "atlasPivotY": 23,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.004505,
+            "centerOffsetNormY": -0.010638,
+            "localMinX": -55,
+            "localMinY": -24,
+            "localMaxX": 56,
+            "localMaxY": 23,
+            "billboardRadius": 60.9262
+          },
           "overdrawReductionPercent": 13.84,
           "polygonHull": [
             {
@@ -885,6 +1106,7 @@
           "aliases": []
         },
         {
+          "spriteId": 28,
           "name": "ui_badge_27",
           "x": 4,
           "y": 412,
@@ -903,6 +1125,17 @@
           "pivotY": 49.5,
           "atlasPivotX": 48.5,
           "atlasPivotY": 49.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.005102,
+            "centerOffsetNormY": -0.005,
+            "localMinX": -48.5,
+            "localMinY": -50.5,
+            "localMaxX": 49.5,
+            "localMaxY": 49.5,
+            "billboardRadius": 70.7142
+          },
           "overdrawReductionPercent": 5.22,
           "polygonHull": [
             {
@@ -941,6 +1174,7 @@
           "aliases": []
         },
         {
+          "spriteId": 14,
           "name": "crystal_13",
           "x": 116,
           "y": 412,
@@ -959,6 +1193,17 @@
           "pivotY": 47.5,
           "atlasPivotX": 48.5,
           "atlasPivotY": 47.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.005102,
+            "centerOffsetNormY": -0.005208,
+            "localMinX": -48.5,
+            "localMinY": -48.5,
+            "localMaxX": 49.5,
+            "localMaxY": 47.5,
+            "billboardRadius": 69.3001
+          },
           "overdrawReductionPercent": 46.96,
           "polygonHull": [
             {
@@ -997,6 +1242,7 @@
           "aliases": []
         },
         {
+          "spriteId": 30,
           "name": "fx_spark_29",
           "x": 228,
           "y": 412,
@@ -1015,6 +1261,17 @@
           "pivotY": 49.5,
           "atlasPivotX": 50.5,
           "atlasPivotY": 39.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.00625,
+            "centerOffsetNormY": -0.005,
+            "localMinX": -39.5,
+            "localMinY": -50.5,
+            "localMaxX": 40.5,
+            "localMaxY": 49.5,
+            "billboardRadius": 64.7341
+          },
           "overdrawReductionPercent": 0.4,
           "polygonHull": [
             {
@@ -1053,6 +1310,7 @@
           "aliases": []
         },
         {
+          "spriteId": 33,
           "name": "shield_32",
           "x": 340,
           "y": 452,
@@ -1071,6 +1329,17 @@
           "pivotY": 84,
           "atlasPivotX": 51,
           "atlasPivotY": 84,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 47,
+            "centerOffsetNormX": 0.004854,
+            "centerOffsetNormY": 0.635135,
+            "localMinX": -51,
+            "localMinY": 10,
+            "localMaxX": 52,
+            "localMaxY": 84,
+            "billboardRadius": 98.7927
+          },
           "overdrawReductionPercent": 1.02,
           "polygonHull": [
             {
@@ -1109,6 +1378,7 @@
           "aliases": []
         },
         {
+          "spriteId": 7,
           "name": "orb_06",
           "x": 228,
           "y": 500,
@@ -1127,6 +1397,17 @@
           "pivotY": 48,
           "atlasPivotX": 49,
           "atlasPivotY": 31,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.007937,
+            "centerOffsetNormY": -0.005155,
+            "localMinX": -31,
+            "localMinY": -49,
+            "localMaxX": 32,
+            "localMaxY": 48,
+            "billboardRadius": 58.5235
+          },
           "overdrawReductionPercent": 16.76,
           "polygonHull": [
             {
@@ -1164,17 +1445,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 55,
               "name": "orb_06_anim_dup",
               "originalWidth": 84,
               "originalHeight": 120,
               "trimX": 11,
               "trimY": 12,
               "pivotX": 31,
-              "pivotY": 48
+              "pivotY": 48,
+              "cullingBounds": {
+                "centerOffsetX": 0.5,
+                "centerOffsetY": -0.5,
+                "centerOffsetNormX": 0.007937,
+                "centerOffsetNormY": -0.005155,
+                "localMinX": -31,
+                "localMinY": -49,
+                "localMaxX": 32,
+                "localMaxY": 48,
+                "billboardRadius": 58.5235
+              }
             }
           ]
         },
         {
+          "spriteId": 19,
           "name": "orb_18",
           "x": 116,
           "y": 516,
@@ -1193,6 +1487,17 @@
           "pivotY": 27,
           "atlasPivotX": 51,
           "atlasPivotY": 27,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.004854,
+            "centerOffsetNormY": -0.009091,
+            "localMinX": -51,
+            "localMinY": -28,
+            "localMaxX": 52,
+            "localMaxY": 27,
+            "billboardRadius": 59.0593
+          },
           "overdrawReductionPercent": 14.12,
           "polygonHull": [
             {
@@ -1231,6 +1536,7 @@
           "aliases": []
         },
         {
+          "spriteId": 29,
           "name": "pixel_tile_28",
           "x": 4,
           "y": 524,
@@ -1249,6 +1555,17 @@
           "pivotY": 18,
           "atlasPivotX": 45,
           "atlasPivotY": 18,
+          "cullingBounds": {
+            "centerOffsetX": 4.5,
+            "centerOffsetY": -2,
+            "centerOffsetNormX": 0.045455,
+            "centerOffsetNormY": -0.05,
+            "localMinX": -45,
+            "localMinY": -22,
+            "localMaxX": 54,
+            "localMaxY": 18,
+            "billboardRadius": 58.3095
+          },
           "overdrawReductionPercent": 1.82,
           "polygonHull": [
             {
@@ -1287,6 +1604,7 @@
           "aliases": []
         },
         {
+          "spriteId": 9,
           "name": "shield_08",
           "x": 4,
           "y": 572,
@@ -1305,6 +1623,17 @@
           "pivotY": 98,
           "atlasPivotX": 47,
           "atlasPivotY": 98,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 55.5,
+            "centerOffsetNormX": 0.005263,
+            "centerOffsetNormY": 0.652941,
+            "localMinX": -47,
+            "localMinY": 13,
+            "localMaxX": 48,
+            "localMaxY": 98,
+            "billboardRadius": 109.1238
+          },
           "overdrawReductionPercent": 0.9,
           "polygonHull": [
             {
@@ -1343,6 +1672,7 @@
           "aliases": []
         },
         {
+          "spriteId": 27,
           "name": "shield_26",
           "x": 340,
           "y": 540,
@@ -1361,6 +1691,17 @@
           "pivotY": 100,
           "atlasPivotX": -6,
           "atlasPivotY": 40,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": 53,
+            "centerOffsetNormX": 0.006173,
+            "centerOffsetNormY": 0.56383,
+            "localMinX": -40,
+            "localMinY": 6,
+            "localMaxX": 41,
+            "localMaxY": 100,
+            "billboardRadius": 108.0787
+          },
           "overdrawReductionPercent": 1.54,
           "polygonHull": [
             {
@@ -1399,6 +1740,7 @@
           "aliases": []
         },
         {
+          "spriteId": 12,
           "name": "fx_spark_11",
           "x": 228,
           "y": 572,
@@ -1417,6 +1759,17 @@
           "pivotY": 37.5,
           "atlasPivotX": 44.5,
           "atlasPivotY": 37.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -44.5,
+            "localMinY": -37.5,
+            "localMaxX": 44.5,
+            "localMaxY": 37.5,
+            "billboardRadius": 58.1936
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -1439,6 +1792,7 @@
           "aliases": []
         },
         {
+          "spriteId": 31,
           "name": "orb_30",
           "x": 108,
           "y": 580,
@@ -1457,6 +1811,17 @@
           "pivotY": 44,
           "atlasPivotX": 45,
           "atlasPivotY": 34,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.007246,
+            "centerOffsetNormY": -0.005618,
+            "localMinX": -34,
+            "localMinY": -45,
+            "localMaxX": 35,
+            "localMaxY": 44,
+            "billboardRadius": 57.0088
+          },
           "overdrawReductionPercent": 15.76,
           "polygonHull": [
             {
@@ -1495,6 +1860,7 @@
           "aliases": []
         },
         {
+          "spriteId": 37,
           "name": "orb_36",
           "x": 332,
           "y": 636,
@@ -1513,6 +1879,17 @@
           "pivotY": 34,
           "atlasPivotX": 45,
           "atlasPivotY": 34,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.005495,
+            "centerOffsetNormY": -0.007246,
+            "localMinX": -45,
+            "localMinY": -35,
+            "localMaxX": 46,
+            "localMaxY": 34,
+            "billboardRadius": 57.8014
+          },
           "overdrawReductionPercent": 16.85,
           "polygonHull": [
             {
@@ -1551,6 +1928,7 @@
           "aliases": []
         },
         {
+          "spriteId": 6,
           "name": "fx_spark_05",
           "x": 444,
           "y": 540,
@@ -1569,6 +1947,17 @@
           "pivotY": 45.5,
           "atlasPivotX": 30.5,
           "atlasPivotY": 45.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -30.5,
+            "localMinY": -45.5,
+            "localMaxX": 30.5,
+            "localMaxY": 45.5,
+            "billboardRadius": 54.7768
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -1590,17 +1979,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 54,
               "name": "fx_spark_05_anim_dup",
               "originalWidth": 61,
               "originalHeight": 91,
               "trimX": 0,
               "trimY": 0,
               "pivotX": 30.5,
-              "pivotY": 45.5
+              "pivotY": 45.5,
+              "cullingBounds": {
+                "centerOffsetX": 0,
+                "centerOffsetY": 0,
+                "centerOffsetNormX": 0,
+                "centerOffsetNormY": 0,
+                "localMinX": -30.5,
+                "localMinY": -45.5,
+                "localMaxX": 30.5,
+                "localMaxY": 45.5,
+                "billboardRadius": 54.7768
+              }
             }
           ]
         },
         {
+          "spriteId": 36,
           "name": "fx_spark_35",
           "x": 436,
           "y": 644,
@@ -1619,6 +2021,17 @@
           "pivotY": 30.5,
           "atlasPivotX": 30.5,
           "atlasPivotY": 45.5,
+          "cullingBounds": {
+            "centerOffsetX": 0,
+            "centerOffsetY": 0,
+            "centerOffsetNormX": 0,
+            "centerOffsetNormY": 0,
+            "localMinX": -45.5,
+            "localMinY": -30.5,
+            "localMaxX": 45.5,
+            "localMaxY": 30.5,
+            "billboardRadius": 54.7768
+          },
           "overdrawReductionPercent": 0,
           "polygonHull": [
             {
@@ -1641,6 +2054,7 @@
           "aliases": []
         },
         {
+          "spriteId": 5,
           "name": "pixel_tile_04",
           "x": 108,
           "y": 660,
@@ -1659,6 +2073,17 @@
           "pivotY": 21,
           "atlasPivotX": 42,
           "atlasPivotY": 21,
+          "cullingBounds": {
+            "centerOffsetX": 4.5,
+            "centerOffsetY": -2.5,
+            "centerOffsetNormX": 0.048387,
+            "centerOffsetNormY": -0.053191,
+            "localMinX": -42,
+            "localMinY": -26,
+            "localMaxX": 51,
+            "localMaxY": 21,
+            "billboardRadius": 57.2451
+          },
           "overdrawReductionPercent": 2.06,
           "polygonHull": [
             {
@@ -1696,17 +2121,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 53,
               "name": "pixel_tile_04_anim_dup",
               "originalWidth": 148,
               "originalHeight": 92,
               "trimX": 32,
               "trimY": 25,
               "pivotX": 42,
-              "pivotY": 21
+              "pivotY": 21,
+              "cullingBounds": {
+                "centerOffsetX": 4.5,
+                "centerOffsetY": -2.5,
+                "centerOffsetNormX": 0.048387,
+                "centerOffsetNormY": -0.053191,
+                "localMinX": -42,
+                "localMinY": -26,
+                "localMaxX": 51,
+                "localMaxY": 21,
+                "billboardRadius": 57.2451
+              }
             }
           ]
         },
         {
+          "spriteId": 11,
           "name": "pixel_tile_10",
           "x": 4,
           "y": 668,
@@ -1725,6 +2163,17 @@
           "pivotY": 42,
           "atlasPivotX": 52,
           "atlasPivotY": 20,
+          "cullingBounds": {
+            "centerOffsetX": 2.5,
+            "centerOffsetY": -5,
+            "centerOffsetNormX": 0.055556,
+            "centerOffsetNormY": -0.053191,
+            "localMinX": -20,
+            "localMinY": -52,
+            "localMaxX": 25,
+            "localMaxY": 42,
+            "billboardRadius": 57.6975
+          },
           "overdrawReductionPercent": 1.61,
           "polygonHull": [
             {
@@ -1763,6 +2212,7 @@
           "aliases": []
         },
         {
+          "spriteId": 13,
           "name": "orb_12",
           "x": 212,
           "y": 660,
@@ -1781,6 +2231,17 @@
           "pivotY": 37,
           "atlasPivotX": 41,
           "atlasPivotY": 37,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.006024,
+            "centerOffsetNormY": -0.006667,
+            "localMinX": -41,
+            "localMinY": -38,
+            "localMaxX": 42,
+            "localMaxY": 37,
+            "billboardRadius": 56.6392
+          },
           "overdrawReductionPercent": 15.36,
           "polygonHull": [
             {
@@ -1819,6 +2280,7 @@
           "aliases": []
         },
         {
+          "spriteId": 23,
           "name": "pixel_tile_22",
           "x": 108,
           "y": 716,
@@ -1837,6 +2299,17 @@
           "pivotY": 26,
           "atlasPivotX": 36,
           "atlasPivotY": 26,
+          "cullingBounds": {
+            "centerOffsetX": 4.5,
+            "centerOffsetY": -3,
+            "centerOffsetNormX": 0.055556,
+            "centerOffsetNormY": -0.051724,
+            "localMinX": -36,
+            "localMinY": -32,
+            "localMaxX": 45,
+            "localMaxY": 26,
+            "billboardRadius": 55.2178
+          },
           "overdrawReductionPercent": 1.6,
           "polygonHull": [
             {
@@ -1875,6 +2348,7 @@
           "aliases": []
         },
         {
+          "spriteId": 35,
           "name": "pixel_tile_34",
           "x": 4,
           "y": 724,
@@ -1893,6 +2367,17 @@
           "pivotY": 39,
           "atlasPivotX": 48,
           "atlasPivotY": 23,
+          "cullingBounds": {
+            "centerOffsetX": 2.5,
+            "centerOffsetY": -4.5,
+            "centerOffsetNormX": 0.04902,
+            "centerOffsetNormY": -0.051724,
+            "localMinX": -23,
+            "localMinY": -48,
+            "localMaxX": 28,
+            "localMaxY": 39,
+            "billboardRadius": 55.5698
+          },
           "overdrawReductionPercent": 1.62,
           "polygonHull": [
             {
@@ -1931,6 +2416,7 @@
           "aliases": []
         },
         {
+          "spriteId": 47,
           "name": "pixel_tile_46",
           "x": 308,
           "y": 716,
@@ -1949,6 +2435,17 @@
           "pivotY": 23,
           "atlasPivotX": 39,
           "atlasPivotY": 23,
+          "cullingBounds": {
+            "centerOffsetX": 4.5,
+            "centerOffsetY": -2.5,
+            "centerOffsetNormX": 0.051724,
+            "centerOffsetNormY": -0.04902,
+            "localMinX": -39,
+            "localMinY": -28,
+            "localMaxX": 48,
+            "localMaxY": 23,
+            "billboardRadius": 55.5698
+          },
           "overdrawReductionPercent": 1.62,
           "polygonHull": [
             {
@@ -1987,6 +2484,7 @@
           "aliases": []
         },
         {
+          "spriteId": 17,
           "name": "pixel_tile_16",
           "x": 204,
           "y": 748,
@@ -2005,6 +2503,17 @@
           "pivotY": 34,
           "atlasPivotX": 42,
           "atlasPivotY": 28,
+          "cullingBounds": {
+            "centerOffsetX": 3.5,
+            "centerOffsetY": -4,
+            "centerOffsetNormX": 0.055556,
+            "centerOffsetNormY": -0.052632,
+            "localMinX": -28,
+            "localMinY": -42,
+            "localMaxX": 35,
+            "localMaxY": 34,
+            "billboardRadius": 54.6717
+          },
           "overdrawReductionPercent": 1.75,
           "polygonHull": [
             {
@@ -2043,6 +2552,7 @@
           "aliases": []
         },
         {
+          "spriteId": 8,
           "name": "crystal_07",
           "x": 452,
           "y": 452,
@@ -2061,6 +2571,17 @@
           "pivotY": 20.5,
           "atlasPivotX": 21.5,
           "atlasPivotY": 37.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.006579,
+            "centerOffsetNormY": -0.011905,
+            "localMinX": -37.5,
+            "localMinY": -21.5,
+            "localMaxX": 38.5,
+            "localMaxY": 20.5,
+            "billboardRadius": 44.0965
+          },
           "overdrawReductionPercent": 44.42,
           "polygonHull": [
             {
@@ -2098,17 +2619,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 56,
               "name": "crystal_07_anim_dup",
               "originalWidth": 107,
               "originalHeight": 69,
               "trimX": 16,
               "trimY": 14,
               "pivotX": 37.5,
-              "pivotY": 20.5
+              "pivotY": 20.5,
+              "cullingBounds": {
+                "centerOffsetX": 0.5,
+                "centerOffsetY": -0.5,
+                "centerOffsetNormX": 0.006579,
+                "centerOffsetNormY": -0.011905,
+                "localMinX": -37.5,
+                "localMinY": -21.5,
+                "localMaxX": 38.5,
+                "localMaxY": 20.5,
+                "billboardRadius": 44.0965
+              }
             }
           ]
         },
         {
+          "spriteId": 20,
           "name": "crystal_19",
           "x": 404,
           "y": 748,
@@ -2127,6 +2661,17 @@
           "pivotY": 36.5,
           "atlasPivotX": 37.5,
           "atlasPivotY": 21.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.011364,
+            "centerOffsetNormY": -0.006757,
+            "localMinX": -21.5,
+            "localMinY": -37.5,
+            "localMaxX": 22.5,
+            "localMaxY": 36.5,
+            "billboardRadius": 43.7321
+          },
           "overdrawReductionPercent": 44.47,
           "polygonHull": [
             {
@@ -2165,6 +2710,7 @@
           "aliases": []
         },
         {
+          "spriteId": 22,
           "name": "ui_badge_21",
           "x": 292,
           "y": 780,
@@ -2183,6 +2729,17 @@
           "pivotY": 21.5,
           "atlasPivotX": 37.5,
           "atlasPivotY": 21.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.006579,
+            "centerOffsetNormY": -0.011364,
+            "localMinX": -37.5,
+            "localMinY": -22.5,
+            "localMaxX": 38.5,
+            "localMaxY": 21.5,
+            "billboardRadius": 44.5926
+          },
           "overdrawReductionPercent": 3.99,
           "polygonHull": [
             {
@@ -2221,6 +2778,7 @@
           "aliases": []
         },
         {
+          "spriteId": 34,
           "name": "ui_badge_33",
           "x": 380,
           "y": 804,
@@ -2239,6 +2797,17 @@
           "pivotY": 38.5,
           "atlasPivotX": 39.5,
           "atlasPivotY": 20.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.011905,
+            "centerOffsetNormY": -0.00641,
+            "localMinX": -20.5,
+            "localMinY": -39.5,
+            "localMaxX": 21.5,
+            "localMaxY": 38.5,
+            "billboardRadius": 44.9722
+          },
           "overdrawReductionPercent": 3.91,
           "polygonHull": [
             {
@@ -2277,6 +2846,7 @@
           "aliases": []
         },
         {
+          "spriteId": 41,
           "name": "pixel_tile_40",
           "x": 4,
           "y": 860,
@@ -2295,6 +2865,17 @@
           "pivotY": 31,
           "atlasPivotX": 31,
           "atlasPivotY": 31,
+          "cullingBounds": {
+            "centerOffsetX": 3.5,
+            "centerOffsetY": -3.5,
+            "centerOffsetNormX": 0.050725,
+            "centerOffsetNormY": -0.050725,
+            "localMinX": -31,
+            "localMinY": -38,
+            "localMaxX": 38,
+            "localMaxY": 31,
+            "billboardRadius": 53.7401
+          },
           "overdrawReductionPercent": 1.51,
           "polygonHull": [
             {
@@ -2333,6 +2914,7 @@
           "aliases": []
         },
         {
+          "spriteId": 44,
           "name": "crystal_43",
           "x": 4,
           "y": 788,
@@ -2351,6 +2933,17 @@
           "pivotY": 33.5,
           "atlasPivotX": 34.5,
           "atlasPivotY": 25.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.009615,
+            "centerOffsetNormY": -0.007353,
+            "localMinX": -25.5,
+            "localMinY": -34.5,
+            "localMaxX": 26.5,
+            "localMaxY": 33.5,
+            "billboardRadius": 43.5029
+          },
           "overdrawReductionPercent": 46.2,
           "polygonHull": [
             {
@@ -2389,6 +2982,7 @@
           "aliases": []
         },
         {
+          "spriteId": 16,
           "name": "ui_badge_15",
           "x": 4,
           "y": 940,
@@ -2407,6 +3001,17 @@
           "pivotY": 32.5,
           "atlasPivotX": 27.5,
           "atlasPivotY": 32.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.008929,
+            "centerOffsetNormY": -0.007576,
+            "localMinX": -27.5,
+            "localMinY": -33.5,
+            "localMaxX": 28.5,
+            "localMaxY": 32.5,
+            "billboardRadius": 43.983
+          },
           "overdrawReductionPercent": 5.41,
           "polygonHull": [
             {
@@ -2445,6 +3050,7 @@
           "aliases": []
         },
         {
+          "spriteId": 40,
           "name": "ui_badge_39",
           "x": 68,
           "y": 940,
@@ -2463,6 +3069,17 @@
           "pivotY": 28.5,
           "atlasPivotX": 31.5,
           "atlasPivotY": 28.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.007812,
+            "centerOffsetNormY": -0.008621,
+            "localMinX": -31.5,
+            "localMinY": -29.5,
+            "localMaxX": 32.5,
+            "localMaxY": 28.5,
+            "billboardRadius": 43.8919
+          },
           "overdrawReductionPercent": 5.39,
           "polygonHull": [
             {
@@ -2501,6 +3118,7 @@
           "aliases": []
         },
         {
+          "spriteId": 2,
           "name": "crystal_01",
           "x": 140,
           "y": 788,
@@ -2519,6 +3137,17 @@
           "pivotY": 30.5,
           "atlasPivotX": 27.5,
           "atlasPivotY": 30.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.008929,
+            "centerOffsetNormY": -0.008065,
+            "localMinX": -27.5,
+            "localMinY": -31.5,
+            "localMaxX": 28.5,
+            "localMaxY": 30.5,
+            "billboardRadius": 42.4794
+          },
           "overdrawReductionPercent": 44.34,
           "polygonHull": [
             {
@@ -2556,17 +3185,30 @@
           ],
           "aliases": [
             {
+              "spriteId": 50,
               "name": "crystal_01_anim_dup",
               "originalWidth": 79,
               "originalHeight": 85,
               "trimX": 12,
               "trimY": 12,
               "pivotX": 27.5,
-              "pivotY": 30.5
+              "pivotY": 30.5,
+              "cullingBounds": {
+                "centerOffsetX": 0.5,
+                "centerOffsetY": -0.5,
+                "centerOffsetNormX": 0.008929,
+                "centerOffsetNormY": -0.008065,
+                "localMinX": -27.5,
+                "localMinY": -31.5,
+                "localMaxX": 28.5,
+                "localMaxY": 30.5,
+                "billboardRadius": 42.4794
+              }
             }
           ]
         },
         {
+          "spriteId": 26,
           "name": "crystal_25",
           "x": 84,
           "y": 860,
@@ -2585,6 +3227,17 @@
           "pivotY": 26.5,
           "atlasPivotX": 27.5,
           "atlasPivotY": 31.5,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.007812,
+            "centerOffsetNormY": -0.009259,
+            "localMinX": -31.5,
+            "localMinY": -27.5,
+            "localMaxX": 32.5,
+            "localMaxY": 26.5,
+            "billboardRadius": 42.5735
+          },
           "overdrawReductionPercent": 44.64,
           "polygonHull": [
             {
@@ -2623,6 +3276,7 @@
           "aliases": []
         },
         {
+          "spriteId": 1,
           "name": "orb_00",
           "x": 84,
           "y": 788,
@@ -2641,6 +3295,17 @@
           "pivotY": 20,
           "atlasPivotX": 20,
           "atlasPivotY": 20,
+          "cullingBounds": {
+            "centerOffsetX": 0.5,
+            "centerOffsetY": -0.5,
+            "centerOffsetNormX": 0.012195,
+            "centerOffsetNormY": -0.012195,
+            "localMinX": -20,
+            "localMinY": -21,
+            "localMaxX": 21,
+            "localMaxY": 20,
+            "billboardRadius": 29.6985
+          },
           "overdrawReductionPercent": 13.4,
           "polygonHull": [
             {
@@ -2678,13 +3343,25 @@
           ],
           "aliases": [
             {
+              "spriteId": 49,
               "name": "orb_00_anim_dup",
               "originalWidth": 56,
               "originalHeight": 56,
               "trimX": 8,
               "trimY": 8,
               "pivotX": 20,
-              "pivotY": 20
+              "pivotY": 20,
+              "cullingBounds": {
+                "centerOffsetX": 0.5,
+                "centerOffsetY": -0.5,
+                "centerOffsetNormX": 0.012195,
+                "centerOffsetNormY": -0.012195,
+                "localMinX": -20,
+                "localMinY": -21,
+                "localMaxX": 21,
+                "localMaxY": 20,
+                "billboardRadius": 29.6985
+              }
             }
           ]
         }
