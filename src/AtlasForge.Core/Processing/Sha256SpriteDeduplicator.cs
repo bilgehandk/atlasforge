@@ -30,12 +30,20 @@ public sealed class Sha256SpriteDeduplicator : ISpriteDeduplicator
 
             if (hashToIndex.TryGetValue(hash, out int existingIdx))
             {
+                var aliasBounds = SpriteBoundsCalculator.Calculate(
+                    sprite.TrimRect.Width, sprite.TrimRect.Height, sprite.PreservedPivotPixels);
                 aliasLists[existingIdx].Add(new SpriteAlias(
                     sprite.Name,
                     sprite.OriginalWidth,
                     sprite.OriginalHeight,
                     sprite.TrimRect,
-                    sprite.PreservedPivotPixels));
+                    sprite.PreservedPivotPixels,
+                    sprite.SpriteId,
+                    aliasBounds));
+                uniqueList[existingIdx] = uniqueList[existingIdx] with
+                {
+                    IsGreyscale = uniqueList[existingIdx].IsGreyscale && sprite.IsGreyscale
+                };
                 duplicateCount++;
             }
             else

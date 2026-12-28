@@ -303,7 +303,8 @@ public class AtlasForgeTests
             new AtlasOptions { AtlasName = "ui" });
 
         var json = new JsonAtlasExporter().ExportFiles(res)["ui.atlasforge.json"];
-        Assert.Contains("atlasforge/v2", json);
+        Assert.Contains("atlasforge/v3", json);
+        Assert.Contains("ktx create", json);
         Assert.Contains("basisu -uastc", json);
         Assert.Contains("coin_copy", json);
         Assert.Contains("polygonHull", json);

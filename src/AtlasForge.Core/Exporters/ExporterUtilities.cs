@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using AtlasForge.Core.Models;
+using AtlasForge.Core.Processing;
 
 namespace AtlasForge.Core.Exporters;
 
@@ -10,9 +11,7 @@ internal static class ExporterUtilities
     public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public static Vec2 ComputeAliasAtlasPivot(PackedSprite sprite, SpriteAlias alias) =>
-        sprite.IsRotated
-            ? new Vec2(sprite.TrimRect.Height - alias.PreservedPivotPixels.Y, alias.PreservedPivotPixels.X)
-            : alias.PreservedPivotPixels;
+        SpriteBoundsCalculator.ComputeAtlasPivot(sprite.TrimRect.Height, alias.PreservedPivotPixels, sprite.IsRotated);
 
     /// <summary>
     /// Creates a deterministic RFC 4122 v5-style GUID from a stable key string so builds are 100% reproducible.

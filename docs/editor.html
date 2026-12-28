@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AtlasForge Studio — Interactive Zero-Bleed Sprite Atlas Editor</title>
-  <meta name="description" content="Free in-browser GPU block-aligned sprite atlas editor with Exact O(N) Voronoi Alpha Dilation, Tight Convex Hulls, SHA-256 Deduplication, and 1-click export for Unity, Stride, Godot 4, Unreal Paper2D &amp; JSON." />
+  <title>AtlasForge Studio v3.0 — Zero-Bleed Sprite Atlas, KTX 2.0 &amp; OpenEXR Editor</title>
+  <meta name="description" content="100% client-side GPU block-aligned sprite atlas studio with Native KTX 2.0 binary export, OpenEXR channel validation, ASTC 4x4/5x5/6x6 block error &amp; dual-plane risk heatmap, isolated mipmap preview, pivot-aware culling bounds, and Unity/Stride/Godot 4/Unreal exporters." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,11 +12,12 @@
     <div class="container nav-inner">
       <a class="brand" href="index.html">
         <span>AtlasForge</span>
-        <span class="brand-badge">Studio v2.1</span>
+        <span class="brand-badge">Studio v3.0</span>
       </a>
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">&#9776; Menu</button>
       <div class="nav-links" id="navLinks">
         <a href="index.html">Article &amp; Benchmarks</a>
+        <a href="index.html#upstream">Engine Lessons</a>
         <a href="index.html#visual-proof">Visual Proof</a>
         <a href="editor.html" class="nav-cta">Atlas Editor Tool</a>
         <a href="https://github.com/bilgehandk/atlasforge" target="_blank" rel="noopener">GitHub &nearr;</a>
@@ -26,33 +27,49 @@
 
   <main class="container" style="padding-top: 24px; padding-bottom: 48px;">
     <div style="margin-bottom: 18px;">
-      <span class="eyebrow">100% Client-Side &bull; Zero Uploads &bull; Exact O(N) Voronoi EDT &bull; Monotone Convex Hulls</span>
+      <span class="eyebrow">100% Client-Side &bull; Native KTX 2.0 Binary Export &bull; OpenEXR Intake &bull; Block Heatmap &bull; Culling Bounds</span>
       <h1 style="font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: 8px;">
-        AtlasForge <span class="gradient-text">Interactive Editor Tool</span>
+        AtlasForge <span class="gradient-text">Studio v3.0 Editor</span>
       </h1>
       <p class="section-sub" style="margin-bottom: 0;">
-        Drop your own PNG/WebP sprites (or load our sample pack), tune GPU block alignment &amp; Voronoi dilation, inspect Raw RGB &amp; Convex Hulls live, edit per-sprite pivots, and export ready-to-import atlases for Unity, Stride, Godot 4, Unreal, and JSON.
+        Drop local <strong>PNG / WebP / OpenEXR (.exr)</strong> sprites, switch between <strong>sRGB Color</strong> &amp; <strong>Linear Data / R8 Luminance</strong>, inspect <strong>Block Error &amp; ASTC Dual-Plane Heatmaps</strong>, scrub <strong>Isolated Mips 0&ndash;3</strong>, verify <strong>Pivot-Aware Culling Bounds</strong>, and export native <strong>.ktx2</strong>, PNG, Unity, Stride, Godot 4, Unreal, and JSON packages.
       </p>
     </div>
 
     <div class="editor-shell">
       <!-- LEFT PANEL: Upload + Settings -->
       <div class="card">
-        <h3>1. Input Sprites</h3>
-        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload sprite images">
-          <div style="font-weight: 700; color: var(--text); margin-bottom: 4px;">Drop PNG / WebP Sprites Here</div>
-          <div style="font-size: 0.78rem; color: var(--muted);">or click to browse local files</div>
-          <input type="file" id="fileInput" accept="image/png,image/webp,image/jpeg" multiple hidden />
+        <h3>1. Input Sprites (PNG / WebP / EXR)</h3>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload sprite PNG, WebP, or OpenEXR images">
+          <div style="font-weight: 700; color: var(--text); margin-bottom: 4px;">Drop PNG / WebP / .EXR Here</div>
+          <div style="font-size: 0.78rem; color: var(--muted);">Supports single-channel Y luminance EXR &amp; strict channel validation</div>
+          <input type="file" id="fileInput" accept="image/png,image/webp,image/jpeg,.exr" multiple hidden />
         </div>
-        <div style="display:flex; gap:8px; margin-bottom: 16px;">
-          <button class="btn btn-emerald btn-sm" id="loadSampleBtn" style="flex:1;">Load Sample Pack</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom: 14px;">
+          <button class="btn btn-emerald btn-sm" id="loadSampleBtn" style="flex:1;">RGBA Sample Pack</button>
+          <button class="btn btn-secondary btn-sm" id="loadMaskSampleBtn" style="flex:1;">EXR Y Mask Pack</button>
           <button class="btn btn-secondary btn-sm" id="clearSpritesBtn">Clear</button>
         </div>
+        <div id="edError" class="err-banner"></div>
 
-        <h3>2. Packing &amp; Compression</h3>
+        <h3>2. Packing, Color Space &amp; Codec</h3>
         <div class="control-group">
           <label>Atlas Name</label>
           <input type="text" id="edAtlasName" value="game_sprites" />
+        </div>
+        <div class="control-group">
+          <label>Color Space &amp; KTX2 Channels</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <select id="edColorSpace" aria-label="Color Space">
+              <option value="srgb" selected>sRGB Color</option>
+              <option value="linear">Linear Data</option>
+            </select>
+            <select id="edChannelMode" aria-label="KTX2 Channel Mode">
+              <option value="auto" selected>Auto (R8 / RGBA)</option>
+              <option value="rgba">RGBA8 (4-ch)</option>
+              <option value="r8">R8 Luminance (rrr1)</option>
+            </select>
+          </div>
         </div>
         <div class="control-group">
           <label>Max Page Size</label>
@@ -65,10 +82,11 @@
         <div class="control-group">
           <label>GPU Block Alignment</label>
           <select id="edBlockSize">
-            <option value="1">1px (Unaligned)</option>
+            <option value="1">1px (Unaligned &mdash; Legacy)</option>
             <option value="4" selected>4&times;4 (BC7 / ASTC 4&times;4 / UASTC)</option>
-            <option value="6">6&times;6 (Mobile ASTC 6&times;6)</option>
-            <option value="8">8&times;8 (Mobile ASTC 8&times;8)</option>
+            <option value="5">5&times;5 (ASTC 5&times;5 &mdash; 5.12 bpp Sweet Spot)</option>
+            <option value="6">6&times;6 (Mobile ASTC 6&times;6 &mdash; 3.56 bpp)</option>
+            <option value="8">8&times;8 (Mobile ASTC 8&times;8 &mdash; 2.0 bpp)</option>
           </select>
         </div>
         <div class="control-group">
@@ -79,17 +97,20 @@
         <label class="toggle-row"><input type="checkbox" id="edDedupe" checked /> Content-Hash Deduplication</label>
         <label class="toggle-row"><input type="checkbox" id="edVoronoi" checked /> Exact O(N) Voronoi RGB Dilation</label>
         <label class="toggle-row"><input type="checkbox" id="edHulls" checked /> Tight Convex Hulls (Overdraw)</label>
-        <label class="toggle-row"><input type="checkbox" id="edRotate" /> Allow 90&deg; Rotation</label>
+        <label class="toggle-row"><input type="checkbox" id="edRotate" /> Allow 90&deg; Rotation (Pivot-Safe)</label>
 
         <h3 style="margin-top: 16px;">3. Export Package</h3>
-        <button class="btn btn-primary" id="dlPngBtn" style="width:100%;">Download Packed PNG Atlas</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-emerald btn-sm" id="dlKtx2Btn">Download .KTX2</button>
+          <button class="btn btn-primary btn-sm" id="dlPngBtn">Download .PNG</button>
+        </div>
         <div class="export-grid">
           <button class="btn btn-secondary btn-sm" id="dlUnityBtn">Unity JSON</button>
           <button class="btn btn-secondary btn-sm" id="dlStrideBtn">Stride .sdsheet</button>
           <button class="btn btn-secondary btn-sm" id="dlGodotBtn">Godot 4 .tres</button>
           <button class="btn btn-secondary btn-sm" id="dlUnrealBtn">Unreal Paper2D</button>
         </div>
-        <button class="btn btn-secondary btn-sm" id="dlJsonBtn" style="width:100%; margin-top:8px;">Universal .atlasforge.json</button>
+        <button class="btn btn-secondary btn-sm" id="dlJsonBtn" style="width:100%; margin-top:8px;">Universal .atlasforge.json (v3)</button>
       </div>
 
       <!-- CENTER PANEL: Interactive Canvas Viewport -->
@@ -97,14 +118,23 @@
         <div class="viewport-toolbar">
           <div class="tab-bar" style="margin-bottom:0;" role="tablist">
             <button class="tab-btn active" data-view="rgba" role="tab" aria-selected="true">RGBA</button>
-            <button class="tab-btn" data-view="rgb" role="tab" aria-selected="false">Raw RGB (Voronoi)</button>
+            <button class="tab-btn" data-view="rgb" role="tab" aria-selected="false">Raw RGB</button>
             <button class="tab-btn" data-view="alpha" role="tab" aria-selected="false">Alpha</button>
+            <button class="tab-btn" data-view="heatmap" role="tab" aria-selected="false">Block Heatmap</button>
+            <button class="tab-btn" data-view="mip" role="tab" aria-selected="false">Mip 0&ndash;3</button>
           </div>
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovGrid" checked /> Block Grid</label>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovGrid" checked /> Grid</label>
             <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovSlots" checked /> Slots</label>
             <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovHulls" checked /> Hulls</label>
-            <select id="edZoom" style="width:auto; min-height:34px; padding:4px 8px;">
+            <label class="toggle-row" style="margin:0;"><input type="checkbox" id="ovBounds" checked /> Bounds</label>
+            <select id="edMipLevel" aria-label="Mip level" style="width:auto; min-height:34px; padding:4px 8px; display:none;">
+              <option value="0">Mip 0 (1:1)</option>
+              <option value="1">Mip 1 (1/2)</option>
+              <option value="2" selected>Mip 2 (1/4)</option>
+              <option value="3">Mip 3 (1/8)</option>
+            </select>
+            <select id="edZoom" aria-label="Viewport zoom" style="width:auto; min-height:34px; padding:4px 8px;">
               <option value="0.5">50%</option>
               <option value="1" selected>100%</option>
               <option value="2">200%</option>
@@ -113,26 +143,26 @@
           </div>
         </div>
 
-        <div class="kpi-grid" style="margin-bottom: 12px;">
+        <div class="kpi-grid editor-kpi-row" style="margin-bottom: 12px;">
           <div class="kpi-card" style="padding:10px 12px;">
-            <div class="kpi-val kpi-accent" id="edDim" style="font-size:1.1rem;">—</div>
+            <div class="kpi-val kpi-accent" id="edDim" style="font-size:1.05rem;">&mdash;</div>
             <div class="kpi-label">Atlas Size</div>
           </div>
           <div class="kpi-card" style="padding:10px 12px;">
-            <div class="kpi-val kpi-good" id="edCross" style="font-size:1.1rem;">0</div>
+            <div class="kpi-val kpi-good" id="edCross" style="font-size:1.05rem;">0</div>
             <div class="kpi-label">Cross-Blks</div>
           </div>
           <div class="kpi-card" style="padding:10px 12px;">
-            <div class="kpi-val kpi-violet" id="edUtil" style="font-size:1.1rem;">—</div>
-            <div class="kpi-label">Sprite Util</div>
+            <div class="kpi-val kpi-good" id="edWorstPsnr" style="font-size:1.05rem;">&mdash;</div>
+            <div class="kpi-label">Worst-Blk PSNR</div>
           </div>
           <div class="kpi-card" style="padding:10px 12px;">
-            <div class="kpi-val kpi-good" id="edOvr" style="font-size:1.1rem;">—</div>
-            <div class="kpi-label">Overdraw Saved</div>
+            <div class="kpi-val kpi-warn" id="edDpRisk" style="font-size:1.05rem;">0</div>
+            <div class="kpi-label">Dual-Plane Risk</div>
           </div>
           <div class="kpi-card" style="padding:10px 12px;">
-            <div class="kpi-val kpi-warn" id="edDedup" style="font-size:1.1rem;">0</div>
-            <div class="kpi-label">Deduplicated</div>
+            <div class="kpi-val kpi-violet" id="edUtil" style="font-size:1.05rem;">&mdash;</div>
+            <div class="kpi-label">Util / Overdraw</div>
           </div>
         </div>
 
@@ -141,19 +171,42 @@
         <div class="viewport-scroll">
           <canvas id="editorCanvas" width="512" height="512"></canvas>
         </div>
-        <p class="figure-caption" style="margin-bottom:0;">
-          Tip: Switch to <strong>Raw RGB (Voronoi)</strong> to inspect how AtlasForge fills transparent pixels with exact nearest-neighbor RGB. Click any sprite on the canvas or sidebar to edit its pivot.
+
+        <div class="legend-row" id="heatmapLegend" style="display:none;">
+          <span><i class="legend-dot" style="background:#e879f9;"></i>Cross-Sprite Block Bleed</span>
+          <span><i class="legend-dot" style="background:#f87171;"></i>High Error (&lt; 28 dB)</span>
+          <span><i class="legend-dot" style="background:#fbbf24;"></i>ASTC Dual-Plane Risk</span>
+          <span><i class="legend-dot" style="background:#34d399;"></i>Clean Block (&ge; 36 dB)</span>
+        </div>
+
+        <p class="figure-caption" id="viewportHint" style="margin-bottom:0;">
+          Click any sprite to inspect its rotated pivot crosshair (red), local culling AABB (amber dashed), and camera-independent billboard radius (violet dashed). Switch to <strong>Block Heatmap</strong> or <strong>Mip 0&ndash;3</strong> to audit GPU artifacts live.
         </p>
+
+        <!-- Native KTX 2.0 Container & CLI Inspector -->
+        <div class="ktx-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <strong style="color:var(--text);">KTX 2.0 Container &amp; Hardware Transcode Inspector</strong>
+            <span class="pill pill-good" id="ktxStatusBadge">KTX 2.0 Spec Valid</span>
+          </div>
+          <div class="ktx-grid">
+            <div class="ktx-kv"><span>vkFormat</span><strong id="ktxFmt">R8G8B8A8_SRGB</strong></div>
+            <div class="ktx-kv"><span>DFD v1.3 Transfer</span><strong id="ktxTransfer">SRGB (A: LINEAR)</strong></div>
+            <div class="ktx-kv"><span>KTXswizzle / Orient</span><strong id="ktxSwizzle">none / rd</strong></div>
+            <div class="ktx-kv"><span>4-Mip .ktx2 Size</span><strong id="ktxBytes">&mdash;</strong></div>
+          </div>
+          <pre id="ktxCliPreview" style="font-size:0.72rem; padding:10px;"></pre>
+        </div>
       </div>
 
-      <!-- RIGHT PANEL: Sprite Inspector & Pivot Editor -->
+      <!-- RIGHT PANEL: Sprite Inspector & Pivot / Culling Bounds Editor -->
       <div class="card">
-        <h3>Sprites (<span id="edCount">0</span>)</h3>
+        <h3>Sprites (<span id="edCount">0</span> &bull; <span id="edDedup">0</span> dup)</h3>
         <div class="sprite-list" id="spriteList"></div>
 
         <div id="inspectorBox" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display:none;">
-          <h3 id="inspName" style="color:var(--good); word-break:break-all;">—</h3>
-          <div style="font-family:var(--mono); font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="inspMeta"></div>
+          <h3 id="inspName" style="color:var(--good); word-break:break-all;">&mdash;</h3>
+          <div style="font-family:var(--mono); font-size:0.76rem; color:var(--muted); margin-bottom:10px; line-height:1.55;" id="inspMeta"></div>
           <div class="control-group">
             <label>Pivot X (Normalized) <strong id="inspPivotXVal">0.50</strong></label>
             <input type="range" id="inspPivotX" min="0" max="1" step="0.05" value="0.5" />
@@ -162,11 +215,12 @@
             <label>Pivot Y (Normalized) <strong id="inspPivotYVal">0.50</strong></label>
             <input type="range" id="inspPivotY" min="0" max="1" step="0.05" value="0.5" />
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
             <button class="btn btn-secondary btn-sm" data-pivot="0.5,0.5">Center</button>
             <button class="btn btn-secondary btn-sm" data-pivot="0.5,1">Bottom-Mid</button>
             <button class="btn btn-secondary btn-sm" data-pivot="0,0">Top-Left</button>
           </div>
+          <div id="inspBoundsBox" style="background:var(--bg-elev); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-family:var(--mono); font-size:0.72rem; color:var(--muted); line-height:1.5;"></div>
         </div>
       </div>
     </div>
@@ -174,7 +228,7 @@
 
   <footer>
     <div class="container">
-      AtlasForge Studio v2.1 &bull; Runs 100% locally in your browser &bull;
+      AtlasForge Studio v3.0 &bull; 100% Client-Side &bull; MIT License &bull;
       <a href="index.html">Back to Technical Article</a> &bull;
       <a href="https://github.com/bilgehandk/atlasforge">GitHub</a>
     </div>

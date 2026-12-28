@@ -7,3 +7,4 @@ obj/
 TestResults/
 .DS_Store
 out/
+.local/

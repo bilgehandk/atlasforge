@@ -1,8 +1,16 @@
 {
-  "generatedUtc": "2026-12-18T04:23:03.3335870Z",
+  "generatedUtc": "2026-12-28T05:48:56.9163200Z",
+  "schema": "atlasforge-benchmark/v3",
   "corpusSpriteCount": 56,
   "duplicateFramesInCorpus": 8,
-  "edtVsJfaSpeedupFactor": 1.39,
+  "edtVsJfaSpeedupFactor": 1.3,
+  "ktx2Container": {
+    "valid": true,
+    "mipLevels": 4,
+    "uncompressedBytes": 2785604,
+    "zlibSupercompressedBytes": 902467,
+    "zlibSavingsPercent": 67.6
+  },
   "suite4x4": [
     {
       "PipelineName": "Naive Atlas (0px pad, Straight Alpha)",
@@ -14,7 +22,7 @@
       "SpriteAreaUtilizationPercent": 58.77,
       "SlotAreaUtilizationPercent": 58.77,
       "AverageOverdrawReductionPercent": 0,
-      "BuildTimeMs": 41.45,
+      "BuildTimeMs": 47.76,
       "BlockCompressedPsnrDb": 39.03,
       "BlockCompressedSsim": 0.9856,
       "CrossSpriteBlockBleedMse": 47.025,
@@ -49,7 +57,7 @@
           "BandwidthMbPerSecAt60Fps": 120
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 1.333,
@@ -58,13 +66,35 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.853,
+          "EstimatedDiskKilobytes": 664.1,
+          "BandwidthMbPerSecAt60Fps": 76.8
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.593,
           "EstimatedDiskKilobytes": 473.9,
           "BandwidthMbPerSecAt60Fps": 53.4
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.333,
+          "EstimatedDiskKilobytes": 273.1,
+          "BandwidthMbPerSecAt60Fps": 30
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 20.39,
+        "HighErrorBlockCount": 422,
+        "DualPlaneRiskBlockCount": 103,
+        "EvaluatedBlockCount": 21138
+      }
     },
     {
       "PipelineName": "Standard Engine (2px Transparent Pad)",
@@ -76,7 +106,7 @@
       "SpriteAreaUtilizationPercent": 70.18,
       "SlotAreaUtilizationPercent": 77.22,
       "AverageOverdrawReductionPercent": 0,
-      "BuildTimeMs": 26.95,
+      "BuildTimeMs": 27.59,
       "BlockCompressedPsnrDb": 39.12,
       "BlockCompressedSsim": 0.9866,
       "CrossSpriteBlockBleedMse": 0,
@@ -111,7 +141,7 @@
           "BandwidthMbPerSecAt60Fps": 60
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.667,
@@ -120,13 +150,35 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.297,
           "EstimatedDiskKilobytes": 237,
           "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 20.31,
+        "HighErrorBlockCount": 402,
+        "DualPlaneRiskBlockCount": 53,
+        "EvaluatedBlockCount": 21314
+      }
     },
     {
       "PipelineName": "Standard Engine (2px Edge-Clamp)",
@@ -138,7 +190,7 @@
       "SpriteAreaUtilizationPercent": 70.18,
       "SlotAreaUtilizationPercent": 77.22,
       "AverageOverdrawReductionPercent": 0,
-      "BuildTimeMs": 28.81,
+      "BuildTimeMs": 28.31,
       "BlockCompressedPsnrDb": 39.28,
       "BlockCompressedSsim": 0.9884,
       "CrossSpriteBlockBleedMse": 0,
@@ -173,7 +225,7 @@
           "BandwidthMbPerSecAt60Fps": 60
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.667,
@@ -182,13 +234,35 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.297,
           "EstimatedDiskKilobytes": 237,
           "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 12.05,
+        "HighErrorBlockCount": 349,
+        "DualPlaneRiskBlockCount": 65,
+        "EvaluatedBlockCount": 21314
+      }
     },
     {
       "PipelineName": "AtlasForge v1 (CPU JFA\u002B1 Reference)",
@@ -200,7 +274,7 @@
       "SpriteAreaUtilizationPercent": 62.25,
       "SlotAreaUtilizationPercent": 80.85,
       "AverageOverdrawReductionPercent": 11.43,
-      "BuildTimeMs": 33.64,
+      "BuildTimeMs": 30.96,
       "BlockCompressedPsnrDb": 42.13,
       "BlockCompressedSsim": 0.9964,
       "CrossSpriteBlockBleedMse": 0,
@@ -235,7 +309,7 @@
           "BandwidthMbPerSecAt60Fps": 60
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.667,
@@ -244,16 +318,38 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.297,
           "EstimatedDiskKilobytes": 237,
           "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 28.67,
+        "HighErrorBlockCount": 0,
+        "DualPlaneRiskBlockCount": 1,
+        "EvaluatedBlockCount": 18514
+      }
     },
     {
-      "PipelineName": "AtlasForge v2 (Exact O(N) EDT \u002B Block-4x4)",
+      "PipelineName": "AtlasForge v3 (Exact O(N) EDT \u002B Block-4x4)",
       "SimulatedBlockSize": 4,
       "PageCount": 1,
       "TotalAtlasPixels": 524288,
@@ -262,7 +358,7 @@
       "SpriteAreaUtilizationPercent": 62.25,
       "SlotAreaUtilizationPercent": 80.85,
       "AverageOverdrawReductionPercent": 11.43,
-      "BuildTimeMs": 24.2,
+      "BuildTimeMs": 23.81,
       "BlockCompressedPsnrDb": 42.13,
       "BlockCompressedSsim": 0.9964,
       "CrossSpriteBlockBleedMse": 0,
@@ -297,7 +393,7 @@
           "BandwidthMbPerSecAt60Fps": 60
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.667,
@@ -306,13 +402,373 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.297,
           "EstimatedDiskKilobytes": 237,
           "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 28.67,
+        "HighErrorBlockCount": 0,
+        "DualPlaneRiskBlockCount": 1,
+        "EvaluatedBlockCount": 18514
+      }
+    }
+  ],
+  "suite5x5": [
+    {
+      "PipelineName": "Naive Atlas (0px pad, ASTC 5x5)",
+      "SimulatedBlockSize": 5,
+      "PageCount": 1,
+      "TotalAtlasPixels": 1048576,
+      "UniqueSpritesPacked": 56,
+      "DeduplicatedAliasCount": 0,
+      "SpriteAreaUtilizationPercent": 58.77,
+      "SlotAreaUtilizationPercent": 58.77,
+      "AverageOverdrawReductionPercent": 0,
+      "BuildTimeMs": 47.76,
+      "BlockCompressedPsnrDb": 36.7,
+      "BlockCompressedSsim": 0.9786,
+      "CrossSpriteBlockBleedMse": 107.198,
+      "CrossContaminatedBlocks": 1193,
+      "AlphaFringeHaloMse": 3934.052,
+      "Mip1BleedMse": 151.952,
+      "Mip2BleedMse": 479.123,
+      "Mip3BleedMse": 1239.493,
+      "CompressionEstimates": [
+        {
+          "Target": 0,
+          "Label": "Uncompressed RGBA8",
+          "BitsPerPixel": 32,
+          "VramMegabytes": 5.333,
+          "EstimatedDiskKilobytes": 2293.8,
+          "BandwidthMbPerSecAt60Fps": 480
+        },
+        {
+          "Target": 1,
+          "Label": "BC7 (Desktop / Console, 4x4)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 1.333,
+          "EstimatedDiskKilobytes": 983,
+          "BandwidthMbPerSecAt60Fps": 120
+        },
+        {
+          "Target": 2,
+          "Label": "ASTC 4x4 (Mobile High-Fidelity)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 1.333,
+          "EstimatedDiskKilobytes": 1010.3,
+          "BandwidthMbPerSecAt60Fps": 120
+        },
+        {
+          "Target": 6,
+          "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 1.333,
+          "EstimatedDiskKilobytes": 464.2,
+          "BandwidthMbPerSecAt60Fps": 120
+        },
+        {
+          "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.853,
+          "EstimatedDiskKilobytes": 664.1,
+          "BandwidthMbPerSecAt60Fps": 76.8
+        },
+        {
+          "Target": 4,
+          "Label": "ASTC 6x6 (Mobile Balanced)",
+          "BitsPerPixel": 3.56,
+          "VramMegabytes": 0.593,
+          "EstimatedDiskKilobytes": 473.9,
+          "BandwidthMbPerSecAt60Fps": 53.4
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.333,
+          "EstimatedDiskKilobytes": 273.1,
+          "BandwidthMbPerSecAt60Fps": 30
+        }
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 16.36,
+        "HighErrorBlockCount": 491,
+        "DualPlaneRiskBlockCount": 43,
+        "EvaluatedBlockCount": 13983
+      }
+    },
+    {
+      "PipelineName": "Standard Engine (2px Transparent, ASTC 5x5)",
+      "SimulatedBlockSize": 5,
+      "PageCount": 1,
+      "TotalAtlasPixels": 524288,
+      "UniqueSpritesPacked": 56,
+      "DeduplicatedAliasCount": 0,
+      "SpriteAreaUtilizationPercent": 70.18,
+      "SlotAreaUtilizationPercent": 77.22,
+      "AverageOverdrawReductionPercent": 0,
+      "BuildTimeMs": 27.59,
+      "BlockCompressedPsnrDb": 36.53,
+      "BlockCompressedSsim": 0.9799,
+      "CrossSpriteBlockBleedMse": 0,
+      "CrossContaminatedBlocks": 0,
+      "AlphaFringeHaloMse": 4068.728,
+      "Mip1BleedMse": 117.382,
+      "Mip2BleedMse": 171.805,
+      "Mip3BleedMse": 443.973,
+      "CompressionEstimates": [
+        {
+          "Target": 0,
+          "Label": "Uncompressed RGBA8",
+          "BitsPerPixel": 32,
+          "VramMegabytes": 2.667,
+          "EstimatedDiskKilobytes": 1146.9,
+          "BandwidthMbPerSecAt60Fps": 240
+        },
+        {
+          "Target": 1,
+          "Label": "BC7 (Desktop / Console, 4x4)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.667,
+          "EstimatedDiskKilobytes": 491.5,
+          "BandwidthMbPerSecAt60Fps": 60
+        },
+        {
+          "Target": 2,
+          "Label": "ASTC 4x4 (Mobile High-Fidelity)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.667,
+          "EstimatedDiskKilobytes": 505.2,
+          "BandwidthMbPerSecAt60Fps": 60
+        },
+        {
+          "Target": 6,
+          "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.667,
+          "EstimatedDiskKilobytes": 232.1,
+          "BandwidthMbPerSecAt60Fps": 60
+        },
+        {
+          "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
+          "Label": "ASTC 6x6 (Mobile Balanced)",
+          "BitsPerPixel": 3.56,
+          "VramMegabytes": 0.297,
+          "EstimatedDiskKilobytes": 237,
+          "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
+        }
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 18.35,
+        "HighErrorBlockCount": 545,
+        "DualPlaneRiskBlockCount": 42,
+        "EvaluatedBlockCount": 13991
+      }
+    },
+    {
+      "PipelineName": "Standard Engine (2px Edge-Clamp, ASTC 5x5)",
+      "SimulatedBlockSize": 5,
+      "PageCount": 1,
+      "TotalAtlasPixels": 524288,
+      "UniqueSpritesPacked": 56,
+      "DeduplicatedAliasCount": 0,
+      "SpriteAreaUtilizationPercent": 70.18,
+      "SlotAreaUtilizationPercent": 77.22,
+      "AverageOverdrawReductionPercent": 0,
+      "BuildTimeMs": 28.31,
+      "BlockCompressedPsnrDb": 36.39,
+      "BlockCompressedSsim": 0.9821,
+      "CrossSpriteBlockBleedMse": 0,
+      "CrossContaminatedBlocks": 0,
+      "AlphaFringeHaloMse": 3367.457,
+      "Mip1BleedMse": 118.537,
+      "Mip2BleedMse": 175.733,
+      "Mip3BleedMse": 483.303,
+      "CompressionEstimates": [
+        {
+          "Target": 0,
+          "Label": "Uncompressed RGBA8",
+          "BitsPerPixel": 32,
+          "VramMegabytes": 2.667,
+          "EstimatedDiskKilobytes": 1146.9,
+          "BandwidthMbPerSecAt60Fps": 240
+        },
+        {
+          "Target": 1,
+          "Label": "BC7 (Desktop / Console, 4x4)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.667,
+          "EstimatedDiskKilobytes": 491.5,
+          "BandwidthMbPerSecAt60Fps": 60
+        },
+        {
+          "Target": 2,
+          "Label": "ASTC 4x4 (Mobile High-Fidelity)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.667,
+          "EstimatedDiskKilobytes": 505.2,
+          "BandwidthMbPerSecAt60Fps": 60
+        },
+        {
+          "Target": 6,
+          "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.667,
+          "EstimatedDiskKilobytes": 232.1,
+          "BandwidthMbPerSecAt60Fps": 60
+        },
+        {
+          "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
+          "Label": "ASTC 6x6 (Mobile Balanced)",
+          "BitsPerPixel": 3.56,
+          "VramMegabytes": 0.297,
+          "EstimatedDiskKilobytes": 237,
+          "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
+        }
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 11.35,
+        "HighErrorBlockCount": 524,
+        "DualPlaneRiskBlockCount": 92,
+        "EvaluatedBlockCount": 13991
+      }
+    },
+    {
+      "PipelineName": "AtlasForge v3 (Exact EDT \u002B Block-5x5)",
+      "SimulatedBlockSize": 5,
+      "PageCount": 1,
+      "TotalAtlasPixels": 598400,
+      "UniqueSpritesPacked": 48,
+      "DeduplicatedAliasCount": 8,
+      "SpriteAreaUtilizationPercent": 54.54,
+      "SlotAreaUtilizationPercent": 96.26,
+      "AverageOverdrawReductionPercent": 11.42,
+      "BuildTimeMs": 16.45,
+      "BlockCompressedPsnrDb": 40.07,
+      "BlockCompressedSsim": 0.9916,
+      "CrossSpriteBlockBleedMse": 0,
+      "CrossContaminatedBlocks": 0,
+      "AlphaFringeHaloMse": 0.261,
+      "Mip1BleedMse": 0,
+      "Mip2BleedMse": 0,
+      "Mip3BleedMse": 0,
+      "CompressionEstimates": [
+        {
+          "Target": 0,
+          "Label": "Uncompressed RGBA8",
+          "BitsPerPixel": 32,
+          "VramMegabytes": 3.044,
+          "EstimatedDiskKilobytes": 1309,
+          "BandwidthMbPerSecAt60Fps": 273.9
+        },
+        {
+          "Target": 1,
+          "Label": "BC7 (Desktop / Console, 4x4)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.761,
+          "EstimatedDiskKilobytes": 561,
+          "BandwidthMbPerSecAt60Fps": 68.5
+        },
+        {
+          "Target": 2,
+          "Label": "ASTC 4x4 (Mobile High-Fidelity)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.761,
+          "EstimatedDiskKilobytes": 576.6,
+          "BandwidthMbPerSecAt60Fps": 68.5
+        },
+        {
+          "Target": 6,
+          "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
+          "BitsPerPixel": 8,
+          "VramMegabytes": 0.761,
+          "EstimatedDiskKilobytes": 264.9,
+          "BandwidthMbPerSecAt60Fps": 68.5
+        },
+        {
+          "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.487,
+          "EstimatedDiskKilobytes": 379,
+          "BandwidthMbPerSecAt60Fps": 43.8
+        },
+        {
+          "Target": 4,
+          "Label": "ASTC 6x6 (Mobile Balanced)",
+          "BitsPerPixel": 3.56,
+          "VramMegabytes": 0.339,
+          "EstimatedDiskKilobytes": 270.4,
+          "BandwidthMbPerSecAt60Fps": 30.5
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.19,
+          "EstimatedDiskKilobytes": 155.8,
+          "BandwidthMbPerSecAt60Fps": 17.1
+        }
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 27.89,
+        "HighErrorBlockCount": 1,
+        "DualPlaneRiskBlockCount": 16,
+        "EvaluatedBlockCount": 12664
+      }
     }
   ],
   "suite6x6": [
@@ -326,7 +782,7 @@
       "SpriteAreaUtilizationPercent": 58.77,
       "SlotAreaUtilizationPercent": 58.77,
       "AverageOverdrawReductionPercent": 0,
-      "BuildTimeMs": 41.45,
+      "BuildTimeMs": 47.76,
       "BlockCompressedPsnrDb": 34.94,
       "BlockCompressedSsim": 0.9716,
       "CrossSpriteBlockBleedMse": 93.271,
@@ -361,7 +817,7 @@
           "BandwidthMbPerSecAt60Fps": 120
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 1.333,
@@ -370,13 +826,35 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.853,
+          "EstimatedDiskKilobytes": 664.1,
+          "BandwidthMbPerSecAt60Fps": 76.8
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.593,
           "EstimatedDiskKilobytes": 473.9,
           "BandwidthMbPerSecAt60Fps": 53.4
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.333,
+          "EstimatedDiskKilobytes": 273.1,
+          "BandwidthMbPerSecAt60Fps": 30
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 18.2,
+        "HighErrorBlockCount": 652,
+        "DualPlaneRiskBlockCount": 67,
+        "EvaluatedBlockCount": 9911
+      }
     },
     {
       "PipelineName": "Standard Engine (2px Transparent, ASTC 6x6)",
@@ -388,7 +866,7 @@
       "SpriteAreaUtilizationPercent": 70.18,
       "SlotAreaUtilizationPercent": 77.22,
       "AverageOverdrawReductionPercent": 0,
-      "BuildTimeMs": 26.95,
+      "BuildTimeMs": 27.59,
       "BlockCompressedPsnrDb": 34.73,
       "BlockCompressedSsim": 0.9742,
       "CrossSpriteBlockBleedMse": 600.69,
@@ -423,7 +901,7 @@
           "BandwidthMbPerSecAt60Fps": 60
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.667,
@@ -432,13 +910,35 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.297,
           "EstimatedDiskKilobytes": 237,
           "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 12.03,
+        "HighErrorBlockCount": 615,
+        "DualPlaneRiskBlockCount": 63,
+        "EvaluatedBlockCount": 9919
+      }
     },
     {
       "PipelineName": "Standard Engine (2px Edge-Clamp, ASTC 6x6)",
@@ -450,7 +950,7 @@
       "SpriteAreaUtilizationPercent": 70.18,
       "SlotAreaUtilizationPercent": 77.22,
       "AverageOverdrawReductionPercent": 0,
-      "BuildTimeMs": 28.81,
+      "BuildTimeMs": 28.31,
       "BlockCompressedPsnrDb": 34.41,
       "BlockCompressedSsim": 0.9758,
       "CrossSpriteBlockBleedMse": 421.952,
@@ -485,7 +985,7 @@
           "BandwidthMbPerSecAt60Fps": 60
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.667,
@@ -494,16 +994,38 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.427,
+          "EstimatedDiskKilobytes": 332,
+          "BandwidthMbPerSecAt60Fps": 38.4
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.297,
           "EstimatedDiskKilobytes": 237,
           "BandwidthMbPerSecAt60Fps": 26.7
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.167,
+          "EstimatedDiskKilobytes": 136.5,
+          "BandwidthMbPerSecAt60Fps": 15
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 10.78,
+        "HighErrorBlockCount": 621,
+        "DualPlaneRiskBlockCount": 133,
+        "EvaluatedBlockCount": 9919
+      }
     },
     {
-      "PipelineName": "AtlasForge v2 (Exact EDT \u002B Block-6x6)",
+      "PipelineName": "AtlasForge v3 (Exact EDT \u002B Block-6x6)",
       "SimulatedBlockSize": 6,
       "PageCount": 1,
       "TotalAtlasPixels": 539136,
@@ -512,7 +1034,7 @@
       "SpriteAreaUtilizationPercent": 60.54,
       "SlotAreaUtilizationPercent": 93.16,
       "AverageOverdrawReductionPercent": 11.43,
-      "BuildTimeMs": 22.72,
+      "BuildTimeMs": 25.5,
       "BlockCompressedPsnrDb": 38.56,
       "BlockCompressedSsim": 0.9881,
       "CrossSpriteBlockBleedMse": 0,
@@ -547,7 +1069,7 @@
           "BandwidthMbPerSecAt60Fps": 61.7
         },
         {
-          "Target": 4,
+          "Target": 6,
           "Label": "BasisU KTX2 UASTC \u002B Zstd (Universal)",
           "BitsPerPixel": 8,
           "VramMegabytes": 0.686,
@@ -556,13 +1078,35 @@
         },
         {
           "Target": 3,
+          "Label": "ASTC 5x5 (Mobile High-Quality Sweet Spot)",
+          "BitsPerPixel": 5.12,
+          "VramMegabytes": 0.439,
+          "EstimatedDiskKilobytes": 341.5,
+          "BandwidthMbPerSecAt60Fps": 39.5
+        },
+        {
+          "Target": 4,
           "Label": "ASTC 6x6 (Mobile Balanced)",
           "BitsPerPixel": 3.56,
           "VramMegabytes": 0.305,
           "EstimatedDiskKilobytes": 243.7,
           "BandwidthMbPerSecAt60Fps": 27.5
+        },
+        {
+          "Target": 5,
+          "Label": "ASTC 8x8 (Mobile Compact)",
+          "BitsPerPixel": 2,
+          "VramMegabytes": 0.171,
+          "EstimatedDiskKilobytes": 140.4,
+          "BandwidthMbPerSecAt60Fps": 15.4
         }
-      ]
+      ],
+      "BlockDiagnostics": {
+        "WorstBlockPsnrDb": 27.15,
+        "HighErrorBlockCount": 6,
+        "DualPlaneRiskBlockCount": 37,
+        "EvaluatedBlockCount": 9070
+      }
     }
   ]
 }

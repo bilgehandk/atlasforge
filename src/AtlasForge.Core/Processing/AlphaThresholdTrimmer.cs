@@ -28,7 +28,9 @@ public sealed class AlphaThresholdTrimmer : ISpriteTrimmer
                 new IntRect(0, 0, img.Width, img.Height),
                 new Vec2(origPivotX, origPivotY),
                 copy.ComputeContentHashHex(),
-                []);
+                [],
+                input.IsGreyscale,
+                input.SpriteId);
         }
 
         byte threshold = Math.Max((byte)1, options.TrimAlphaThreshold);
@@ -63,7 +65,9 @@ public sealed class AlphaThresholdTrimmer : ISpriteTrimmer
                 new IntRect(0, 0, 1, 1),
                 new Vec2(origPivotX, origPivotY),
                 emptyImg.ComputeContentHashHex(),
-                []);
+                [],
+                input.IsGreyscale,
+                input.SpriteId);
         }
 
         int trimW = maxX - minX + 1;
@@ -80,6 +84,8 @@ public sealed class AlphaThresholdTrimmer : ISpriteTrimmer
             trimRect,
             preservedPivot,
             cropped.ComputeContentHashHex(),
-            []);
+            [],
+            input.IsGreyscale,
+            input.SpriteId);
     }
 }

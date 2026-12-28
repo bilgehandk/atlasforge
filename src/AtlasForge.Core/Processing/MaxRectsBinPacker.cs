@@ -260,9 +260,9 @@ public sealed class MaxRectsBinPacker : IBinPacker
 
             // Preserve exact pivot in both unrotated and 90-deg CW rotated atlas space: (x, y) -> (H - y, x)
             var unrotatedPivot = req.Sprite.PreservedPivotPixels;
-            var atlasPivot = rotated
-                ? new Vec2(req.Sprite.Image.Height - unrotatedPivot.Y, unrotatedPivot.X)
-                : unrotatedPivot;
+            var atlasPivot = SpriteBoundsCalculator.ComputeAtlasPivot(req.Sprite.Image.Height, unrotatedPivot, rotated);
+            var cullingBounds = SpriteBoundsCalculator.Calculate(
+                req.Sprite.TrimRect.Width, req.Sprite.TrimRect.Height, unrotatedPivot);
 
             packed.Add(new PackedSprite(
                 req.Sprite.Name,
@@ -274,7 +274,10 @@ public sealed class MaxRectsBinPacker : IBinPacker
                 req.Sprite.TrimRect,
                 unrotatedPivot,
                 atlasPivot,
-                req.Sprite.Aliases ?? []));
+                req.Sprite.Aliases ?? [],
+                PolygonHull: null,
+                SpriteId: req.Sprite.SpriteId,
+                CullingBounds: cullingBounds));
         }
 
         return (packed, leftover);

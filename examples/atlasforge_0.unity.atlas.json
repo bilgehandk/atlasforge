@@ -3,9 +3,13 @@
   "width": 512,
   "height": 1024,
   "blockSize": 4,
+  "colorSpace": "srgb",
+  "sRGBTexture": true,
+  "channelMode": "rgba8",
   "premultipliedAlpha": false,
   "sprites": [
     {
+      "spriteId": 24,
       "name": "fx_spark_23",
       "rect": {
         "x": 4,
@@ -18,6 +22,11 @@
         "y": 0.5
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 95.071
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -38,6 +47,7 @@
       ]
     },
     {
+      "spriteId": 48,
       "name": "fx_spark_47",
       "rect": {
         "x": 164,
@@ -50,6 +60,11 @@
         "y": 0.5
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 91.5014
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -70,6 +85,7 @@
       ]
     },
     {
+      "spriteId": 18,
       "name": "fx_spark_17",
       "rect": {
         "x": 324,
@@ -82,6 +98,11 @@
         "y": 0.5
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 90.8433
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -102,6 +123,7 @@
       ]
     },
     {
+      "spriteId": 39,
       "name": "shield_38",
       "rect": {
         "x": 164,
@@ -114,6 +136,11 @@
         "y": 0.510638
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 80,
+        "billboardRadius": 149.9333
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -150,6 +177,7 @@
       ]
     },
     {
+      "spriteId": 42,
       "name": "fx_spark_41",
       "rect": {
         "x": 4,
@@ -162,6 +190,11 @@
         "y": 0.5
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 86.2931
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -182,6 +215,7 @@
       ]
     },
     {
+      "spriteId": 15,
       "name": "shield_14",
       "rect": {
         "x": 308,
@@ -194,6 +228,11 @@
         "y": -0.242424
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 49,
+        "billboardRadius": 100.439
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -230,6 +269,7 @@
       ]
     },
     {
+      "spriteId": 45,
       "name": "shield_44",
       "rect": {
         "x": 436,
@@ -242,6 +282,11 @@
         "y": -0.128205
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 73.5,
+        "billboardRadius": 136.5613
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -278,6 +323,7 @@
       ]
     },
     {
+      "spriteId": 21,
       "name": "shield_20",
       "rect": {
         "x": 140,
@@ -290,6 +336,11 @@
         "y": 0.508197
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 59.5,
+        "billboardRadius": 120.0708
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -326,6 +377,7 @@
       ]
     },
     {
+      "spriteId": 4,
       "name": "ui_badge_03",
       "rect": {
         "x": 268,
@@ -338,6 +390,11 @@
         "y": 0.505556
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 70.2318
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -374,6 +431,7 @@
       ]
     },
     {
+      "spriteId": 52,
       "name": "ui_badge_03_anim_dup",
       "rect": {
         "x": 268,
@@ -386,6 +444,11 @@
         "y": 0.505556
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 70.2318
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -422,6 +485,7 @@
       ]
     },
     {
+      "spriteId": 32,
       "name": "crystal_31",
       "rect": {
         "x": 388,
@@ -434,6 +498,11 @@
         "y": 0.505814
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 70.516
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -470,6 +539,7 @@
       ]
     },
     {
+      "spriteId": 38,
       "name": "crystal_37",
       "rect": {
         "x": 140,
@@ -482,6 +552,11 @@
         "y": 0.505682
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 69.5881
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -518,6 +593,7 @@
       ]
     },
     {
+      "spriteId": 10,
       "name": "ui_badge_09",
       "rect": {
         "x": 260,
@@ -530,6 +606,11 @@
         "y": 0.505814
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 70.516
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -566,6 +647,7 @@
       ]
     },
     {
+      "spriteId": 46,
       "name": "ui_badge_45",
       "rect": {
         "x": 380,
@@ -578,6 +660,11 @@
         "y": 0.505952
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 70.7001
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -614,6 +701,7 @@
       ]
     },
     {
+      "spriteId": 3,
       "name": "shield_02",
       "rect": {
         "x": 4,
@@ -626,6 +714,11 @@
         "y": 0.506849
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 61.5,
+        "billboardRadius": 119.8541
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -662,6 +755,7 @@
       ]
     },
     {
+      "spriteId": 51,
       "name": "shield_02_anim_dup",
       "rect": {
         "x": 4,
@@ -674,6 +768,11 @@
         "y": 0.506849
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 61.5,
+        "billboardRadius": 119.8541
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -710,6 +809,7 @@
       ]
     },
     {
+      "spriteId": 25,
       "name": "orb_24",
       "rect": {
         "x": 124,
@@ -722,6 +822,11 @@
         "y": 0.510204
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 60.4152
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -758,6 +863,7 @@
       ]
     },
     {
+      "spriteId": 43,
       "name": "orb_42",
       "rect": {
         "x": 4,
@@ -770,6 +876,11 @@
         "y": 0.510638
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 60.9262
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -806,6 +917,7 @@
       ]
     },
     {
+      "spriteId": 28,
       "name": "ui_badge_27",
       "rect": {
         "x": 4,
@@ -818,6 +930,11 @@
         "y": 0.505
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 70.7142
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -854,6 +971,7 @@
       ]
     },
     {
+      "spriteId": 14,
       "name": "crystal_13",
       "rect": {
         "x": 116,
@@ -866,6 +984,11 @@
         "y": 0.505208
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 69.3001
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -902,6 +1025,7 @@
       ]
     },
     {
+      "spriteId": 30,
       "name": "fx_spark_29",
       "rect": {
         "x": 228,
@@ -914,6 +1038,11 @@
         "y": 0.50625
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 64.7341
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -950,6 +1079,7 @@
       ]
     },
     {
+      "spriteId": 33,
       "name": "shield_32",
       "rect": {
         "x": 340,
@@ -962,6 +1092,11 @@
         "y": -0.135135
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 47,
+        "billboardRadius": 98.7927
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -998,6 +1133,7 @@
       ]
     },
     {
+      "spriteId": 7,
       "name": "orb_06",
       "rect": {
         "x": 228,
@@ -1010,6 +1146,11 @@
         "y": 0.507937
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 58.5235
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1046,6 +1187,7 @@
       ]
     },
     {
+      "spriteId": 55,
       "name": "orb_06_anim_dup",
       "rect": {
         "x": 228,
@@ -1058,6 +1200,11 @@
         "y": 0.507937
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 58.5235
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1094,6 +1241,7 @@
       ]
     },
     {
+      "spriteId": 19,
       "name": "orb_18",
       "rect": {
         "x": 116,
@@ -1106,6 +1254,11 @@
         "y": 0.509091
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 59.0593
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1142,6 +1295,7 @@
       ]
     },
     {
+      "spriteId": 29,
       "name": "pixel_tile_28",
       "rect": {
         "x": 4,
@@ -1154,6 +1308,11 @@
         "y": 0.55
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 4.5,
+        "centerOffsetY": -2,
+        "billboardRadius": 58.3095
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1190,6 +1349,7 @@
       ]
     },
     {
+      "spriteId": 9,
       "name": "shield_08",
       "rect": {
         "x": 4,
@@ -1202,6 +1362,11 @@
         "y": -0.152941
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 55.5,
+        "billboardRadius": 109.1238
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1238,6 +1403,7 @@
       ]
     },
     {
+      "spriteId": 27,
       "name": "shield_26",
       "rect": {
         "x": 340,
@@ -1250,6 +1416,11 @@
         "y": 0.506173
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": 53,
+        "billboardRadius": 108.0787
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1286,6 +1457,7 @@
       ]
     },
     {
+      "spriteId": 12,
       "name": "fx_spark_11",
       "rect": {
         "x": 228,
@@ -1298,6 +1470,11 @@
         "y": 0.5
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 58.1936
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1318,6 +1495,7 @@
       ]
     },
     {
+      "spriteId": 31,
       "name": "orb_30",
       "rect": {
         "x": 108,
@@ -1330,6 +1508,11 @@
         "y": 0.507246
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 57.0088
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1366,6 +1549,7 @@
       ]
     },
     {
+      "spriteId": 37,
       "name": "orb_36",
       "rect": {
         "x": 332,
@@ -1378,6 +1562,11 @@
         "y": 0.507246
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 57.8014
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1414,6 +1603,7 @@
       ]
     },
     {
+      "spriteId": 6,
       "name": "fx_spark_05",
       "rect": {
         "x": 444,
@@ -1426,6 +1616,11 @@
         "y": 0.5
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 54.7768
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1446,6 +1641,7 @@
       ]
     },
     {
+      "spriteId": 54,
       "name": "fx_spark_05_anim_dup",
       "rect": {
         "x": 444,
@@ -1458,6 +1654,11 @@
         "y": 0.5
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 54.7768
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1478,6 +1679,7 @@
       ]
     },
     {
+      "spriteId": 36,
       "name": "fx_spark_35",
       "rect": {
         "x": 436,
@@ -1490,6 +1692,11 @@
         "y": 0.5
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0,
+        "centerOffsetY": 0,
+        "billboardRadius": 54.7768
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1510,6 +1717,7 @@
       ]
     },
     {
+      "spriteId": 5,
       "name": "pixel_tile_04",
       "rect": {
         "x": 108,
@@ -1522,6 +1730,11 @@
         "y": 0.553191
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 4.5,
+        "centerOffsetY": -2.5,
+        "billboardRadius": 57.2451
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1558,6 +1771,7 @@
       ]
     },
     {
+      "spriteId": 53,
       "name": "pixel_tile_04_anim_dup",
       "rect": {
         "x": 108,
@@ -1570,6 +1784,11 @@
         "y": 0.553191
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 4.5,
+        "centerOffsetY": -2.5,
+        "billboardRadius": 57.2451
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1606,6 +1825,7 @@
       ]
     },
     {
+      "spriteId": 11,
       "name": "pixel_tile_10",
       "rect": {
         "x": 4,
@@ -1618,6 +1838,11 @@
         "y": 0.555556
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 2.5,
+        "centerOffsetY": -5,
+        "billboardRadius": 57.6975
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1654,6 +1879,7 @@
       ]
     },
     {
+      "spriteId": 13,
       "name": "orb_12",
       "rect": {
         "x": 212,
@@ -1666,6 +1892,11 @@
         "y": 0.506667
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 56.6392
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1702,6 +1933,7 @@
       ]
     },
     {
+      "spriteId": 23,
       "name": "pixel_tile_22",
       "rect": {
         "x": 108,
@@ -1714,6 +1946,11 @@
         "y": 0.551724
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 4.5,
+        "centerOffsetY": -3,
+        "billboardRadius": 55.2178
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1750,6 +1987,7 @@
       ]
     },
     {
+      "spriteId": 35,
       "name": "pixel_tile_34",
       "rect": {
         "x": 4,
@@ -1762,6 +2000,11 @@
         "y": 0.54902
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 2.5,
+        "centerOffsetY": -4.5,
+        "billboardRadius": 55.5698
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1798,6 +2041,7 @@
       ]
     },
     {
+      "spriteId": 47,
       "name": "pixel_tile_46",
       "rect": {
         "x": 308,
@@ -1810,6 +2054,11 @@
         "y": 0.54902
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 4.5,
+        "centerOffsetY": -2.5,
+        "billboardRadius": 55.5698
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1846,6 +2095,7 @@
       ]
     },
     {
+      "spriteId": 17,
       "name": "pixel_tile_16",
       "rect": {
         "x": 204,
@@ -1858,6 +2108,11 @@
         "y": 0.555556
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 3.5,
+        "centerOffsetY": -4,
+        "billboardRadius": 54.6717
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1894,6 +2149,7 @@
       ]
     },
     {
+      "spriteId": 8,
       "name": "crystal_07",
       "rect": {
         "x": 452,
@@ -1906,6 +2162,11 @@
         "y": 0.506579
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 44.0965
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1942,6 +2203,7 @@
       ]
     },
     {
+      "spriteId": 56,
       "name": "crystal_07_anim_dup",
       "rect": {
         "x": 452,
@@ -1954,6 +2216,11 @@
         "y": 0.506579
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 44.0965
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -1990,6 +2257,7 @@
       ]
     },
     {
+      "spriteId": 20,
       "name": "crystal_19",
       "rect": {
         "x": 404,
@@ -2002,6 +2270,11 @@
         "y": 0.511364
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 43.7321
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2038,6 +2311,7 @@
       ]
     },
     {
+      "spriteId": 22,
       "name": "ui_badge_21",
       "rect": {
         "x": 292,
@@ -2050,6 +2324,11 @@
         "y": 0.511364
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 44.5926
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2086,6 +2365,7 @@
       ]
     },
     {
+      "spriteId": 34,
       "name": "ui_badge_33",
       "rect": {
         "x": 380,
@@ -2098,6 +2378,11 @@
         "y": 0.511905
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 44.9722
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2134,6 +2419,7 @@
       ]
     },
     {
+      "spriteId": 41,
       "name": "pixel_tile_40",
       "rect": {
         "x": 4,
@@ -2146,6 +2432,11 @@
         "y": 0.550725
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 3.5,
+        "centerOffsetY": -3.5,
+        "billboardRadius": 53.7401
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2182,6 +2473,7 @@
       ]
     },
     {
+      "spriteId": 44,
       "name": "crystal_43",
       "rect": {
         "x": 4,
@@ -2194,6 +2486,11 @@
         "y": 0.509615
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 43.5029
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2230,6 +2527,7 @@
       ]
     },
     {
+      "spriteId": 16,
       "name": "ui_badge_15",
       "rect": {
         "x": 4,
@@ -2242,6 +2540,11 @@
         "y": 0.507576
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 43.983
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2278,6 +2581,7 @@
       ]
     },
     {
+      "spriteId": 40,
       "name": "ui_badge_39",
       "rect": {
         "x": 68,
@@ -2290,6 +2594,11 @@
         "y": 0.508621
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 43.8919
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2326,6 +2635,7 @@
       ]
     },
     {
+      "spriteId": 2,
       "name": "crystal_01",
       "rect": {
         "x": 140,
@@ -2338,6 +2648,11 @@
         "y": 0.508065
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 42.4794
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2374,6 +2689,7 @@
       ]
     },
     {
+      "spriteId": 50,
       "name": "crystal_01_anim_dup",
       "rect": {
         "x": 140,
@@ -2386,6 +2702,11 @@
         "y": 0.508065
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 42.4794
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2422,6 +2743,7 @@
       ]
     },
     {
+      "spriteId": 26,
       "name": "crystal_25",
       "rect": {
         "x": 84,
@@ -2434,6 +2756,11 @@
         "y": 0.507812
       },
       "rotated": true,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 42.5735
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2470,6 +2797,7 @@
       ]
     },
     {
+      "spriteId": 1,
       "name": "orb_00",
       "rect": {
         "x": 84,
@@ -2482,6 +2810,11 @@
         "y": 0.512195
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 29.6985
+      },
       "polygonHull": [
         {
           "x": 0,
@@ -2518,6 +2851,7 @@
       ]
     },
     {
+      "spriteId": 49,
       "name": "orb_00_anim_dup",
       "rect": {
         "x": 84,
@@ -2530,6 +2864,11 @@
         "y": 0.512195
       },
       "rotated": false,
+      "cullingBounds": {
+        "centerOffsetX": 0.5,
+        "centerOffsetY": -0.5,
+        "billboardRadius": 29.6985
+      },
       "polygonHull": [
         {
           "x": 0,
